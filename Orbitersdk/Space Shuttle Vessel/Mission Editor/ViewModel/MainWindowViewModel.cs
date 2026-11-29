@@ -26,6 +26,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using SSVMissionEditor.DataAccess;
@@ -4670,6 +4671,52 @@ namespace SSVMissionEditor.ViewModel
 				mission.OV.ILOAD_List = value;
 				OnPropertyChanged( "ILOAD_List" );
 			}
+		}
+
+		/// Filter properties for I-LOADs tab
+		private string filterText;
+		public string FilterText
+		{
+			get { return filterText; }
+			set
+			{
+				filterText = value;
+				OnPropertyChanged("FilterText");
+				// Trigger refresh of filtered list
+				OnPropertyChanged("FilteredILOAD_List");
+			}
+		}
+
+		private ICollectionView filteredILOAD_List;
+		public ICollectionView FilteredILOAD_List
+		{
+			get
+			{
+				if (filteredILOAD_List == null)
+				{
+					filteredILOAD_List = CollectionViewSource.GetDefaultView( ILOAD_List );
+				}
+				filteredILOAD_List.Filter = FilterILOAD;
+				return filteredILOAD_List;
+			}
+			set
+			{
+				filteredILOAD_List = value;
+				OnPropertyChanged( "FilteredILOAD_List" );
+			}
+		}
+
+		private bool FilterILOAD( object item )
+		{
+			if (string.IsNullOrEmpty( FilterText ))
+				return true;
+
+			Mission_ILOAD iLoadItem = item as Mission_ILOAD;
+			if (iLoadItem == null)
+				return false;
+
+			// Filter by ID (case-insensitive)
+			return iLoadItem.ID.ToString().IndexOf( FilterText, StringComparison.OrdinalIgnoreCase ) >= 0;
 		}
 
 		/// OTHER VESSELS tab
