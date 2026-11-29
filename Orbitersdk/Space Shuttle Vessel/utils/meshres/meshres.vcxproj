@@ -594,9 +594,9 @@
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(SolutionDir)OV\meshres_vc_a3.h</Outputs>
       <Outputs Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">$(SolutionDir)OV\meshres_vc_a3.h</Outputs>
       <Command Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">del "$(SolutionDir)OV\meshres_vc_a3.h"
-"$(SolutionDir)utils\ssvmeshc\$(Configuration)\ssvmeshc.exe" "$(SolutionDir)..\..\Meshes\SSV\OV\panelA3.msh" -o"$(SolutionDir)OV\meshres_vc_a3.h" -pGRP_ -s_A3_VC -t -eTEX_ -r_A3_VC</Command>
+"$(SolutionDir)utils\ssvmeshc\$(Configuration)\ssvmeshc.exe" "$(SolutionDir)..\..\Meshes\SSV\OV\panelA3.msh" -o"$(SolutionDir)OV\meshres_vc_a3.h" -pGRP_ -s_A3_VC -t -eTEX_ -r_A3_VC -m -bMAT_ -n_A3_VC</Command>
       <Command Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">del "$(SolutionDir)OV\meshres_vc_a3.h"
-"$(SolutionDir)utils\ssvmeshc\$(Configuration)\ssvmeshc.exe" "$(SolutionDir)..\..\Meshes\SSV\OV\panelA3.msh" -o"$(SolutionDir)OV\meshres_vc_a3.h" -pGRP_ -s_A3_VC -t -eTEX_ -r_A3_VC</Command>
+"$(SolutionDir)utils\ssvmeshc\$(Configuration)\ssvmeshc.exe" "$(SolutionDir)..\..\Meshes\SSV\OV\panelA3.msh" -o"$(SolutionDir)OV\meshres_vc_a3.h" -pGRP_ -s_A3_VC -t -eTEX_ -r_A3_VC -m -bMAT_ -n_A3_VC</Command>
       <BuildInParallel Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</BuildInParallel>
       <BuildInParallel Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">false</BuildInParallel>
       <LinkObjects Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">false</LinkObjects>

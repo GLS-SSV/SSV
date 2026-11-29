@@ -3239,12 +3239,21 @@ namespace SSVMissionEditor.Model
 			panelobject.param_val.Add( Tuple.Create( "L-DATA", "0" ) );
 			panelobject.param_val.Add( Tuple.Create( "C-DATA", "0" ) );
 			panelobject.param_val.Add( Tuple.Create( "XHAIR", "0" ) );
+			panelobject.param_val.Add( Tuple.Create( "CONTRAST", "0.5" ) );
+			panelobject.param_val.Add( Tuple.Create( "BRIGHTNESS", "0.8" ) );
+			panelobject.param_val.Add( Tuple.Create( "COLOR", "0.5" ) );
+			panelobject.param_val.Add( Tuple.Create( "TINT", "0.5" ) );
 			panelblock.obj.Add( panelobject );
 			panelobject = new SSVscnObject{name = "MONITOR 2", param_val = new List<Tuple<string,string>>()};
 			panelobject.param_val.Add( Tuple.Create( "POWER", "OFF" ) );
 			panelobject.param_val.Add( Tuple.Create( "L-DATA", "0" ) );
 			panelobject.param_val.Add( Tuple.Create( "C-DATA", "0" ) );
 			panelobject.param_val.Add( Tuple.Create( "XHAIR", "0" ) );
+			panelobject.param_val.Add( Tuple.Create( "CONTRAST", "0.5" ) );
+			panelobject.param_val.Add( Tuple.Create( "BRIGHTNESS", "0.8" ) );
+			panelobject.param_val.Add( Tuple.Create( "COLOR", "0.5" ) );
+			panelobject.param_val.Add( Tuple.Create( "TINT", "0.5" ) );
+
 			panelblock.obj.Add( panelobject );
 			panels.Add( panelblock );
 			return;
