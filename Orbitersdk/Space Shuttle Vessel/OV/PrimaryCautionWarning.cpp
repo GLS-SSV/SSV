@@ -1220,16 +1220,18 @@ void PrimaryCautionWarning::OnPreStep( double simt, double simdt, double mjd )
 void PrimaryCautionWarning::HandleTimeAccel( const bool BackupCW_A, const bool BackupCW_B )
 {
 	if (!STS()->GetOptions()->Alarm1x()) return;
-	if (oapiGetTimeAcceleration() <= 1.0) return;
 
 	bool PRI = bCW_TONE;
 	bool BU = BackupCW_A || BackupCW_B;
 	bool SM = bSM_TONE;
 
-	// detect rising edge of alarm signals and slowdown
-	if ((PRI && !oldPRI) || (BU && !oldBU) || (SM && !oldSM))
+	if (oapiGetTimeAcceleration() > 1.0)
 	{
-		oapiSetTimeAcceleration( 1.0 );
+		// detect rising edge of alarm signals and slowdown
+		if ((PRI && !oldPRI) || (BU && !oldBU) || (SM && !oldSM))
+		{
+			oapiSetTimeAcceleration( 1.0 );
+		}
 	}
 	oldPRI = PRI;
 	oldBU = BU;
