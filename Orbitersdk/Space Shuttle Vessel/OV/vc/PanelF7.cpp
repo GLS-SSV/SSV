@@ -19,6 +19,7 @@ Date         Developer
 2023/05/12   GLS
 2023/11/11   GLS
 2024/12/30   GLS
+2026/12/01   GLS
 ********************************************/
 #include "PanelF7.h"
 #include "MDU.h"
@@ -27,7 +28,6 @@ Date         Developer
 #include "7SegDisp_EventTime.h"
 #include <discsignals.h>
 #include "../Atlantis.h"
-#include "../meshres_vc.h"
 #include "../ParameterValues.h"
 #include "vc_defs.h"
 #include "../meshres_vc_f7.h"

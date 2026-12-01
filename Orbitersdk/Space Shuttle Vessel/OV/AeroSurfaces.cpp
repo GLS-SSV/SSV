@@ -19,6 +19,7 @@ Date         Developer
 2022/01/15   GLS
 2022/08/05   GLS
 2022/11/09   GLS
+2026/12/01   GLS
 ********************************************/
 #include "AeroSurfaces.h"
 #include "Atlantis.h"
@@ -54,10 +55,6 @@ constexpr double ELEVON_POS_FA_IB_RANGE = ELEVON_POS_FA_IB_MAX - ELEVON_POS_FA_I
 constexpr double ELEVON_POS_FA_OB_MIN = -36.5;
 constexpr double ELEVON_POS_FA_OB_MAX = 21.1;
 constexpr double ELEVON_POS_FA_OB_RANGE = ELEVON_POS_FA_OB_MAX - ELEVON_POS_FA_OB_MIN;
-
-constexpr double ELEVON_POS_OA_MIN = -36.5;
-constexpr double ELEVON_POS_OA_MAX = 21.5;
-constexpr double ELEVON_POS_OA_RANGE = ELEVON_POS_OA_MAX - ELEVON_POS_OA_MIN;
 
 
 const VECTOR3 ELEVON_SEALPANEL_LOB_REF = _V( -7.939413, -2.737573, -10.54452 );

@@ -188,6 +188,8 @@ Date         Developer
 2024/12/30   GLS
 2025/01/23   GLS
 2025/05/19   GLS
+2026/10/25   GLS
+2026/12/01   GLS
 ********************************************/
 // ==============================================================
 //                 ORBITER MODULE: Atlantis
@@ -310,6 +312,16 @@ Date         Developer
 #include "vc/PanelA8A1.h"
 #include "vc/PanelA8A2.h"
 #include "vc/PanelA7U.h"
+#include "vc/PanelA11_102.h"
+#include "vc/PanelA11_099_103_104.h"
+#include "vc/PanelA11_104_EDO.h"
+#include "vc/PanelA11_105.h"
+#include "vc/PanelA12.h"
+#include "vc/PanelA13.h"
+#include "vc/PanelA13_102.h"
+#include "vc/PanelA14.h"
+#include "vc/PanelA15.h"
+#include "vc/PanelA15_EDO.h"
 #include "vc/PanelR1.h"
 #include "vc/PanelR2.h"
 #include "vc/PanelR4.h"
@@ -357,6 +369,7 @@ Date         Developer
 #include "../T0UmbilicalReference.h"
 #include "mission/Mission.h"
 #include "MissionFileManagement.h"
+#include "VCAI.h"
 #include <MathSSV.h>
 #include <UtilsSSV.h>
 #include <BusManager.h>
@@ -593,7 +606,7 @@ pActiveLatches( 5, NULL ), pXRSound(NULL)
 	int i;
 
 	// init D3D9
-	if (pD3D9 = gcGetCoreInterface()) oapiWriteLogV( "(SSV_OV) [INFO] Using D3D9" );
+	if ((pD3D9 = gcGetCoreInterface())) oapiWriteLogV( "(SSV_OV) [INFO] Using D3D9" );
 	else oapiWriteLogV( "(SSV_OV) [INFO] Using MOGE" );
 
 
@@ -881,6 +894,18 @@ pActiveLatches( 5, NULL ), pXRSound(NULL)
 	spec.context = NULL;
 	spec.msgproc = CRT::MsgProc;
 	mfdID = RegisterMFDMode( spec );
+
+	pre_alt = 0.0;
+	pre_eas = 200.0;
+	pre_gs = 200.0;
+	chute_ena = false;
+	chute_dpy = false;
+	req_gear_arm = false;
+	req_gear_dpy = false;
+	req_decl_hud = false;
+
+	vcai = new VCAI( this );
+	return;
 }
 
 // --------------------------------------------------------------
@@ -1548,6 +1573,9 @@ void Atlantis::clbkPreStep( double simt, double simdt, double mjd )
 
 		if (status > STATE_PRELAUNCH) UpdateMassAndCoG(); // TODO: refine
 
+		// run VCAI commands
+		vcai->Run( simdt );
+
 	}
 	catch (std::exception &e)
 	{
@@ -1689,12 +1717,85 @@ void Atlantis::clbkPostStep( double simt, double simdt, double mjd )
 		case STATE_ORBITER: // post tank separation
 			if (options->AutoActionLandingGear())
 			{
-				// deploy gear
-				if (GetAltitude( ALTMODE_GROUND ) < 92.44) ManLandingGearDown();
-				else if (GetAltitude( ALTMODE_GROUND ) < 609.6) ManLandingGearArm();
-			}
+				constexpr double GEAR_ARM_ALTITUDE = (2000.0 + 20.0/*gear bias*/) * FPS2MS;// [m]
+				constexpr double GEAR_DEPLOY_ALTITUDE = (300.0 + 20.0/*gear bias*/) * FPS2MS;// [m]
 
+				double cur_alt = GetAltitude( ALTMODE_GROUND );
+
+				if ((cur_alt <= GEAR_ARM_ALTITUDE) && (pre_alt >= GEAR_ARM_ALTITUDE))// arm gear
+				{
+					vcai->Command( 6 );
+				}
+				else if ((cur_alt <= GEAR_DEPLOY_ALTITUDE) && (pre_alt >= GEAR_DEPLOY_ALTITUDE))// deploy gear
+				{
+					vcai->Command( 7 );
+				}
+				pre_alt = cur_alt;
+			}
+			if (options->AutoActionDragChute())
+			{
+				constexpr double CHUTE_DEPLOY_SPEED = 195.0;// Speed at which chute is deployed [knot]
+				constexpr double CHUTE_JETTISON_SPEED = 60.0 / MPS2KTS;// Speed at which chute is jettisoned [m/s]
+
+				double cur_eas = sqrt( GetDynPressure() * PA2PSF ) * 17.18;
+				double cur_gs = GetGroundspeed();
+
+				if ((cur_eas <= CHUTE_DEPLOY_SPEED) && (pre_eas >= CHUTE_DEPLOY_SPEED) && !chute_ena)// chute arm/deploy logic "enable"
+				{
+					chute_ena = true;
+				}
+				else if ((pre_gs >= CHUTE_JETTISON_SPEED) && GroundContact() && chute_ena && !chute_dpy)// chute arm/deploy
+				{
+					chute_dpy = true;
+					vcai->Command( 8 );
+				}
+				else if ((cur_gs <= CHUTE_JETTISON_SPEED) && (pre_gs >= CHUTE_JETTISON_SPEED) && chute_dpy)// chute jettison
+				{
+					vcai->Command( 9 );
+				}
+				pre_eas = cur_eas;
+				pre_gs = cur_gs;
+			}
 			break;
+		}
+
+		if (req_gear_arm)
+		{
+			if (VCMode == VC_CDR)
+			{
+				vcai->Command( 4 );
+			}
+			else if (VCMode == VC_PLT)
+			{
+				vcai->Command( 6 );
+			}
+			req_gear_arm = false;
+		}
+
+		if (req_gear_dpy)
+		{
+			if (VCMode == VC_CDR)
+			{
+				vcai->Command( 5 );
+			}
+			else if (VCMode == VC_PLT)
+			{
+				vcai->Command( 7 );
+			}
+			req_gear_dpy = false;
+		}
+
+		if (req_decl_hud)
+		{
+			if (VCMode == VC_CDR)
+			{
+				vcai->Command( 1 );
+			}
+			else if (VCMode == VC_PLT)
+			{
+				vcai->Command( 2 );
+			}
+			req_decl_hud = false;
 		}
 
 		// ----------------------------------------------------------
@@ -2053,7 +2154,8 @@ int Atlantis::clbkConsumeBufferedKey( DWORD key, bool down, char* kstate )
 			case OAPI_KEY_D:// prevent "manual" undocking
 				return 1;
 			case OAPI_KEY_G:
-				ManLandingGearArm();
+				// gear arm
+				req_gear_arm = true;
 				return 1;
 			case OAPI_KEY_A:
 				if (pRMS)
@@ -2145,7 +2247,8 @@ int Atlantis::clbkConsumeBufferedKey( DWORD key, bool down, char* kstate )
 				RPTA_Input = 1.0;
 				return 1;
 			case OAPI_KEY_G:
-				ManLandingGearDown();
+				// gear deploy
+				req_gear_dpy = true;
 				return 1;
 			case OAPI_KEY_LEFT:
 				THC_AltInput.y = -1.0;
@@ -2165,6 +2268,10 @@ int Atlantis::clbkConsumeBufferedKey( DWORD key, bool down, char* kstate )
 			case OAPI_KEY_DOWN:
 				THC_AltInput.z = 1.0;
 				return 1;
+			case OAPI_KEY_MULTIPLY: // NUMPAD *
+				// SSME shutdown PBs
+				vcai->Command( 3 );
+				return 0; // this key is used by Orbitersim, so make sure Orbitersim processes it as well
 			case OAPI_KEY_ADD:
 				SBTC_Input = -0.05;// back
 				return 0;
@@ -2173,6 +2280,10 @@ int Atlantis::clbkConsumeBufferedKey( DWORD key, bool down, char* kstate )
 				return 1;
 			case OAPI_KEY_MINUS:
 				SBTCTO_Input = true;
+				return 1;
+			case OAPI_KEY_D:
+				// declutter HUD
+				req_decl_hud = true;
 				return 1;
 			}
 		}
@@ -2594,6 +2705,7 @@ bool Atlantis::clbkVCMouseEvent( int id, int event, VECTOR3& p )
 {
 	try
 	{
+		oapiWriteLogV( "(SSV_OV) [DEBUG] clbkVCMouseEvent( %d, %d, {%f, %f} )", id, event, p.x, p.y );
 		if (pgForward->OnVCMouseEvent( id, event, p ))
 			return true;
 		if (pgLeft->OnVCMouseEvent( id, event, p ))
@@ -3228,6 +3340,7 @@ void Atlantis::DefineAnimations(void)
 	LogAnim( "anim_ssme_vent_pos[2]", anim_ssme_vent_pos[2] );
 	AddManagedAnimationComponent( anim_ssme_vent_pos[2], 0.0, 1.0, SSME3_VENT_POS, parent );
 
+
 	// SBTCs
 	static UINT LeftSBTC_GRP[1] = {GRP_LEFT_SBTC_VC};
 	anim_leftsbtc = CreateAnimation( 0.6 );
@@ -3239,6 +3352,7 @@ void Atlantis::DefineAnimations(void)
 	MGROUP_TRANSLATE* LeftSBTCTO = new MGROUP_TRANSLATE( mesh_vc, LeftSBTCTO_GRP, 1, _V( -0.006, 0.0, 0.0 ) );
 	AddManagedAnimationComponent( anim_leftsbtcto, 0.0, 1.0, LeftSBTCTO, parent );
 
+
 	static UINT RightSBTC_GRP[1] = {GRP_RIGHT_SBTC_VC};
 	anim_rightsbtc = CreateAnimation( 0.6 );
 	MGROUP_ROTATE* RightSBTC = new MGROUP_ROTATE( mesh_vc, RightSBTC_GRP, 1, _V( 0, 1.621335, 14.255357 ), _V( 1.0, 0.0, 0.0 ), static_cast<float>(60.0 * RAD) );
@@ -3248,6 +3362,196 @@ void Atlantis::DefineAnimations(void)
 	anim_rightsbtcto = CreateAnimation( 0.0 );
 	MGROUP_TRANSLATE* RightSBTCTO = new MGROUP_TRANSLATE( mesh_vc, RightSBTCTO_GRP, 1, _V( -0.006, 0.0, 0.0 ) );
 	AddManagedAnimationComponent( anim_rightsbtcto, 0.0, 1.0, RightSBTCTO, parent );
+
+
+	// THCs
+	anim_leftthcx = CreateAnimation( 0.5 );
+	MGROUP_TRANSLATE* LeftTHCX = new MGROUP_TRANSLATE( LOCALVERTEXLIST, NULL, 0, _V( 0.0, -0.263031, 0.964787 ) * 0.0254 );
+	parent = AddManagedAnimationComponent( anim_leftthcx, 0.0, 1.0, LeftTHCX );
+
+	anim_leftthcy = CreateAnimation( 0.5 );
+	MGROUP_TRANSLATE* LeftTHCY = new MGROUP_TRANSLATE( LOCALVERTEXLIST, NULL, 0, _V( 1.0, 0.0, 0.0 ) * 0.0254 );
+	parent = AddManagedAnimationComponent( anim_leftthcy, 0.0, 1.0, LeftTHCY, parent );
+
+	static UINT LeftTHC_GRP[2] = {GRP_THC_LEFT_VC, GRP_THC_LEFT_BOOT_TOP_VC};
+	anim_leftthcz = CreateAnimation( 0.5 );
+	MGROUP_TRANSLATE* LeftTHCZ = new MGROUP_TRANSLATE( mesh_vc, LeftTHC_GRP, 2, _V( 0.0, -0.964787, -0.263031 ) * 0.0254 );
+	AddManagedAnimationComponent( anim_leftthcz, 0.0, 1.0, LeftTHCZ, parent );
+
+	MGROUP_TRANSLATE* LeftTHCBootX = new MGROUP_TRANSLATE( LOCALVERTEXLIST, NULL, 0, _V( 0.0, -0.263031, 0.964787 ) * 0.0127 );
+	parent = AddManagedAnimationComponent( anim_leftthcx, 0.0, 1.0, LeftTHCBootX );
+
+	MGROUP_TRANSLATE* LeftTHCBootY = new MGROUP_TRANSLATE( LOCALVERTEXLIST, NULL, 0, _V( 1.0, 0.0, 0.0 ) * 0.0127 );
+	parent = AddManagedAnimationComponent( anim_leftthcy, 0.0, 1.0, LeftTHCBootY, parent );
+
+	static UINT LeftTHCBoot_GRP[1] = {GRP_THC_LEFT_BOOT_MID_VC};
+	MGROUP_TRANSLATE* LeftTHCBootZ = new MGROUP_TRANSLATE( mesh_vc, LeftTHCBoot_GRP, 1, _V( 0.0, -0.964787, -0.263031 ) * 0.0127 );
+	AddManagedAnimationComponent( anim_leftthcz, 0.0, 1.0, LeftTHCBootZ, parent );
+
+
+	anim_aftthcx = CreateAnimation( 0.5 );
+	MGROUP_TRANSLATE* AftTHCX = new MGROUP_TRANSLATE( LOCALVERTEXLIST, NULL, 0, _V( 0.0, 0.422618, -0.906308 ) * 0.0254 );
+	parent = AddManagedAnimationComponent( anim_aftthcx, 0.0, 1.0, AftTHCX );
+
+	anim_aftthcy = CreateAnimation( 0.5 );
+	MGROUP_TRANSLATE* AftTHCY = new MGROUP_TRANSLATE( LOCALVERTEXLIST, NULL, 0, _V( 1.0, 0.0, 0.0 ) * 0.0254 );
+	parent = AddManagedAnimationComponent( anim_aftthcy, 0.0, 1.0, AftTHCY, parent );
+
+	static UINT AftTHC_GRP[2] = {GRP_THC_AFT_VC, GRP_THC_AFT_BOOT_TOP_VC};
+	anim_aftthcz = CreateAnimation( 0.5 );
+	MGROUP_TRANSLATE* AftTHCZ = new MGROUP_TRANSLATE( mesh_vc, AftTHC_GRP, 2, _V( 0.0, -0.906308, -0.422618 ) * 0.0254 );
+	AddManagedAnimationComponent( anim_aftthcz, 0.0, 1.0, AftTHCZ, parent );
+
+	MGROUP_TRANSLATE* AftTHCBootX = new MGROUP_TRANSLATE( LOCALVERTEXLIST, NULL, 0, _V( 0.0, 0.422618, -0.906308 ) * 0.0127 );
+	parent = AddManagedAnimationComponent( anim_aftthcx, 0.0, 1.0, AftTHCBootX );
+
+	MGROUP_TRANSLATE* AftTHCBootY = new MGROUP_TRANSLATE( LOCALVERTEXLIST, NULL, 0, _V( 1.0, 0.0, 0.0 ) * 0.0127 );
+	parent = AddManagedAnimationComponent( anim_aftthcy, 0.0, 1.0, AftTHCBootY, parent );
+
+	static UINT AftTHCBoot_GRP[1] = {GRP_THC_AFT_BOOT_MID_VC};
+	MGROUP_TRANSLATE* AftTHCBootZ = new MGROUP_TRANSLATE( mesh_vc, AftTHCBoot_GRP, 1, _V( 0.0, -0.906308, -0.422618 ) * 0.0127 );
+	AddManagedAnimationComponent( anim_aftthcz, 0.0, 1.0, AftTHCBootZ, parent );
+
+
+	// RHCs
+	anim_leftrhcr = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* LeftRHCR = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( -0.599696, 1.81767, 14.348 ), _V( 0.258819, 0.0, -0.965926 ), static_cast<float>(48.6 * RAD) );
+	parent = AddManagedAnimationComponent( anim_leftrhcr, 0.0, 1.0, LeftRHCR );
+
+	anim_leftrhcy = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* LeftRHCY = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( -0.599696, 0.0, 14.348 ), _V( 0.0, 1.0, 0.0 ), static_cast<float>(28.6 * RAD) );
+	parent = AddManagedAnimationComponent( anim_leftrhcy, 0.0, 1.0, LeftRHCY, parent );
+
+	static UINT LeftRHC_GRP[4] = {GRP_RHC_LEFT_VC, GRP_RHC_LEFT_BOOT_TOP_VC, GRP_RHC_LEFT_BFS_MODE_VC, GRP_RHC_LEFT_COMM_VC};
+	anim_leftrhcp = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* LeftRHCP = new MGROUP_ROTATE( mesh_vc, LeftRHC_GRP, 4, _V( -0.599696, 1.93197, 14.348 ), _V( -0.965926, 0.0, -0.258819 ), static_cast<float>(48.6 * RAD) );
+	parent = AddManagedAnimationComponent( anim_leftrhcp, 0.0, 1.0, LeftRHCP, parent );
+
+	anim_leftrhctrimr = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* LeftRHCTrimR = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( -0.624313, 2.01477, 14.3656 ), _V( 0.224147, -0.5, -0.836517 ), static_cast<float>(10.0 * RAD) );
+	parent = AddManagedAnimationComponent( anim_leftrhctrimr, 0.0, 1.0, LeftRHCTrimR, parent );
+
+	static UINT LeftRHCTrim_GRP[1] = {GRP_RHC_LEFT_TRIM_VC};
+	anim_leftrhctrimp = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* LeftRHCTrimP = new MGROUP_ROTATE( mesh_vc, LeftRHCTrim_GRP, 1, _V( -0.624313, 2.01477, 14.3656 ), _V( -0.965926, 0.0, -0.258819 ), static_cast<float>(10.0 * RAD) );
+	AddManagedAnimationComponent( anim_leftrhctrimp, 0.0, 1.0, LeftRHCTrimP, parent );
+
+	MGROUP_ROTATE* LeftRHCBootR = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( -0.599696, 1.81767, 14.348 ), _V( 0.258819, 0.0, -0.965926 ), static_cast<float>(24.3 * RAD) );
+	parent = AddManagedAnimationComponent( anim_leftrhcr, 0.0, 1.0, LeftRHCBootR );
+
+	MGROUP_ROTATE* LeftRHCBootY = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( -0.599696, 0.0, 14.348 ), _V( 0.0, 1.0, 0.0 ), static_cast<float>(14.3 * RAD) );
+	parent = AddManagedAnimationComponent( anim_leftrhcy, 0.0, 1.0, LeftRHCBootY, parent );
+
+	static UINT LeftRHCBoot_GRP[1] = {GRP_RHC_LEFT_BOOT_MID_VC};
+	MGROUP_ROTATE* LeftRHCBootP = new MGROUP_ROTATE( mesh_vc, LeftRHCBoot_GRP, 1, _V( -0.599696, 1.93197, 14.348 ), _V( -0.965926, 0.0, -0.258819 ), static_cast<float>(24.3 * RAD) );
+	AddManagedAnimationComponent( anim_leftrhcp, 0.0, 1.0, LeftRHCBootP, parent );
+
+
+	anim_rightrhcr = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* RightRHCR = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( 0.602304, 1.81767, 14.348 ), _V( 0.258819, 0.0, -0.965926 ), static_cast<float>(48.6 * RAD) );
+	parent = AddManagedAnimationComponent( anim_rightrhcr, 0.0, 1.0, RightRHCR );
+
+	anim_rightrhcy = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* RightRHCY = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( 0.602304, 0.0, 14.348 ), _V( 0.0, 1.0, 0.0 ), static_cast<float>(28.6 * RAD) );
+	parent = AddManagedAnimationComponent( anim_rightrhcy, 0.0, 1.0, RightRHCY, parent );
+
+	static UINT RightRHC_GRP[4] = {GRP_RHC_RIGHT_VC, GRP_RHC_RIGHT_BOOT_TOP_VC, GRP_RHC_RIGHT_BFS_MODE_VC, GRP_RHC_RIGHT_COMM_VC};
+	anim_rightrhcp = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* RightRHCP = new MGROUP_ROTATE( mesh_vc, RightRHC_GRP, 4, _V( 0.602365, 1.93197, 14.348 ), _V( -0.965926, 0.0, -0.258819 ), static_cast<float>(48.6 * RAD) );
+	parent = AddManagedAnimationComponent( anim_rightrhcp, 0.0, 1.0, RightRHCP, parent );
+
+	anim_rightrhctrimr = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* RightRHCTrimR = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( 0.577687, 2.01477, 14.3656 ), _V( 0.224147, -0.5, -0.836517 ), static_cast<float>(10.0 * RAD) );
+	parent = AddManagedAnimationComponent( anim_rightrhctrimr, 0.0, 1.0,RightRHCTrimR, parent );
+
+	static UINT RightRHCTrim_GRP[1] = {GRP_RHC_RIGHT_TRIM_VC};
+	anim_rightrhctrimp = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* RightRHCTrimP = new MGROUP_ROTATE( mesh_vc,RightRHCTrim_GRP, 1, _V( 0.577687, 2.01477, 14.3656 ), _V( -0.965926, 0.0, -0.258819 ), static_cast<float>(10.0 * RAD) );
+	AddManagedAnimationComponent( anim_rightrhctrimp, 0.0, 1.0, RightRHCTrimP, parent );
+
+	MGROUP_ROTATE* RightRHCBootR = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( 0.602304, 1.81767, 14.348 ), _V( 0.258819, 0.0, -0.965926 ), static_cast<float>(24.3 * RAD) );
+	parent = AddManagedAnimationComponent( anim_rightrhcr, 0.0, 1.0, RightRHCBootR );
+
+	MGROUP_ROTATE* RightRHCBootY = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( 0.602304, 0.0, 14.348 ), _V( 0.0, 1.0, 0.0 ), static_cast<float>(14.3 * RAD) );
+	parent = AddManagedAnimationComponent( anim_rightrhcy, 0.0, 1.0, RightRHCBootY, parent );
+
+	static UINT RightRHCBoot_GRP[1] = {GRP_RHC_RIGHT_BOOT_MID_VC};
+	MGROUP_ROTATE* RightRHCBootP = new MGROUP_ROTATE( mesh_vc, RightRHCBoot_GRP, 1, _V( 0.602365, 1.93197, 14.348 ), _V( -0.965926, 0.0, -0.258819 ), static_cast<float>(24.3 * RAD) );
+	AddManagedAnimationComponent( anim_rightrhcp, 0.0, 1.0, RightRHCBootP, parent );
+
+
+	anim_aftrhcr = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* AftRHCR = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( 0.078001, 2.764712, 12.373084 ), _V( 0.0, -0.642788, 0.766044 ), static_cast<float>(48.6 * RAD) );
+	parent = AddManagedAnimationComponent( anim_aftrhcr, 0.0, 1.0, AftRHCR );
+
+	anim_aftrhcy = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* AftRHCY = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( 0.078001, 2.764712, 12.373084 ), _V( 0.0, 0.766044, 0.642788 ), static_cast<float>(28.6 * RAD) );
+	parent = AddManagedAnimationComponent( anim_aftrhcy, 0.0, 1.0, AftRHCY, parent );
+
+	static UINT AftRHC_GRP[4] = {GRP_RHC_AFT_VC, GRP_RHC_AFT_BOOT_TOP_VC, GRP_RHC_AFT_BFS_MODE_VC, GRP_RHC_AFT_COMM_VC};
+	anim_aftrhcp = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* AftRHCP = new MGROUP_ROTATE( mesh_vc, AftRHC_GRP, 4, _V( 0.0, 2.852271, 12.446555 ), _V( 1.0, 0.0, 0.0 ), static_cast<float>(48.6 * RAD) );
+	parent = AddManagedAnimationComponent( anim_aftrhcp, 0.0, 1.0, AftRHCP, parent );
+
+	anim_aftrhctrimr = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* AftRHCTrimR = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( 0.097226, 2.93072, 12.4819 ), _V( 0.0, -0.939693, 0.34202 ), static_cast<float>(10.0 * RAD) );
+	parent = AddManagedAnimationComponent( anim_aftrhctrimr, 0.0, 1.0, AftRHCTrimR, parent );
+
+	static UINT AftRHCTrim_GRP[1] = {GRP_RHC_AFT_TRIM_VC};
+	anim_aftrhctrimp = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* AftRHCTrimP = new MGROUP_ROTATE( mesh_vc, AftRHCTrim_GRP, 1, _V( 0.0, 2.93072, 12.4819 ), _V( 1.0, 0.0, 0.0 ), static_cast<float>(10.0 * RAD) );
+	AddManagedAnimationComponent( anim_aftrhctrimp, 0.0, 1.0, AftRHCTrimP, parent );
+
+	MGROUP_ROTATE* AftRHCBootR = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( 0.078001, 2.764712, 12.373084 ), _V( 0.0, -0.642788, 0.766044 ), static_cast<float>(24.3 * RAD) );
+	parent = AddManagedAnimationComponent( anim_aftrhcr, 0.0, 1.0, AftRHCBootR );
+
+	MGROUP_ROTATE* AftRHCBootY = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, _V( 0.078001, 2.764712, 12.373084 ), _V( 0.0, 0.766044, 0.642788 ), static_cast<float>(14.3 * RAD) );
+	parent = AddManagedAnimationComponent( anim_aftrhcy, 0.0, 1.0, AftRHCBootY, parent );
+
+	static UINT AftRHCBoot_GRP[1] = {GRP_RHC_AFT_BOOT_MID_VC};
+	MGROUP_ROTATE* AftRHCBootP = new MGROUP_ROTATE( mesh_vc, AftRHCBoot_GRP, 1, _V( 0.0, 2.852271, 12.446555 ), _V( 1.0, 0.0, 0.0 ), static_cast<float>(24.3 * RAD) );
+	AddManagedAnimationComponent( anim_aftrhcp, 0.0, 1.0, AftRHCBootP, parent );
+
+
+	// RPTAs / brakes
+	anim_rpta = CreateAnimation( 0.5 );
+	static UINT LeftRPTALeft_GRP[2] = {GRP_RPTA_LEFT_LEFT_VC};
+	MGROUP_ROTATE* LeftRPTALeft = new MGROUP_ROTATE( mesh_vc, LeftRPTALeft_GRP, 1, _V( 0.0, 1.72174, 14.8842 ), _V( 1.0, 0.0, 0.0 ), static_cast<float>(45.8 * RAD) );
+	parent = AddManagedAnimationComponent( anim_rpta, 0.0, 1.0, LeftRPTALeft );
+
+	static UINT LeftBrakeLeft_GRP[2] = {GRP_BRAKE_LEFT_LEFT_VC};
+	anim_leftbrakel = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* LeftBrakeLeft = new MGROUP_ROTATE( mesh_vc, LeftBrakeLeft_GRP, 1, _V( 0.0, 1.54011, 14.8637 ), _V( 1.0, 0.0, 0.0 ), static_cast<float>(20.0 * RAD) );
+	AddManagedAnimationComponent( anim_leftbrakel, 0.0, 1.0, LeftBrakeLeft, parent );
+
+	static UINT LeftRPTARight_GRP[2] = {GRP_RPTA_LEFT_RIGHT_VC};
+	MGROUP_ROTATE* LeftRPTARight = new MGROUP_ROTATE( mesh_vc, LeftRPTARight_GRP, 1, _V( 0.0, 1.72174, 14.8842 ), _V( -1.0, 0.0, 0.0 ), static_cast<float>(45.8 * RAD) );
+	parent = AddManagedAnimationComponent( anim_rpta, 0.0, 1.0, LeftRPTARight );
+
+	static UINT LeftBrakeRight_GRP[2] = {GRP_BRAKE_LEFT_RIGHT_VC};
+	anim_leftbraker = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* LeftBrakeRight = new MGROUP_ROTATE( mesh_vc, LeftBrakeRight_GRP, 1, _V( 0.0, 1.54011, 14.8637 ), _V( 1.0, 0.0, 0.0 ), static_cast<float>(20.0 * RAD) );
+	AddManagedAnimationComponent( anim_leftbraker, 0.0, 1.0, LeftBrakeRight, parent );
+
+
+	static UINT RightRPTALeft_GRP[2] = {GRP_RPTA_RIGHT_LEFT_VC};
+	MGROUP_ROTATE* RightRPTALeft = new MGROUP_ROTATE( mesh_vc, RightRPTALeft_GRP, 1, _V( 0.0, 1.72174, 14.8842 ), _V( 1.0, 0.0, 0.0 ), static_cast<float>(45.8 * RAD) );
+	parent = AddManagedAnimationComponent( anim_rpta, 0.0, 1.0, RightRPTALeft );
+
+	static UINT RightBrakeLeft_GRP[2] = {GRP_BRAKE_RIGHT_LEFT_VC};
+	anim_rightbrakel = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* RightBrakeLeft = new MGROUP_ROTATE( mesh_vc, RightBrakeLeft_GRP, 1, _V( 0.0, 1.54011, 14.8637 ), _V( 1.0, 0.0, 0.0 ), static_cast<float>(20.0 * RAD) );
+	AddManagedAnimationComponent( anim_rightbrakel, 0.0, 1.0, RightBrakeLeft, parent );
+
+	static UINT RightRPTARight_GRP[2] = {GRP_RPTA_RIGHT_RIGHT_VC};
+	MGROUP_ROTATE* RightRPTARight = new MGROUP_ROTATE( mesh_vc, RightRPTARight_GRP, 1, _V( 0.0, 1.72174, 14.8842 ), _V( -1.0, 0.0, 0.0 ), static_cast<float>(45.8 * RAD) );
+	parent = AddManagedAnimationComponent( anim_rpta, 0.0, 1.0, RightRPTARight );
+
+	static UINT RightBrakeRight_GRP[2] = {GRP_BRAKE_RIGHT_RIGHT_VC};
+	anim_rightbraker = CreateAnimation( 0.5 );
+	MGROUP_ROTATE* RightBrakeRight = new MGROUP_ROTATE( mesh_vc, RightBrakeRight_GRP, 1, _V( 0.0, 1.54011, 14.8637 ), _V( 1.0, 0.0, 0.0 ), static_cast<float>(20.0 * RAD) );
+	AddManagedAnimationComponent( anim_rightbraker, 0.0, 1.0, RightBrakeRight, parent );
+
 
 	// OMS
 	MGROUP_ROTATE* LeftOMSPitch = new MGROUP_ROTATE( LOCALVERTEXLIST, NULL, 0, L_OMS_REF, L_OMS_AXIS_PITCH, static_cast<float>(OMS_PITCH_RANGE * 2.0 * RAD) );
@@ -3720,18 +4024,6 @@ void Atlantis::HideMidDeck()
 		SetMeshVisibilityMode(mesh_middeck, MESHVIS_NEVER);
 		bMidDeckVisible = false;
 	}
-}
-
-void Atlantis::ManLandingGearArm( void )
-{
-	LandingGearArm.SetLine();
-	return;
-}
-
-void Atlantis::ManLandingGearDown( void )
-{
-	LandingGearDown.SetLine();
-	return;
 }
 
 void Atlantis::DefineTouchdownPoints()
@@ -4262,11 +4554,6 @@ void Atlantis::UpdateControllers( double dt )
 	}
 	SBTC_Input = 0.0;
 
-	SetAnimation( anim_leftsbtc, LeftSBTC );
-	SetAnimation( anim_leftsbtcto, LeftSBTCTO ? 1.0 : 0.0 );
-	SetAnimation( anim_rightsbtc, RightSBTC );
-	SetAnimation( anim_rightsbtcto, RightSBTCTO ? 1.0 : 0.0 );
-
 
 	// brake input
 	if (VCMode == VC_CDR)
@@ -4290,6 +4577,54 @@ void Atlantis::UpdateControllers( double dt )
 		BrakePLT[0] = 0.0;
 		BrakePLT[1] = 0.0;
 	}
+
+	AnimateControllers();
+	return;
+}
+
+void Atlantis::AnimateControllers( void )
+{
+	SetAnimation( anim_leftthcx, (LeftTHC[0] + 1) * 0.5 );
+	SetAnimation( anim_leftthcy, (LeftTHC[1] + 1) * 0.5 );
+	SetAnimation( anim_leftthcz, (LeftTHC[2] + 1) * 0.5 );
+
+	SetAnimation( anim_aftthcx, (AftTHC[0] + 1) * 0.5 );
+	SetAnimation( anim_aftthcy, (AftTHC[2] + 1) * 0.5 );
+	SetAnimation( anim_aftthcz, (AftTHC[1] + 1) * 0.5 );
+
+	SetAnimation( anim_leftrhcp, (LeftRHC[0] + 1) * 0.5 );
+	SetAnimation( anim_leftrhcr, (LeftRHC[1] + 1) * 0.5 );
+	SetAnimation( anim_leftrhcy, (LeftRHC[2] + 1) * 0.5 );
+
+	SetAnimation( anim_rightrhcp, (RightRHC[0] + 1) * 0.5 );
+	SetAnimation( anim_rightrhcr, (RightRHC[1] + 1) * 0.5 );
+	SetAnimation( anim_rightrhcy, (RightRHC[2] + 1) * 0.5 );
+
+	SetAnimation( anim_aftrhcp, (AftRHC[0] + 1) * 0.5 );
+	SetAnimation( anim_aftrhcr, (AftRHC[1] + 1) * 0.5 );
+	SetAnimation( anim_aftrhcy, (AftRHC[2] + 1) * 0.5 );
+
+	SetAnimation( anim_leftrhctrimp, (LeftRHCTrim[0] + 1) * 0.5 );
+	SetAnimation( anim_leftrhctrimr, (LeftRHCTrim[1] + 1) * 0.5 );
+
+	SetAnimation( anim_rightrhctrimp, (RightRHCTrim[0] + 1) * 0.5 );
+	SetAnimation( anim_rightrhctrimr, (RightRHCTrim[1] + 1) * 0.5 );
+
+	//SetAnimation( anim_aftrhctrimp, (AftRHCTrim[0] + 1) * 0.5 );
+	//SetAnimation( anim_aftrhctrimr, (AftRHCTrim[1] + 1) * 0.5 );
+
+	SetAnimation( anim_leftsbtc, LeftSBTC );
+	SetAnimation( anim_leftsbtcto, LeftSBTCTO ? 1.0 : 0.0 );
+	SetAnimation( anim_rightsbtc, RightSBTC );
+	SetAnimation( anim_rightsbtcto, RightSBTCTO ? 1.0 : 0.0 );
+
+	SetAnimation( anim_leftbrakel, BrakeCDR[0] );
+	SetAnimation( anim_leftbraker, BrakeCDR[1] );
+
+	SetAnimation( anim_rightbrakel, BrakePLT[0] );
+	SetAnimation( anim_rightbraker, BrakePLT[1] );
+
+	SetAnimation( anim_rpta, (RPTAs + 1) * 0.5 );
 	return;
 }
 
@@ -4878,9 +5213,6 @@ void Atlantis::RealizeSubsystemConnections( void )
 	PLBCamTiltUp_Man.Connect( pBundle, 2 );
 	PLBCamTiltDown_Man.Connect( pBundle, 3 );
 
-	pBundle = bundleManager->CreateBundle( "LANDING_GEAR", 16 );
-	LandingGearArm.Connect( pBundle, 1 );
-	LandingGearDown.Connect( pBundle, 3 );
 	return;
 }
 
@@ -5908,6 +6240,23 @@ void Atlantis::CreatePanels( void )
 	{
 		pgAft->AddPanel( new vc::PanelA8A2( this ) );
 	}
+	// A11
+	if (pMission->GetOrbiter() == "Columbia") pgAft->AddPanel( new vc::PanelA11_102( this ) );
+	else if (pMission->GetOrbiter() == "Endeavour") pgAft->AddPanel( new vc::PanelA11_105( this ) );
+	else if ((pMission->GetOrbiter() == "Atlantis") && pMission->HasEDOKit()) pgAft->AddPanel( new vc::PanelA11_104_EDO( this ) );
+	else pgAft->AddPanel( new vc::PanelA11_099_103_104( this ) );
+	// A12
+	pgAft->AddPanel( new vc::PanelA12( this, pMission->GetOrbiter() ) );
+	// A13
+	if (pMission->GetOrbiter() == "Columbia") pgAft->AddPanel( new vc::PanelA13_102( this ) );
+	else pgAft->AddPanel( new vc::PanelA13( this, pMission->GetOrbiter() ) );
+	// A14
+	pgAft->AddPanel( new vc::PanelA14( this, pMission->GetOrbiter() ) );
+	// A15
+	if (((pMission->GetOrbiter() == "Discovery") && (pMission->GetInternalPRSDTankSets() == 5)) ||
+		pMission->HasEDOKit() ||
+		((pMission->GetOrbiter() == "Atlantis") && (pMission->GetInternalPRSDTankSets() == 5))/*104 never flew TK5 without EDO*/) pgAft->AddPanel( new vc::PanelA15_EDO( this, pMission->GetOrbiter() ) );
+	else pgAft->AddPanel( new vc::PanelA15( this ) );
 
 	//// Right
 	// R10

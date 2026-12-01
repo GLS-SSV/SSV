@@ -27,6 +27,8 @@
 	mc:Ignorable="d" 
 	d:DesignHeight="500" d:DesignWidth="975">
 	<Grid>
-		<DataGrid x:Name="dgILOAD" HorizontalAlignment="Left" Height="460" Margin="10,10,0,0" VerticalAlignment="Top" Width="955" ItemsSource="{Binding ILOAD_List, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontFamily="Arial"/>
+		<Label Content="Filter:" Margin="10,10,0,465" HorizontalAlignment="Left" Width="40"/>
+		<TextBox x:Name="txtFilter" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" Margin="50,10,10,0" Height="24" VerticalAlignment="Top"/>
+		<DataGrid x:Name="dgILOAD" HorizontalAlignment="Left" Height="460" Margin="10,40,0,0" VerticalAlignment="Top" Width="955" ItemsSource="{Binding FilteredILOAD_List, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontFamily="Arial"/>
 	</Grid>
 </UserControl>

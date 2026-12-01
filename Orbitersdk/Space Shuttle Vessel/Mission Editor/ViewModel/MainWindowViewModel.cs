@@ -26,6 +26,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Input;
 using CommunityToolkit.Mvvm.Input;
 using SSVMissionEditor.DataAccess;
@@ -646,6 +647,8 @@ namespace SSVMissionEditor.ViewModel
 
 					CrewModule_EjectionSeats_ena = true;
 
+					Consumables_PRSDInternalTanks_src = Consumables_PRSDInternal5Tanks_src;
+
 					Consumables_EDOKit_ena = true;
 
 					Consumables_EDOPallet_src = Consumables_EDOPallet_Single_src;
@@ -664,6 +667,8 @@ namespace SSVMissionEditor.ViewModel
 					Orbiter_ExtAL_ODS_Kit_ena = false;
 
 					CrewModule_EjectionSeats_ena = false;
+
+					Consumables_PRSDInternalTanks_src = Consumables_PRSDInternal4Tanks_src;
 
 					Consumables_EDOKit_ena = false;
 
@@ -684,6 +689,8 @@ namespace SSVMissionEditor.ViewModel
 
 					CrewModule_EjectionSeats_ena = false;
 
+					Consumables_PRSDInternalTanks_src = Consumables_PRSDInternal5Tanks_src;
+
 					Consumables_EDOKit_ena = false;
 
 					Consumables_EDOPallet_src = Consumables_EDOPallet_Single_src;
@@ -703,9 +710,11 @@ namespace SSVMissionEditor.ViewModel
 
 					CrewModule_EjectionSeats_ena = false;
 
+					Consumables_PRSDInternalTanks_src = Consumables_PRSDInternal5Tanks_src;
+
 					Consumables_EDOKit_ena = true;
 
-					Consumables_EDOPallet_src = Consumables_EDOPallet_Single_src;
+					Consumables_EDOPallet_src = Consumables_EDOPallet_Dual_src;
 					break;
 				case Defs.strEndeavour:
 					Orbiter_SILTS_ena = false;
@@ -721,6 +730,8 @@ namespace SSVMissionEditor.ViewModel
 					Orbiter_ExtAL_ODS_Kit_ena = true;
 
 					CrewModule_EjectionSeats_ena = false;
+
+					Consumables_PRSDInternalTanks_src = Consumables_PRSDInternal5Tanks_src;
 
 					Consumables_EDOKit_ena = true;
 
@@ -755,6 +766,8 @@ namespace SSVMissionEditor.ViewModel
 					Orbiter_Airlock = Defs.strInternal;
 
 					CrewModule_EjectionSeats = false;
+
+					if (Consumables_PRSDInternalTanks == (5 - 2)) Consumables_PRSDInternalTanks = 4 - 2;
 
 					Consumables_EDOKit = false;
 
@@ -3463,13 +3476,26 @@ namespace SSVMissionEditor.ViewModel
 			}
 		}
 
-		public static string[] Consumables_PRSDInternalTanks_src{ get; } = { Defs.strPRSD2TankSets, Defs.strPRSD3TankSets, Defs.strPRSD4TankSets, Defs.strPRSD5TankSets };
+		public static string[] Consumables_PRSDInternal4Tanks_src{ get; } = { Defs.strPRSD2TankSets, Defs.strPRSD3TankSets, Defs.strPRSD4TankSets };
+		public static string[] Consumables_PRSDInternal5Tanks_src{ get; } = { Defs.strPRSD2TankSets, Defs.strPRSD3TankSets, Defs.strPRSD4TankSets, Defs.strPRSD5TankSets };
+
+		private string[] consumables_prsdinternaltanks_src;
+		public string[] Consumables_PRSDInternalTanks_src
+		{
+			get { return consumables_prsdinternaltanks_src; }
+			set
+			{
+				consumables_prsdinternaltanks_src = value;
+				OnPropertyChanged( "Consumables_PRSDInternalTanks_src" );
+			}
+		}
 
 		public int Consumables_PRSDInternalTanks
 		{
 			get { return mission.OV.PRSDInternalTanks - 2; }
 			set
 			{
+				if (value == -1) return;
 				if (value > 3) mission.OV.PRSDInternalTanks = 5;
 				else if (value < 0) mission.OV.PRSDInternalTanks = 2;
 				else mission.OV.PRSDInternalTanks = value + 2;
@@ -4795,6 +4821,52 @@ namespace SSVMissionEditor.ViewModel
 				mission.OV.ILOAD_List = value;
 				OnPropertyChanged( "ILOAD_List" );
 			}
+		}
+
+		/// Filter properties for I-LOADs tab
+		private string filterText;
+		public string FilterText
+		{
+			get { return filterText; }
+			set
+			{
+				filterText = value;
+				OnPropertyChanged("FilterText");
+				// Trigger refresh of filtered list
+				OnPropertyChanged("FilteredILOAD_List");
+			}
+		}
+
+		private ICollectionView filteredILOAD_List;
+		public ICollectionView FilteredILOAD_List
+		{
+			get
+			{
+				if (filteredILOAD_List == null)
+				{
+					filteredILOAD_List = CollectionViewSource.GetDefaultView( ILOAD_List );
+				}
+				filteredILOAD_List.Filter = FilterILOAD;
+				return filteredILOAD_List;
+			}
+			set
+			{
+				filteredILOAD_List = value;
+				OnPropertyChanged( "FilteredILOAD_List" );
+			}
+		}
+
+		private bool FilterILOAD( object item )
+		{
+			if (string.IsNullOrEmpty( FilterText ))
+				return true;
+
+			Mission_ILOAD iLoadItem = item as Mission_ILOAD;
+			if (iLoadItem == null)
+				return false;
+
+			// Filter by ID (case-insensitive)
+			return iLoadItem.ID.ToString().IndexOf( FilterText, StringComparison.OrdinalIgnoreCase ) >= 0;
 		}
 
 		/// OTHER VESSELS tab

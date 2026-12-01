@@ -12,6 +12,7 @@ Date         Developer
 2022/10/06   GLS
 2023/05/12   GLS
 2023/05/14   GLS
+2026/12/01   GLS
 ********************************************/
 #include "EIU.h"
 #include "../Atlantis.h"
@@ -292,6 +293,6 @@ namespace mps
 
 	bool EIU::Power( void ) const// TODO internal power supply A, B and C
 	{
-		return power1.IsSet() | power2.IsSet();
+		return power1.IsSet() || power2.IsSet();
 	}
 }
