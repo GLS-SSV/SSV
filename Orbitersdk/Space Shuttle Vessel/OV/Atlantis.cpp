@@ -2701,7 +2701,6 @@ bool Atlantis::clbkVCMouseEvent( int id, int event, VECTOR3& p )
 {
 	try
 	{
-		oapiWriteLogV( "(SSV_OV) [DEBUG] clbkVCMouseEvent( %d, %d, {%f, %f} )", id, event, p.x, p.y );
 		if (pgForward->OnVCMouseEvent( id, event, p ))
 			return true;
 		if (pgLeft->OnVCMouseEvent( id, event, p ))
