@@ -223,6 +223,7 @@
     <ClCompile Include="MPC3.cpp" />
     <ClCompile Include="MPM_Base.cpp" />
     <ClCompile Include="dps\Software\SM\SSB_PL_BAY_DOORS.cpp" />
+    <ClCompile Include="oms\OMS_Kit.cpp" />
     <ClCompile Include="PrimaryCautionWarning.cpp" />
     <ClCompile Include="CISS.cpp" />
     <ClCompile Include="comm\DeployedAssembly.cpp" />
@@ -525,6 +526,7 @@
     <ClInclude Include="MPC3.h" />
     <ClInclude Include="MPM_Base.h" />
     <ClInclude Include="dps\Software\SM\SSB_PL_BAY_DOORS.h" />
+    <ClInclude Include="oms\OMS_Kit.h" />
     <ClInclude Include="PrimaryCautionWarning.h" />
     <ClInclude Include="CISS.h" />
     <ClInclude Include="comm\DeployedAssembly.h" />

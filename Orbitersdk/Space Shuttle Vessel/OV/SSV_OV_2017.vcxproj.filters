@@ -895,6 +895,9 @@
     <ClCompile Include="dps\Software\GNC\RCS_RCS_XFEED.cpp">
       <Filter>Software\GNC</Filter>
     </ClCompile>
+    <ClCompile Include="oms\OMS_Kit.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="dps\Software\GNC\ABT_CNTL_SEQ.cpp">
       <Filter>Software\GNC</Filter>
     </ClCompile>
@@ -2009,6 +2012,9 @@
     </ClInclude>
     <ClInclude Include="dps\Software\GNC\RCS_RCS_XFEED.h">
       <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="oms\OMS_Kit.h">
+      <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="dps\Software\GNC\ABT_CNTL_SEQ.h">
       <Filter>Software\GNC</Filter>

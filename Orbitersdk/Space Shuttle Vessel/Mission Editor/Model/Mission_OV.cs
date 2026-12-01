@@ -73,6 +73,7 @@ Date         Developer
 2025/08/30   GLS
 2025/09/26   GLS
 2025/10/02   GLS
+2026/12/01   GLS
 ********************************************/
 
 using System;
@@ -169,6 +170,9 @@ namespace SSVMissionEditor.Model
 			LOMS_Load = 12593.5;
 			ROMS_Load = 12593.5;
 
+			KOMS_Load = Defs.MINLOAD_OMS;
+			OMSKitTanks = 0;
+
 			PRSDInternalTanks = 5;
 			EDOKit = true;
 			EDOPallet = 0;
@@ -237,6 +241,10 @@ namespace SSVMissionEditor.Model
 			RRCS_Load = 2692.0;
 			LOMS_Load = 12593.5;
 			ROMS_Load = 12593.5;
+
+			// start with minimum load in OMS Kit
+			KOMS_Load = Defs.MINLOAD_OMS;
+			OMSKitTanks = 0;
 
 			PRSDInternalTanks = 5;
 			EDOKit = true;
@@ -877,6 +885,13 @@ namespace SSVMissionEditor.Model
 					RRCS_Load = (double)jprop["RRCS"];
 					LOMS_Load = (double)jprop["LOMS"];
 					ROMS_Load = (double)jprop["ROMS"];
+
+					JToken jpropkoms = jprop["OMS Kit"];
+					if ((jpropkoms != null) && (jpropkoms.Type != JTokenType.Null))
+					{
+						OMSKitTanks = (int)jpropkoms["Tanks"];
+						KOMS_Load = (double)jpropkoms["Load"];
+					}
 				}
 			}
 			{
@@ -1174,6 +1189,15 @@ namespace SSVMissionEditor.Model
 					["LOMS"] = LOMS_Load,
 					["ROMS"] = ROMS_Load
 				};
+				if (OMSKitTanks != 0)
+				{
+					jprop["OMS Kit"] = new JObject
+					{
+						["Tanks"] = OMSKitTanks,
+						["Load"] = KOMS_Load
+					};
+				}
+				else jprop["OMS Kit"] = null;
 				jobj["Propellant"] = jprop;
 			}
 			{

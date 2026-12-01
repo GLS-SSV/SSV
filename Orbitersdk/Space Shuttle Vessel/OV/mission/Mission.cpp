@@ -157,7 +157,7 @@ namespace mission
 		bHasEDOKit = true;
 		EDOPallet = 0;
 
-		bHasOMSKit = false;
+		OMSKitTanks = 0;
 
 		strLandingSiteTable = "1,KSC15,KSC33" + std::string( "\r\n" ) +
 				"2,BEN36,BEN18" + std::string( "\r\n" ) +
@@ -480,6 +480,21 @@ namespace mission
 							val = cJSON_GetObjectItemCaseSensitive( tmp3, "Val" );
 							if (id && val) ILOADlist.insert( std::pair<std::string,std::string>( std::string( id->valuestring ), std::string( val->valuestring ) ) );
 						}
+					}
+				}
+			}
+
+			// Propellant
+			tmp = cJSON_GetObjectItemCaseSensitive( ov, "Propellant" );
+			if (tmp)
+			{
+				cJSON* tmp2 = cJSON_GetObjectItemCaseSensitive( tmp, "OMS Kit" );
+				if (tmp2)
+				{
+					cJSON* tmp3 = cJSON_GetObjectItemCaseSensitive( tmp2, "Tanks" );
+					if (tmp3)
+					{
+						OMSKitTanks = tmp3->valueint;
 					}
 				}
 			}
@@ -1340,9 +1355,9 @@ namespace mission
 		return EDOPallet;
 	}
 
-	bool Mission::HasOMSKit( void ) const
+	unsigned int Mission::GetOMSKitTanks( void ) const
 	{
-		return bHasOMSKit;
+		return OMSKitTanks;
 	}
 
 	const std::string& Mission::GetLandingSiteTable( void ) const

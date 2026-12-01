@@ -34,6 +34,7 @@ Date         Developer
 2022/06/24   GLS
 2025/07/16   GLS
 2025/10/24   GLS
+2026/12/01   GLS
 ******************************************-->
 <!--***************************************************************************
   This file is part of Space Shuttle Ultra Workbench
@@ -81,6 +82,7 @@ Date         Developer
 				<Label Content="Right OMS" Margin="215,208,0,0" Height="26" VerticalAlignment="Top" HorizontalAlignment="Left" Width="100" HorizontalContentAlignment="Center"/>
 				<TextBox x:Name="txtROMS" HorizontalAlignment="Left" Height="24" Margin="215,234,0,0" TextWrapping="Wrap" Text="{Binding Consumables_ROMS_Load, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding Consumables_OMS_Tooltip, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Top" Width="100"/>
 
+				<Label Content="OMS Kit" Margin="115,130,0,0" Height="26" VerticalAlignment="Top" HorizontalAlignment="Left" Width="100" HorizontalContentAlignment="Center"/>
 				<ComboBox x:Name="cmbOMSKitTankSets" ItemsSource="{Binding Consumables_OMSKitTanks_src, UpdateSourceTrigger=PropertyChanged}" SelectedIndex="{Binding Consumables_OMSKitTanks, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left" Margin="115,156,0,0" VerticalAlignment="Top" Width="100"/>
 				<TextBox x:Name="txtKOMS" HorizontalAlignment="Left" Height="24" Margin="115,183,0,0" TextWrapping="Wrap" Text="{Binding Consumables_KOMS_Load, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding Consumables_KOMS_Tooltip, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding Consumables_KOMS_Load_ena, Mode=OneWay, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Top" Width="100"/>
 			</Grid>

@@ -261,7 +261,7 @@ namespace mission
 		bool bHasEDOKit;
 		unsigned int EDOPallet;// 0 = none, 1 = single (4 tanks), 2 = dual (8 tanks, OV-105 only)
 
-		bool bHasOMSKit;
+		unsigned int OMSKitTanks;
 
 		/**
 		 * Initializes parameters to default values
@@ -393,7 +393,7 @@ namespace mission
 		 */
 		virtual unsigned short GetEDOPallet( void ) const;
 
-		virtual bool HasOMSKit( void ) const;
+		virtual unsigned int GetOMSKitTanks( void ) const;
 
 		virtual const std::string& GetLandingSiteTable( void ) const;
 
