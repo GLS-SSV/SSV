@@ -2,6 +2,7 @@
 #include "../Atlantis.h"
 #include "../VideoControlUnit.h"
 #include "../../SSVSound.h"
+#include <MathSSV.h>
 
 
 namespace vc
@@ -41,6 +42,8 @@ namespace vc
 	constexpr float POWER_LIGHT_ON_OFFSET_U = 0.0;
 	constexpr float POWER_LIGHT_ON_OFFSET_V = 34.0 / 2048;
 
+	constexpr float SWITCH_ROTATION_RATE = 0.5;// switch full rotation time [1/s]
+
 
 	static oapi::Pen* skpThickLightGreenPen = NULL;
 	static oapi::Pen* skpThinLightGreenPen = NULL;
@@ -50,7 +53,9 @@ namespace vc
 
 	CTVM::CTVM( unsigned short id, Atlantis* _sts, const string& _ident ):AtlantisVCComponent( _sts, _ident ),
 		power(true), id(id), menuoptions{0,0,0}, menuselect(0), powerswitch(false), menu(false), selectpressed(false), functionleft(false), functionright(false), menutime(0.0),
-		pPower(NULL), pFunction(NULL), pSelect(NULL), anim_power(NULL), anim_function(NULL), anim_select(NULL)
+		contrast(0.5), brightness(0.8), color(0.5), tint(0.5), drivecontrast(0), drivebrightness(0), drivecolor(0), drivetint(0),
+		pPower(NULL), pFunction(NULL), pSelect(NULL), pContrast(NULL), pBrightness(NULL), pColor(NULL), pTint(NULL),
+		anim_power(NULL), anim_function(NULL), anim_select(NULL), anim_contrast(NULL), anim_brightness(NULL), anim_color(NULL), anim_tint(NULL)
 	{
 		if (STS()->D3D9())
 		{
@@ -97,14 +102,21 @@ namespace vc
 		if (pPower) delete pPower;
 		if (pFunction) delete pFunction;
 		if (pSelect) delete pSelect;
+		if (pContrast) delete pContrast;
+		if (pBrightness) delete pBrightness;
+		if (pColor) delete pColor;
+		if (pTint) delete pTint;
+
 		if (hSurf) oapiDestroySurface( hSurf );
 		return;
 	}
 
-	void CTVM::SetReferences( const VECTOR3& refPower, const VECTOR3& refFunction )
+	void CTVM::SetReferences( const VECTOR3& refPower, const VECTOR3& refFunction, const VECTOR3& refContrastBrightness, const VECTOR3& refColorTint )
 	{
 		this->refPower = refPower;
 		this->refFunction = refFunction;
+		this->refContrastBrightness = refContrastBrightness;
+		this->refColorTint = refColorTint;
 		return;
 	}
 
@@ -116,14 +128,19 @@ namespace vc
 		return;
 	}
 
-	void CTVM::SetGroups( UINT panelmesh, UINT grpPower, UINT grpFunction, UINT grpSelect, DWORD grpPowerLight, DWORD texScreen )
+	void CTVM::SetGroups( UINT panelmesh, UINT grpPower, UINT grpFunction, UINT grpSelect, DWORD grpPowerLight, UINT grpContrast, UINT grpBrightness, UINT grpColor, DWORD grpTint, DWORD texScreen, DWORD matScreen )
 	{
 		this->panelmesh = panelmesh;
 		this->grpPower = grpPower;
 		this->grpFunction = grpFunction;
 		this->grpSelect = grpSelect;
 		this->grpPowerLight = grpPowerLight;
+		this->grpContrast = grpContrast;
+		this->grpBrightness = grpBrightness;
+		this->grpColor = grpColor;
+		this->grpTint = grpTint;
 		this->texScreen = texScreen;
+		this->matScreen = matScreen;
 		return;
 	}
 
@@ -147,6 +164,26 @@ namespace vc
 		pSelect = new MGROUP_TRANSLATE( vc_idx, &grpSelect, 1, dirSelect * 0.0025 );
 		anim_select = STS()->CreateAnimation( 0.0 );
 		STS()->AddAnimationComponent( anim_select, 0.0, 1.0, pSelect, NULL );
+
+		pContrast = new MGROUP_ROTATE( vc_idx, &grpContrast, 1, refContrastBrightness, -dirSelect, static_cast<float>(300.0 * RAD) );
+		anim_contrast = STS()->CreateAnimation( 0.5 );
+		STS()->AddAnimationComponent( anim_contrast, 0.0, 1.0, pContrast, NULL );
+		STS()->SetAnimation( anim_contrast, contrast );
+
+		pBrightness = new MGROUP_ROTATE( vc_idx, &grpBrightness, 1, refContrastBrightness, -dirSelect, static_cast<float>(300.0 * RAD) );
+		anim_brightness = STS()->CreateAnimation( 0.5 );
+		STS()->AddAnimationComponent( anim_brightness, 0.0, 1.0, pBrightness, NULL );
+		STS()->SetAnimation( anim_brightness, brightness );
+
+		pColor = new MGROUP_ROTATE( vc_idx, &grpColor, 1, refColorTint, -dirSelect, static_cast<float>(300.0 * RAD) );
+		anim_color = STS()->CreateAnimation( 0.5 );
+		STS()->AddAnimationComponent( anim_color, 0.0, 1.0, pColor, NULL );
+		STS()->SetAnimation( anim_color, color );
+
+		pTint = new MGROUP_ROTATE( vc_idx, &grpTint, 1, refColorTint, -dirSelect, static_cast<float>(300.0 * RAD) );
+		anim_tint = STS()->CreateAnimation( 0.5 );
+		STS()->AddAnimationComponent( anim_tint, 0.0, 1.0, pTint, NULL );
+		STS()->SetAnimation( anim_tint, tint );
 		return;
 	}
 
@@ -166,6 +203,26 @@ namespace vc
 		constexpr float function_x_max = 0.6402f;
 		constexpr float function_y_min = 0.4610f;
 		constexpr float function_y_max = 0.5148f;
+
+		constexpr float contrast_x_min = 0.3048f;
+		constexpr float contrast_x_max = 0.7058f;
+		constexpr float contrast_y_min = 0.5899f;
+		constexpr float contrast_y_max = 0.6390f;
+
+		constexpr float brightness_x_min = 0.3048f;
+		constexpr float brightness_x_max = 0.7058f;
+		constexpr float brightness_y_min = 0.7311f;
+		constexpr float brightness_y_max = 0.7785f;
+
+		constexpr float color_x_min = 0.3048f;
+		constexpr float color_x_max = 0.7058f;
+		constexpr float color_y_min = 0.7951f;
+		constexpr float color_y_max = 0.8483f;
+
+		constexpr float tint_x_min = 0.3048f;
+		constexpr float tint_x_max = 0.7058f;
+		constexpr float tint_y_min = 0.9233f;
+		constexpr float tint_y_max = 0.9700f;
 
 		// power
 		if ((x > power_x_min) && (x < power_x_max))
@@ -243,6 +300,126 @@ namespace vc
 				}
 			}
 		}
+		// contrast
+		if ((y > contrast_y_min) && (y < contrast_y_max))
+		{
+			if ((x > contrast_x_min) && (x < (contrast_x_min + 0.4 * (contrast_x_max - contrast_x_min))))
+			{
+				if (_event & PANEL_MOUSE_LBDOWN)
+				{
+					OnContrastLeft();
+					return true;
+				}
+				else if (_event & PANEL_MOUSE_LBUP)
+				{
+					OnContrastCenter();
+					return true;
+				}
+			}
+			else if ((x < contrast_x_max) && (x > (contrast_x_max - 0.4 * (contrast_x_max - contrast_x_min))))
+			{
+				if (_event & PANEL_MOUSE_LBDOWN)
+				{
+					OnContrastRight();
+					return true;
+				}
+				else if (_event & PANEL_MOUSE_LBUP)
+				{
+					OnContrastCenter();
+					return true;
+				}
+			}
+		}
+		// brightness
+		if ((y > brightness_y_min) && (y < brightness_y_max))
+		{
+			if ((x > brightness_x_min) && (x < (brightness_x_min + 0.4 * (brightness_x_max - brightness_x_min))))
+			{
+				if (_event & PANEL_MOUSE_LBDOWN)
+				{
+					OnBrightnessLeft();
+					return true;
+				}
+				else if (_event & PANEL_MOUSE_LBUP)
+				{
+					OnBrightnessCenter();
+					return true;
+				}
+			}
+			else if ((x < brightness_x_max) && (x > (brightness_x_max - 0.4 * (brightness_x_max - brightness_x_min))))
+			{
+				if (_event & PANEL_MOUSE_LBDOWN)
+				{
+					OnBrightnessRight();
+					return true;
+				}
+				else if (_event & PANEL_MOUSE_LBUP)
+				{
+					OnBrightnessCenter();
+					return true;
+				}
+			}
+		}
+		// color
+		if ((y > color_y_min) && (y < color_y_max))
+		{
+			if ((x > color_x_min) && (x < (color_x_min + 0.4 * (color_x_max - color_x_min))))
+			{
+				if (_event & PANEL_MOUSE_LBDOWN)
+				{
+					OnColorLeft();
+					return true;
+				}
+				else if (_event & PANEL_MOUSE_LBUP)
+				{
+					OnColorCenter();
+					return true;
+				}
+			}
+			else if ((x < color_x_max) && (x > (color_x_max - 0.4 * (color_x_max - color_x_min))))
+			{
+				if (_event & PANEL_MOUSE_LBDOWN)
+				{
+					OnColorRight();
+					return true;
+				}
+				else if (_event & PANEL_MOUSE_LBUP)
+				{
+					OnColorCenter();
+					return true;
+				}
+			}
+		}
+		// tint
+		if ((y > tint_y_min) && (y < tint_y_max))
+		{
+			if ((x > tint_x_min) && (x < (tint_x_min + 0.4 * (tint_x_max - tint_x_min))))
+			{
+				if (_event & PANEL_MOUSE_LBDOWN)
+				{
+					OnTintLeft();
+					return true;
+				}
+				else if (_event & PANEL_MOUSE_LBUP)
+				{
+					OnTintCenter();
+					return true;
+				}
+			}
+			else if ((x < tint_x_max) && (x > (tint_x_max - 0.4 * (tint_x_max - tint_x_min))))
+			{
+				if (_event & PANEL_MOUSE_LBDOWN)
+				{
+					OnTintRight();
+					return true;
+				}
+				else if (_event & PANEL_MOUSE_LBUP)
+				{
+					OnTintCenter();
+					return true;
+				}
+			}
+		}
 		return false;
 	}
 
@@ -299,6 +476,78 @@ namespace vc
 		return;
 	}
 
+	void CTVM::OnContrastLeft( void )
+	{
+		drivecontrast = -1;
+		return;
+	}
+
+	void CTVM::OnContrastCenter( void )
+	{
+		drivecontrast = 0;
+		return;
+	}
+
+	void CTVM::OnContrastRight( void )
+	{
+		drivecontrast = 1;
+		return;
+	}
+
+	void CTVM::OnBrightnessLeft( void )
+	{
+		drivebrightness = -1;
+		return;
+	}
+
+	void CTVM::OnBrightnessCenter( void )
+	{
+		drivebrightness = 0;
+		return;
+	}
+
+	void CTVM::OnBrightnessRight( void )
+	{
+		drivebrightness = 1;
+		return;
+	}
+
+	void CTVM::OnColorLeft( void )
+	{
+		drivecolor = -1;
+		return;
+	}
+
+	void CTVM::OnColorCenter( void )
+	{
+		drivecolor = 0;
+		return;
+	}
+
+	void CTVM::OnColorRight( void )
+	{
+		drivecolor = 1;
+		return;
+	}
+
+	void CTVM::OnTintLeft( void )
+	{
+		drivetint = -1;
+		return;
+	}
+
+	void CTVM::OnTintCenter( void )
+	{
+		drivetint = 0;
+		return;
+	}
+
+	void CTVM::OnTintRight( void )
+	{
+		drivetint = 1;
+		return;
+	}
+
 	bool CTVM::OnReadState( FILEHANDLE scn )
 	{
 		char* line;
@@ -328,6 +577,26 @@ namespace vc
 				sscanf_s( (char*)(line + 6), "%hu", &menuoptions[2] );
 				if (menuoptions[2] > MENU_OPTIONS_MAX_IDX[2]) menuoptions[2] = MENU_OPTIONS_MAX_IDX[2];
 			}
+			else if (!_strnicmp( line, "CONTRAST", 8 ))
+			{
+				sscanf_s( (char*)(line + 8), "%lf", &contrast );
+				contrast = range( 0.0, contrast, 1.0 );
+			}
+			else if (!_strnicmp( line, "BRIGHTNESS", 10 ))
+			{
+				sscanf_s( (char*)(line + 10), "%lf", &brightness );
+				brightness = range( 0.0, brightness, 1.0 );
+			}
+			else if (!_strnicmp( line, "COLOR", 5 ))
+			{
+				sscanf_s( (char*)(line + 5), "%lf", &color );
+				color = range( 0.0, color, 1.0 );
+			}
+			else if (!_strnicmp( line, "TINT", 4 ))
+			{
+				sscanf_s( (char*)(line + 4), "%lf", &tint );
+				tint = range( 0.0, tint, 1.0 );
+			}
 		}
 		return false;
 	}
@@ -338,11 +607,42 @@ namespace vc
 		oapiWriteScenario_int( scn, "L-DATA", menuoptions[0] );
 		oapiWriteScenario_int( scn, "C-DATA", menuoptions[1] );
 		oapiWriteScenario_int( scn, "XHAIR", menuoptions[2] );
+		oapiWriteScenario_float( scn, "CONTRAST", contrast );
+		oapiWriteScenario_float( scn, "BRIGHTNESS", brightness );
+		oapiWriteScenario_float( scn, "COLOR", color );
+		oapiWriteScenario_float( scn, "TINT", tint );
 		return;
 	}
 
 	void CTVM::OnPreStep( double simt, double simdt, double mjd )
 	{
+		// animate rotary switches
+		if (drivecontrast != 0)
+		{
+			contrast += drivecontrast * SWITCH_ROTATION_RATE * simdt;
+			contrast = range( 0.0, contrast, 1.0 );
+			STS()->SetAnimation( anim_contrast, contrast );
+		}
+		if (drivebrightness != 0)
+		{
+			brightness += drivebrightness * SWITCH_ROTATION_RATE * simdt;
+			brightness = range( 0.0, brightness, 1.0 );
+			STS()->SetAnimation( anim_brightness, brightness );
+			UpdateScreenBrightness();
+		}
+		if (drivecolor != 0)
+		{
+			color += drivecolor * SWITCH_ROTATION_RATE * simdt;
+			color = range( 0.0, color, 1.0 );
+			STS()->SetAnimation( anim_color, color );
+		}
+		if (drivetint != 0)
+		{
+			tint += drivetint * SWITCH_ROTATION_RATE * simdt;
+			tint = range( 0.0, tint, 1.0 );
+			STS()->SetAnimation( anim_tint, tint );
+		}
+
 		// only works in D3D9
 		if (!STS()->D3D9()) return;
 
@@ -496,6 +796,9 @@ namespace vc
 
 		// handle power light
 		UpdateLightUV();
+
+		// handle screen brightness
+		UpdateScreenBrightness();
 		return;
 	}
 
@@ -521,6 +824,16 @@ namespace vc
 		grpSpec.vIdx = NULL;
 
 		oapiEditMeshGroup( hDevpanelmesh, grpPowerLight, &grpSpec );
+		return;
+	}
+
+	void CTVM::UpdateScreenBrightness( void )
+	{
+		DEVMESHHANDLE hMesh = STS()->GetDevMesh( STS()->Get_vis(), panelmesh );
+		MATERIAL mat;
+		oapiMeshMaterial( hMesh, matScreen, &mat );
+		mat.emissive.r = mat.emissive.g = mat.emissive.b = (float)brightness;
+		oapiSetMaterial( hMesh, matScreen, &mat );
 		return;
 	}
 };

@@ -81,7 +81,7 @@ class CCTVCameraPTU : public CCTVCamera
 		 * Updates camera state.
 		 * @param dt	interval from last time step [s]
 		 */
-		virtual void TimeStep( const double dt );
+		virtual void TimeStep( const double dt ) override;
 
 		/**
 		 * Defines initial camera orientation, rotates camera mesh and provides mesh group information for pan and tilt animations. Used when camera mesh is pointing along the +Xo axis.

@@ -19,6 +19,7 @@ Date         Developer
 2022/08/05   GLS
 2022/09/29   GLS
 2022/10/07   GLS
+2026/12/01   GLS
 ********************************************/
 #include "DragChute.h"
 #include "Atlantis.h"
@@ -42,10 +43,6 @@ constexpr double CHUTE_INFLATE_RATE = 1.0;
 // Rate at which chute inflates (1/s)
 constexpr double CHUTE_SPIN_RATE = 0.5;
 // Rate at which chute spins (1/s)
-constexpr double CHUTE_DEPLOY_SPEED = 165.0/MPS2KTS;
-// Speed at which chute is deployed (m/s)
-constexpr double CHUTE_JETTISON_SPEED = 60.0/MPS2KTS;
-// Speed at which chute is jettisoned (m/s)
 constexpr double CHUTE_FAIL_SPEED = 230.0/MPS2KTS;
 // Lowest speed at which chute breaks off if deployed (m/s)
 
@@ -108,13 +105,11 @@ void DragChute::Realize( void )
 void DragChute::OnPreStep( double simt, double simdt, double mjd )
 {
 	double airspeed = STS()->GetAirspeed();
-	double groundspeed = STS()->GetGroundspeed();
 
 	switch (DragChuteState)
 	{
 		case STOWED:
-			if ((((airspeed <= CHUTE_DEPLOY_SPEED) && (airspeed > CHUTE_JETTISON_SPEED) && STS()->GroundContact() && STS()->GetOptions()->AutoActionDragChute()) ||
-				DragChuteARM[0].IsSet() || DragChuteARM[1].IsSet() || DragChuteDPY[0].IsSet() || DragChuteDPY[1].IsSet()))
+			if (DragChuteARM[0].IsSet() || DragChuteARM[1].IsSet() || DragChuteDPY[0].IsSet() || DragChuteDPY[1].IsSet())
 			{
 				STS()->SetAnimation( anim_deploy, 1.0 );
 				STS()->SetMeshVisibilityMode( mesh_index, MESHVIS_EXTERNAL );
@@ -149,7 +144,7 @@ void DragChute::OnPreStep( double simt, double simdt, double mjd )
 			if ((simt - DragChuteDeployTime) > CHUTE_INFLATE_TIME) DragChuteState = INFLATED;
 			break;
 		case INFLATED:
-			if (((groundspeed < CHUTE_JETTISON_SPEED) && STS()->GetOptions()->AutoActionDragChute()) || (airspeed > CHUTE_FAIL_SPEED) || DragChuteJETT[0].IsSet() || DragChuteJETT[1].IsSet())
+			if ((airspeed > CHUTE_FAIL_SPEED) || DragChuteJETT[0].IsSet() || DragChuteJETT[1].IsSet())
 			{
 				STS()->SetMeshVisibilityMode( mesh_index, MESHVIS_NEVER );
 

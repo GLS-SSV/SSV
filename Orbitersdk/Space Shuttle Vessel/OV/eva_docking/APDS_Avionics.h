@@ -26,7 +26,7 @@
 #define _APDS_AVIONICS_H_
 
 
-#include <orbitersdk.h>
+#include <Orbitersdk.h>
 
 
 namespace eva_docking

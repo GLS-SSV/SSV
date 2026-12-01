@@ -18,6 +18,7 @@ Date         Developer
 2023/11/11   GLS
 2023/11/17   GLS
 2024/12/30   GLS
+2026/12/01   GLS
 ********************************************/
 #include "PanelF6.h"
 #include "MDU.h"
@@ -28,7 +29,6 @@ Date         Developer
 #include "StandardLight.h"
 #include "RotarySwitchPotentiometer.h"
 #include "../Atlantis.h"
-#include "../meshres_vc.h"
 #include "../ParameterValues.h"
 #include "vc_defs.h"
 #include "../meshres_vc_f6.h"
