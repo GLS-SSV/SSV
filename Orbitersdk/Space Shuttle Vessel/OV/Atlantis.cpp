@@ -602,7 +602,7 @@ pActiveLatches( 5, NULL ), pXRSound(NULL)
 	int i;
 
 	// init D3D9
-	if (pD3D9 = gcGetCoreInterface()) oapiWriteLogV( "(SSV_OV) [INFO] Using D3D9" );
+	if ((pD3D9 = gcGetCoreInterface())) oapiWriteLogV( "(SSV_OV) [INFO] Using D3D9" );
 	else oapiWriteLogV( "(SSV_OV) [INFO] Using MOGE" );
 
 

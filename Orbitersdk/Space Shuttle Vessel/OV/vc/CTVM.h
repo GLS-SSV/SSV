@@ -115,6 +115,7 @@ namespace vc
 			void OnTintCenter( void );
 			void OnTintRight( void );
 
+			void UpdateLightUV( void );
 
 		public:
 			CTVM( unsigned short id, Atlantis* _sts, const string& _ident );
@@ -132,8 +133,7 @@ namespace vc
 			virtual bool IsMultiLineSaveState( void ) const override { return true; };
 			void OnPreStep( double simt, double simdt, double mjd ) override;
 
-			void VisualCreated( void );
-			void UpdateLightUV( void );
+			void VisualCreated( void ) override;
 			void UpdateScreenBrightness( void );
 	};
 };

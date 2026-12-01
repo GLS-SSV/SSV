@@ -32,6 +32,7 @@ Date         Developer
 2021/08/24   GLS
 2022/08/05   GLS
 2022/09/29   GLS
+2026/12/01   GLS
 ********************************************/
 /****************************************************************************
   This file is part of Space Shuttle Ultra
@@ -106,7 +107,7 @@ namespace mps
 			 * Used to connect DiscInPort
 			 * @sa AtlantisSubsystem::Realize
 			 */
-			void Realize( void );
+			void Realize( void ) override;
 
 			bool OnParseLine( const char* line ) override;
 			void OnSaveState( FILEHANDLE scn ) const override;

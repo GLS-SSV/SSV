@@ -28,6 +28,7 @@ Date         Developer
 2023/02/06   GLS
 2023/06/25   GLS
 2023/07/25   GLS
+2026/12/01   GLS
 ********************************************/
 #include "ASE_IUS.h"
 #include "meshres_IUS_ASE.h"
@@ -557,7 +558,7 @@ void ASE_IUS::OnPreStep( double simt, double simdt, double mjd )
 	}
 
 	// release umbilical
-	if ((pUmbilicalsRelPriRelease.IsSet() & UmbilicalsEnaPri) | (pUmbilicalsRelAltRelease.IsSet() & UmbilicalsEnaAlt))
+	if ((pUmbilicalsRelPriRelease.IsSet() && UmbilicalsEnaPri) || (pUmbilicalsRelAltRelease.IsSet() && UmbilicalsEnaAlt))
 	{
 		if (!umbilicalreleased)
 		{
@@ -591,7 +592,7 @@ void ASE_IUS::OnPreStep( double simt, double simdt, double mjd )
 	}
 
 	// deploy IUS
-	if ((pIUSDeploymentDpyPriDeploy.IsSet() & IUSDeploymentEnaPri) | (pIUSDeploymentDpyAltDeploy.IsSet() & IUSDeploymentEnaAlt))
+	if ((pIUSDeploymentDpyPriDeploy.IsSet() && IUSDeploymentEnaPri) || (pIUSDeploymentDpyAltDeploy.IsSet() && IUSDeploymentEnaAlt))
 	{
 		// deploy ius
 		STS()->DetachChild( hIUSattach, IUS_JETTISON_VELOCITY );
