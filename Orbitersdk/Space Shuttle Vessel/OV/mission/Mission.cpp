@@ -56,9 +56,9 @@ Date         Developer
 2023/09/14   GLS
 2025/12/30   GLS
 2026/01/22   GLS
+2026/12/01   GLS
 ********************************************/
 #include "Mission.h"
-#include <OrbiterAPI.h>
 #include <UtilsSSV.h>
 #include "../ParameterValues.h"
 #include <limits>

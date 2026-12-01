@@ -20,6 +20,7 @@ Date         Developer
 2022/11/20   GLS
 2023/02/04   GLS
 2024/12/30   GLS
+2026/11/29   GLS
 ********************************************/
 #include "PanelA3.h"
 #include "CTVM.h"
@@ -52,13 +53,13 @@ namespace vc
 		AddAIDToMouseEventList( AID_A3 );
 
 		pMon1->SetMouseRegion( AID_A3, 0.0f, 0.0f, 1.0f, 0.4167f );
-		pMon1->SetReferences( _V( -1.03924, 3.09114, 12.4754 ), _V( -1.04045, 3.05204, 12.4869 ) );
-		pMon1->SetGroups( GetVCMeshIndex(), GRP_MON1_S1_A3_VC, GRP_MON1_S2_A3_VC, GRP_MON1_S3_A3_VC, GRP_MON1_POWERLIGHT_A3_VC, TEX_SSV_OV_MON1VIEW_A3_VC );
+		pMon1->SetReferences( _V( -1.03924, 3.09114, 12.4754 ), _V( -1.04045, 3.05204, 12.4869 ), _V( -1.03165, 3.02715, 12.4971 ), _V( -1.02813, 3.00032, 12.5007 ) );
+		pMon1->SetGroups( GetVCMeshIndex(), GRP_MON1_S1_A3_VC, GRP_MON1_S2_A3_VC, GRP_MON1_S3_A3_VC, GRP_MON1_POWERLIGHT_A3_VC, GRP_MON1_R1_A3_VC, GRP_MON1_R2_A3_VC, GRP_MON1_R3_A3_VC, GRP_MON1_R4_A3_VC, TEX_SSV_OV_MON1VIEW_A3_VC, MAT_MON1_A3_VC );
 		pMon1->SetDirections( switch_rotV, switch_rotH, switch_push );
 
 		pMon2->SetMouseRegion( AID_A3, 0.0f, 0.5328f, 1.0f, 0.9495f );
-		pMon2->SetReferences( _V( -1.0167, 2.91936, 12.4988 ), _V( -1.01776, 2.87915, 12.5104 ) );
-		pMon2->SetGroups( GetVCMeshIndex(), GRP_MON2_S1_A3_VC, GRP_MON2_S2_A3_VC, GRP_MON2_S3_A3_VC, GRP_MON2_POWERLIGHT_A3_VC, TEX_SSV_OV_MON2VIEW_A3_VC );
+		pMon2->SetReferences( _V( -1.0167, 2.91936, 12.4988 ), _V( -1.01776, 2.87915, 12.5104 ), _V( -1.00908, 2.85517, 12.5205 ), _V( -1.00562, 2.82721, 12.5245 ) );
+		pMon2->SetGroups( GetVCMeshIndex(), GRP_MON2_S1_A3_VC, GRP_MON2_S2_A3_VC, GRP_MON2_S3_A3_VC, GRP_MON2_POWERLIGHT_A3_VC, GRP_MON2_R1_A3_VC, GRP_MON2_R2_A3_VC, GRP_MON2_R3_A3_VC, GRP_MON2_R4_A3_VC, TEX_SSV_OV_MON2VIEW_A3_VC, MAT_MON2_A3_VC );
 		pMon2->SetDirections( switch_rotV, switch_rotH, switch_push );
 		return;
 	}

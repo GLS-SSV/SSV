@@ -26,13 +26,13 @@ Date         Developer
 2023/05/12   GLS
 2023/05/14   GLS
 2025/01/23   GLS
+2026/12/01   GLS
 ********************************************/
 #include "MDU.h"
 #include "../Atlantis.h"
 #include "../dps/IDP.h"
 #include <MathSSV.h>
 #include "vc_defs.h"
-#include "../meshres_vc.h"
 
 
 namespace vc

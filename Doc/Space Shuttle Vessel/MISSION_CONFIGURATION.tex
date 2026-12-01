@@ -20,7 +20,8 @@ The SSV installation already has some mission files for the included scenarios, 
 \subsection{Mission Editor}
 \noindent
 The SSV Mission Editor allows the user to easily create and edit a mission file, and then to create scenarios for them. It is located in the "<Orbiter installation>\textbackslash Utils\textbackslash SSV" folder.\\
-The first time the Mission Editor is run it will ask for the location of the orbiter.exe file, so the Mission and Scenario folders can be located. A "default mission", based on STS-101, is presented when Mission Editor is open or the user creates a new mission.\\
+The first time the Mission Editor is run it will ask for the location of the orbiter.exe file, so the Mission and Scenario folders can be located. The current installation directory is shown in the title bar. To change the installation directory, click on the blue button in the top menu, and select "Change Orbiter Path".\\
+A "default mission", based on STS-101, is presented when Mission Editor is open or the user creates a new mission.\\
 The SSV Mission Editor workflow is as follows: create a new mission or open an existing mission, edit the mission parameters, save the mission file and, if desired, create a pre-launch scenario for that mission.\\
 Several mission parameters aren't implemented yet in the vessels, but are already presented in the Mission Editor as they will be implemented in future versions.\\
 The Mission Editor groups the mission parameters into tabs, which are detailed below.
@@ -35,7 +36,6 @@ Most of the Orbiter Vehicle configuration is defined in this tab.\\
 First, the OV to be used in the mission must be selected. This will affect what features are available, so changing this later might change other parameters.\\
 Optional features, such as Ku-band antenna, Drag Chute and others can also be configured here, with the availability of some of them depending on which OV is selected.\\
 Available OV and OMS textures are listed for selection, but custom textures can also be defined. Custom textures must be located in the folder "<Orbiter installation>\textbackslash Textures\textbackslash SSV\textbackslash OV".\\
-The 4 Payload Bay CCTV cameras, when installed, can be of type "-506/-508" or "CTVC/ITVC", the later of which having the option for the LED Illuminator. If a custom position is desired (to mount a camera on a payload), controls for position (OV coordinate system) and rotation (degrees) data are available. In addition, a Keel camera can be defined to help in payload berth and unberth operations, by sighting an alignment target on the payload.\\
 To enable docking to a space station, the ODS needs to be installed, option that is available after enabling the "External Airlock / ODS kit".\\
 Originally the Airlock was located inside the Middeck ("Internal Airlock"), but with the introduction of the ODS (which is mounted on top of an Airlock), it was replaced with an "External Airlock" at the forward end of the PLB. If present, the Internal Airlock is considered to be the actual Airlock.\\
 For Spacelab or SpaceHab flights, the TAA must be installed, providing a path from the Airlock out to the PLB. When the External Airlock and/or ODS is installed, the TAA can be placed in the "forward position" or the "aft position", as required by the mission.\\
@@ -50,6 +50,7 @@ All the Airlock, TAA and ODS options are illustrated in Figure \ref{fig:AL_TAA_O
 \end{figure}
 
 \noindent
+The 4 Payload Bay CCTV cameras, when installed, can be of type "-506/-508" or "CTVC/ITVC", the later of which having the option for the LED Illuminator. If a custom position is desired (to mount a camera on a payload), controls for position (OV coordinate system) and rotation (degrees) data are available. In addition, a Keel camera can be defined to help in payload berth and unberth operations, by sighting an alignment target on the payload.\\
 The RMS can be enabled and custom parameters configured: CCTV camera details, and Serial Number (which will only be used for display purposes in SPEC 94, to be implemented in a future release). Currently the RMS can only be installed on the port side of the PLB.
 
 
@@ -153,7 +154,7 @@ One "Large Upper Stage" can be selected per mission: the Inertial Upper Stage (I
 Both the IUS and Centaurs use latches to be secured to the PLB, which are configurable in their respective "edit window". The name of the stage vessel, details about the payload, and payload adapter definitions are also available in that window.\\
 In addition, the IUS has several options related to its configuration: location (usually in a "forward" position, but an "aft" position is available to allow more space for a large payload and/or for c.g. requirements), and if 4 omni-directional antennas are installed, or just 2.\\
 The IUS performance is determined by the propellant load of each stage. It must be properly set so the payload is delivered to, or near, the intended orbit.\\
-The required propellant load can be estimated by the Mission Editor, based on the payload mass and target orbit. Controls in the IUS window allow the user to input the orbital parameters, as well as the payload mass (including the payload adapter). Two targeting options are available: "Orbital" and "Escape". The "Orbital" option targets a circular orbit, to be achieved via Hohmann transfer. A plane change can be targeted at each burn. The "Escape" option targets a C3 specific orbital energy, with consecutive IUS stage burns. Both options assume an initial circular orbit. The output shows the calculated propellant load, delta-V provided by each SRM stage, and data on the allocated RCS augmentation burn, to fine-tune the SRM burn.\\
+The required propellant load can be estimated by the Mission Editor, based on the payload mass and target orbit. Controls in the IUS window allow the user to input the orbital parameters, as well as the payload mass (including the payload adapter). Two targeting modes are available: "Orbital" and "Escape". The "Orbital" mode targets a circular orbit, to be achieved via Hohmann transfer, with the option to perform an orbital inclination change at each burn. The "Escape" mode targets a C3 specific orbital energy, with consecutive IUS stage burns. Both modes assume an initial circular orbit. The output shows, for each stage, the calculated propellant load, delta-V provided the SRM, data on the allocated RCS augmentation burn, to fine-tune the SRM burn, and for the "Orbital" mode only, the initial out-of-plane angle required to achieve the targeted orbital inclination change.\\
 In case the requested orbit/payload combination falls outside the IUS performance range, the delta-V deficit or excess is also displayed.\\
 The calculations are performed assuming the RCS propellant allocation listed in Table \ref{tab:iusrcprop}, with the RCS augmentation burns being performed immediately after the SRM burns.
 

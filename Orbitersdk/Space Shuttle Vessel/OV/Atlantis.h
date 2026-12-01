@@ -113,6 +113,7 @@ Date         Developer
 2024/05/14   GLS
 2024/12/30   GLS
 2026/09/18   GLS
+2026/12/01   GLS
 ********************************************/
 /****************************************************************************
   This file is part of Space Shuttle Ultra
@@ -165,12 +166,12 @@ Date         Developer
 
 typedef struct
 {
-	double Elevator;// [-33.0บ, +18.0บ]
-	double Aileron;// [-33.0บ, +18.0บ]
-	double BodyFlap;// [-11.7บ, +22.55บ]
-	double Speedbrake;// [0บ, 87.2บ]
-	double Rudder;// [-27.1บ, +27.1บ]
-	double LandingGear;// [0บ, 98.0บ]
+	double Elevator;// [-33.0ยบ, +18.0ยบ]
+	double Aileron;// [-33.0ยบ, +18.0ยบ]
+	double BodyFlap;// [-11.7ยบ, +22.55ยบ]
+	double Speedbrake;// [0ยบ, 87.2ยบ]
+	double Rudder;// [-27.1ยบ, +27.1ยบ]
+	double LandingGear;// [0ยบ, 98.0ยบ]
 	bool SILTSPOD;
 } AerosurfacePositions;
 
@@ -189,6 +190,7 @@ class HUD;
 class APU;
 class T0UmbilicalReference;
 class VideoControlUnit;
+class VCAI;
 
 namespace dps
 {
@@ -393,6 +395,9 @@ class Atlantis: public VESSEL4
 		bool bHasExtAL;
 		bool bMidDeckVisible;
 
+
+		VCAI* vcai;
+
 		/**
 		 * all animations that need to be deleted in destructor
 		 */
@@ -406,6 +411,40 @@ class Atlantis: public VESSEL4
 		UINT anim_leftsbtcto;
 		UINT anim_rightsbtc;
 		UINT anim_rightsbtcto;
+
+		// THCs animations
+		UINT anim_leftthcx;
+		UINT anim_leftthcy;
+		UINT anim_leftthcz;
+		UINT anim_aftthcx;
+		UINT anim_aftthcy;
+		UINT anim_aftthcz;
+
+		// RHCs animations
+		UINT anim_leftrhcp;
+		UINT anim_leftrhcr;
+		UINT anim_leftrhcy;
+		UINT anim_leftrhctrimp;
+		UINT anim_leftrhctrimr;
+		UINT anim_rightrhcp;
+		UINT anim_rightrhcr;
+		UINT anim_rightrhcy;
+		UINT anim_rightrhctrimp;
+		UINT anim_rightrhctrimr;
+		UINT anim_aftrhcp;
+		UINT anim_aftrhcr;
+		UINT anim_aftrhcy;
+		UINT anim_aftrhctrimp;
+		UINT anim_aftrhctrimr;
+
+		// RPTAs animation
+		UINT anim_rpta;
+
+		// brakes animations
+		UINT anim_leftbrakel;
+		UINT anim_leftbraker;
+		UINT anim_rightbrakel;
+		UINT anim_rightbraker;
 
 		// OMS engine animations
 		UINT anim_leftOMSyaw;
@@ -627,8 +666,15 @@ class Atlantis: public VESSEL4
 		DiscInPort RMSCoarseRateIn;
 		DiscOutPort RMSCoarseRateOut;
 
-		DiscOutPort LandingGearArm;// to allow landing gear to be armed (wired to PLT PBIs)
-		DiscOutPort LandingGearDown;// to allow landing gear to be deployed (wired to PLT PBIs)
+
+		double pre_alt;// previous altitude, for automatic gear arm and deployment logic
+		double pre_eas;// previous air speed, for automatic drag chute deployment logic
+		double pre_gs;// previous ground speed, for automatic drag chute jettison logic
+		bool chute_ena;// chute automatic deployed enabled
+		bool chute_dpy;// chute automatically deployed
+		bool req_gear_arm;// gear arm requestd
+		bool req_gear_dpy;// gear deploy requestd
+		bool req_decl_hud;// HUD declutter requestd
 
 		/**
 		 * LOX low level sensors.
@@ -691,15 +737,15 @@ class Atlantis: public VESSEL4
 		 * Updates the positions of controllers (RHC, THC, RPTA, SBTC and brakes), based on user input.
 		 */
 		void UpdateControllers( double dt );
+		/**
+		 * Updates the animation of controllers (RHC, THC, RPTA, SBTC and brakes)
+		 */
+		void AnimateControllers( void );
 
 		/**
 		 * Calculates direction in which SSMEs/SRBs must thrust to point through CoG
 		 */
 		void UpdateNullDirections();
-
-		// handle landing gear deployment from keyboard and automatically based on altitude
-		void ManLandingGearArm( void );
-		void ManLandingGearDown( void );
 
 		void RealizeSubsystemConnections();
 

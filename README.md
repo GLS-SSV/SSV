@@ -54,6 +54,9 @@ The SurfaceRoving class is based on the GeneralVehicle addon (https://www.orbite
 
 The file "circuit_breaker.wav" comes from Project Apollo - NASSP (https://github.com/orbiternassp/NASSP).
 
+A special thanks to Niklas Beug (indy91) for his large contributions to the project.
+
+This project was helped by AI.
 
 # License
 This addon is open-source and is released under the GNU GPL v2 (see file [SSV-LICENSE.txt](SSV-LICENSE.txt) for details).
