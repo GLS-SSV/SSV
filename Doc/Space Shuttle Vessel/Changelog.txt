@@ -1,3 +1,20 @@
+*** Changes from SSV v1.16 ***
+corrected ISS state vector in the STS-101 mission
+added panels A11, A12, A13, A14 and A15
+added calculation of IUS burn out-of-plane angle for required inclination change
+in the Mission Editor IUS window, the labels of the disabled parameters are now also disabled
+improved RMS attachment information in the manual
+added filter to I-Loads list in Mission Editor
+added brightness control to the CCTV monitors
+added basic information to the manual about the controls of the CCTV monitors
+fixed time accel being blocked due to previous alarm
+added info to manual about changing the Orbiter path on Mission Editor
+added animations to RHC, THC, RPTA and brakes
+added Virtual Cockpit Automatic Interface, to have user shortcuts, or automatic commands, drive vc controls
+miscellaneous code improvements
+
+
+
 *** Changes from SSV v1.15 ***
 fixed number parsing to handle different cultures in Mission Editor
 corrected ET vents
