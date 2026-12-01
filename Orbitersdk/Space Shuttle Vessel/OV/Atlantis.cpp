@@ -366,6 +366,7 @@ Date         Developer
 #include "../T0UmbilicalReference.h"
 #include "mission/Mission.h"
 #include "MissionFileManagement.h"
+#include "VCAI.h"
 #include <MathSSV.h>
 #include <UtilsSSV.h>
 #include <cassert>
@@ -889,6 +890,18 @@ pActiveLatches( 5, NULL ), pXRSound(NULL)
 	spec.context = NULL;
 	spec.msgproc = CRT::MsgProc;
 	mfdID = RegisterMFDMode( spec );
+
+	pre_alt = 0.0;
+	pre_eas = 200.0;
+	pre_gs = 200.0;
+	chute_ena = false;
+	chute_dpy = false;
+	req_gear_arm = false;
+	req_gear_dpy = false;
+	req_decl_hud = false;
+
+	vcai = new VCAI( this );
+	return;
 }
 
 // --------------------------------------------------------------
@@ -1556,6 +1569,9 @@ void Atlantis::clbkPreStep( double simt, double simdt, double mjd )
 
 		if (status > STATE_PRELAUNCH) UpdateMassAndCoG(); // TODO: refine
 
+		// run VCAI commands
+		vcai->Run( simdt );
+
 	}
 	catch (std::exception &e)
 	{
@@ -1697,12 +1713,85 @@ void Atlantis::clbkPostStep( double simt, double simdt, double mjd )
 		case STATE_ORBITER: // post tank separation
 			if (options->AutoActionLandingGear())
 			{
-				// deploy gear
-				if (GetAltitude( ALTMODE_GROUND ) < 92.44) ManLandingGearDown();
-				else if (GetAltitude( ALTMODE_GROUND ) < 609.6) ManLandingGearArm();
-			}
+				constexpr double GEAR_ARM_ALTITUDE = (2000.0 + 20.0/*gear bias*/) * FPS2MS;// [m]
+				constexpr double GEAR_DEPLOY_ALTITUDE = (300.0 + 20.0/*gear bias*/) * FPS2MS;// [m]
 
+				double cur_alt = GetAltitude( ALTMODE_GROUND );
+
+				if ((cur_alt <= GEAR_ARM_ALTITUDE) && (pre_alt >= GEAR_ARM_ALTITUDE))// arm gear
+				{
+					vcai->Command( 6 );
+				}
+				else if ((cur_alt <= GEAR_DEPLOY_ALTITUDE) && (pre_alt >= GEAR_DEPLOY_ALTITUDE))// deploy gear
+				{
+					vcai->Command( 7 );
+				}
+				pre_alt = cur_alt;
+			}
+			if (options->AutoActionDragChute())
+			{
+				constexpr double CHUTE_DEPLOY_SPEED = 195.0;// Speed at which chute is deployed [knot]
+				constexpr double CHUTE_JETTISON_SPEED = 60.0 / MPS2KTS;// Speed at which chute is jettisoned [m/s]
+
+				double cur_eas = sqrt( GetDynPressure() * PA2PSF ) * 17.18;
+				double cur_gs = GetGroundspeed();
+
+				if ((cur_eas <= CHUTE_DEPLOY_SPEED) && (pre_eas >= CHUTE_DEPLOY_SPEED) && !chute_ena)// chute arm/deploy logic "enable"
+				{
+					chute_ena = true;
+				}
+				else if ((pre_gs >= CHUTE_JETTISON_SPEED) && GroundContact() && chute_ena && !chute_dpy)// chute arm/deploy
+				{
+					chute_dpy = true;
+					vcai->Command( 8 );
+				}
+				else if ((cur_gs <= CHUTE_JETTISON_SPEED) && (pre_gs >= CHUTE_JETTISON_SPEED) && chute_dpy)// chute jettison
+				{
+					vcai->Command( 9 );
+				}
+				pre_eas = cur_eas;
+				pre_gs = cur_gs;
+			}
 			break;
+		}
+
+		if (req_gear_arm)
+		{
+			if (VCMode == VC_CDR)
+			{
+				vcai->Command( 4 );
+			}
+			else if (VCMode == VC_PLT)
+			{
+				vcai->Command( 6 );
+			}
+			req_gear_arm = false;
+		}
+
+		if (req_gear_dpy)
+		{
+			if (VCMode == VC_CDR)
+			{
+				vcai->Command( 5 );
+			}
+			else if (VCMode == VC_PLT)
+			{
+				vcai->Command( 7 );
+			}
+			req_gear_dpy = false;
+		}
+
+		if (req_decl_hud)
+		{
+			if (VCMode == VC_CDR)
+			{
+				vcai->Command( 1 );
+			}
+			else if (VCMode == VC_PLT)
+			{
+				vcai->Command( 2 );
+			}
+			req_decl_hud = false;
 		}
 
 		// ----------------------------------------------------------
@@ -2061,7 +2150,8 @@ int Atlantis::clbkConsumeBufferedKey( DWORD key, bool down, char* kstate )
 			case OAPI_KEY_D:// prevent "manual" undocking
 				return 1;
 			case OAPI_KEY_G:
-				ManLandingGearArm();
+				// gear arm
+				req_gear_arm = true;
 				return 1;
 			case OAPI_KEY_A:
 				if (pRMS)
@@ -2153,7 +2243,8 @@ int Atlantis::clbkConsumeBufferedKey( DWORD key, bool down, char* kstate )
 				RPTA_Input = 1.0;
 				return 1;
 			case OAPI_KEY_G:
-				ManLandingGearDown();
+				// gear deploy
+				req_gear_dpy = true;
 				return 1;
 			case OAPI_KEY_LEFT:
 				THC_AltInput.y = -1.0;
@@ -2174,7 +2265,8 @@ int Atlantis::clbkConsumeBufferedKey( DWORD key, bool down, char* kstate )
 				THC_AltInput.z = 1.0;
 				return 1;
 			case OAPI_KEY_MULTIPLY: // NUMPAD *
-				for (int i = 0; i < 3; i++) SSMEPBAnalog[i].SetLine();
+				// SSME shutdown PBs
+				vcai->Command( 3 );
 				return 0; // this key is used by Orbitersim, so make sure Orbitersim processes it as well
 			case OAPI_KEY_ADD:
 				SBTC_Input = -0.05;// back
@@ -2184,6 +2276,10 @@ int Atlantis::clbkConsumeBufferedKey( DWORD key, bool down, char* kstate )
 				return 1;
 			case OAPI_KEY_MINUS:
 				SBTCTO_Input = true;
+				return 1;
+			case OAPI_KEY_D:
+				// declutter HUD
+				req_decl_hud = true;
 				return 1;
 			}
 		}
@@ -2605,6 +2701,7 @@ bool Atlantis::clbkVCMouseEvent( int id, int event, VECTOR3& p )
 {
 	try
 	{
+		oapiWriteLogV( "(SSV_OV) [DEBUG] clbkVCMouseEvent( %d, %d, {%f, %f} )", id, event, p.x, p.y );
 		if (pgForward->OnVCMouseEvent( id, event, p ))
 			return true;
 		if (pgLeft->OnVCMouseEvent( id, event, p ))
@@ -3925,18 +4022,6 @@ void Atlantis::HideMidDeck()
 	}
 }
 
-void Atlantis::ManLandingGearArm( void )
-{
-	LandingGearArm.SetLine();
-	return;
-}
-
-void Atlantis::ManLandingGearDown( void )
-{
-	LandingGearDown.SetLine();
-	return;
-}
-
 void Atlantis::DefineTouchdownPoints()
 {
 	switch (status)
@@ -5104,9 +5189,6 @@ void Atlantis::RealizeSubsystemConnections( void )
 	RMSDrivePlus.Connect(pBundle, 8);
 	RMSDriveMinus.Connect(pBundle, 9);
 
-	pBundle = bundleManager->CreateBundle( "C3_LIMITS_SSMEPB", 6 );
-	for (int i = 0; i < 3; i++) SSMEPBAnalog[i].Connect( pBundle, i + 3 );
-
 	pBundle = bundleManager->CreateBundle("ET_LOX_SENSORS", 16);
 	LO2LowLevelSensor[0].Connect(pBundle, 0);
 	LO2LowLevelSensor[1].Connect(pBundle, 1);
@@ -5119,10 +5201,6 @@ void Atlantis::RealizeSubsystemConnections( void )
 	PLBCamPanRight_Man.Connect( pBundle, 1 );
 	PLBCamTiltUp_Man.Connect( pBundle, 2 );
 	PLBCamTiltDown_Man.Connect( pBundle, 3 );
-
-	pBundle = bundleManager->CreateBundle( "LANDING_GEAR", 16 );
-	LandingGearArm.Connect( pBundle, 1 );
-	LandingGearDown.Connect( pBundle, 3 );
 
 
 	// simple shuttle bus connections

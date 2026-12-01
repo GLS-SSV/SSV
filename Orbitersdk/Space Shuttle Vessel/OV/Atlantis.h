@@ -198,6 +198,7 @@ class HUD;
 class APU;
 class T0UmbilicalReference;
 class VideoControlUnit;
+class VCAI;
 
 namespace dps
 {
@@ -421,6 +422,9 @@ class Atlantis: public VESSEL4
 		bool bHasODS;
 		bool bHasExtAL;
 		bool bMidDeckVisible;
+
+
+		VCAI* vcai;
 
 		/**
 		 * all animations that need to be deleted in destructor
@@ -690,10 +694,15 @@ class Atlantis: public VESSEL4
 		DiscInPort RMSCoarseRateIn;
 		DiscOutPort RMSCoarseRateOut;
 
-		DiscOutPort SSMEPBAnalog[3]; // to allow MECO to be commanded from keyboard
 
-		DiscOutPort LandingGearArm;// to allow landing gear to be armed (wired to PLT PBIs)
-		DiscOutPort LandingGearDown;// to allow landing gear to be deployed (wired to PLT PBIs)
+		double pre_alt;// previous altitude, for automatic gear arm and deployment logic
+		double pre_eas;// previous air speed, for automatic drag chute deployment logic
+		double pre_gs;// previous ground speed, for automatic drag chute jettison logic
+		bool chute_ena;// chute automatic deployed enabled
+		bool chute_dpy;// chute automatically deployed
+		bool req_gear_arm;// gear arm requestd
+		bool req_gear_dpy;// gear deploy requestd
+		bool req_decl_hud;// HUD declutter requestd
 
 		/**
 		 * LOX low level sensors.
@@ -765,10 +774,6 @@ class Atlantis: public VESSEL4
 		 * Calculates direction in which SSMEs/SRBs must thrust to point through CoG
 		 */
 		void UpdateNullDirections();
-
-		// handle landing gear deployment from keyboard and automatically based on altitude
-		void ManLandingGearArm( void );
-		void ManLandingGearDown( void );
 
 		void RealizeSubsystemConnections();
 

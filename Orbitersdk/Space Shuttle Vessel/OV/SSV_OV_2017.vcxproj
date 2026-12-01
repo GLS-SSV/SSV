@@ -322,6 +322,7 @@
     <ClCompile Include="SPDS.cpp" />
     <ClCompile Include="StarTrackerDoors.cpp" />
     <ClCompile Include="THC.cpp" />
+    <ClCompile Include="VCAI.cpp" />
     <ClCompile Include="vc\7SegDisp.cpp" />
     <ClCompile Include="vc\7SegDisp_EventTime.cpp" />
     <ClCompile Include="vc\7SegDisp_MissionTime.cpp" />
@@ -667,6 +668,7 @@
     <ClInclude Include="..\T0UmbilicalReference.h" />
     <ClInclude Include="StarTrackerDoors.h" />
     <ClInclude Include="THC.h" />
+    <ClInclude Include="VCAI.h" />
     <ClInclude Include="vc\7SegDisp.h" />
     <ClInclude Include="vc\7SegDisp_EventTime.h" />
     <ClInclude Include="vc\7SegDisp_MissionTime.h" />

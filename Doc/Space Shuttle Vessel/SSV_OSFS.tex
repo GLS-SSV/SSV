@@ -80,6 +80,42 @@ The Rudder Pedal Transducer Assembly (RPTA) allows manual control of the rudder 
 \end{figure}
 
 
+\subsubsection{Virtual Cockpit Automatic Interface}
+The Virtual Cockpit Automatic Interface allows a set of actions in the virtual cockpit to be triggered by the user pressing a key, or by some event (e.g., dropping below a certain altitude).\\
+The existing actions, and respective triggers, are listed in Table \ref{tab:vcaitable}.
+
+
+\begin{table}[H]
+  \centering
+  \begin{tabularx}{\columnwidth}{>{\centering\arraybackslash}X | >{\centering\arraybackslash}p{100pt}}
+    \textbf{Trigger} & \textbf{Action} \\
+    \hline
+	Key D pressed on Commander Seat vc position & Left HUD Mode switch DCLT (declutter) position select\\
+	\hline\rule{0pt}{2ex}
+	Key D pressed on Pilot Seat vc position & Right HUD Mode switch DCLT (declutter) position select\\
+	\hline\rule{0pt}{2ex}
+	Key * pressed & All 3 Main Engine Shutdown PBs are pressed. If covers closed, they will be open, but the PBs will not be pressed.\\
+	\hline\rule{0pt}{2ex}
+	Keys Ctrl+G pressed on Commander Seat vc position & Left Landing Gear Arm PBI cover open, PBI pressed, and cover closed\\
+	\hline\rule{0pt}{2ex}
+	Key G pressed on Commander Seat vc position & Left Landing Gear Deploy PBI cover open, PBI pressed, and cover closed\\
+	\hline\rule{0pt}{2ex}
+	Altitude drops below 2000ft and "AutoActionLandingGear" option enabled, or keys Ctrl+G pressed on Pilot Seat vc position & Right Landing Gear Arm PBI cover open, PBI pressed, and cover closed\\
+	\hline\rule{0pt}{2ex}
+	Altitude drops below 300ft and "AutoActionLandingGear" option enabled, or key G pressed on Pilot Seat vc position & Right Landing Gear Deploy PBI cover open, PBI pressed, and cover closed\\
+	\hline\rule{0pt}{2ex}
+	Air speed drops below 195knots and ground contact and "AutoActionDragChute" option enabled & Right Drag Chute Arm and Deploy PBI covers open, PBIs pressed, and covers closed\\
+	\hline\rule{0pt}{2ex}
+	Ground speed drops below 60knots and "AutoActionDragChute" option enabled & Right Drag Chute Jettison PBI cover open, PBI pressed, and cover closed\\
+	\end{tabularx}
+  \caption{Virtual Cockpit Automatic Interface actions}
+  \label{tab:vcaitable}
+\end{table}
+
+\noindent
+When an action is triggered, the user will see the virtual cockpit controls being operated automatically.
+
+
 \subsubsection{Additional keyboard controls}
 In addition to the controls described above, there are a few more keys needed to operate the vehicle.\\
 \\
@@ -180,9 +216,9 @@ Unlike the real world, there is no weather forecast in Orbiter, so during landin
 	\hline\rule{0pt}{2ex}
 	PositionLabelTime & integer & 3 & Controls duration of vc position label output, [0;60] seconds\\
 	\hline\rule{0pt}{2ex}
-	AutoActionLandingGear & bool & TRUE &Enables automatic Landing Gear arm and deploy\\
+	AutoActionLandingGear & bool & TRUE & Enables automatic Landing Gear arm and deploy\\
 	\hline\rule{0pt}{2ex}
-	AutoActionDragChute & bool & TRUE &Enables automatic Drag Chute deploy and jettison\\
+	AutoActionDragChute & bool & TRUE & Enables automatic Drag Chute deploy and jettison\\
 	\hline\rule{0pt}{2ex}
 	RHCRate & double & 0.75 & Controls keyboard input rate to RHC (1/x seconds from detent to full deflection)\\
 	\hline\rule{0pt}{2ex}

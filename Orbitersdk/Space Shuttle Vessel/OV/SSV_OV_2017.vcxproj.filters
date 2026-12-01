@@ -838,6 +838,9 @@
     <ClCompile Include="vc\PanelA15_EDO.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="VCAI.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="vc\7SegDisp.h">
@@ -1891,6 +1894,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="vc\PanelA15_EDO.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="VCAI.h">
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
