@@ -207,12 +207,12 @@ namespace dps
 		}
 		else if ((MM_CODE_101 == 1) || (MM_CODE_102 == 1) || ((MM_CODE_103 == 1) && (TAL_ABORT_DECLARED == 0)))
 		{
-			HLWORD3 = 16 * static_cast<unsigned short>(MOD( -ROLL_SW * (YAW_IY - HEADING_ATO), static_cast<float>(2 * PI) ) * (1024 / PI));// ???
+			HLWORD3 = 16 * static_cast<unsigned short>(MOD( -ROLL_SW * (YAW_IY - HEADING_ATO), static_cast<float>(2 * PI) ) * (1024 / PI));
 			HRWORD3 = HLWORD3;
 		}
 		else if ((MM_CODE_103 == 1) && (TAL_ABORT_DECLARED == 1))
 		{
-			HLWORD3 = 16 * static_cast<unsigned short>(MOD( ROLL_SW * (HEADING_TAL + HEADING_V_I - YAW_IY), static_cast<float>(2 * PI) ) * (1024 / PI));// ???
+			HLWORD3 = 16 * static_cast<unsigned short>(MOD( ROLL_SW * (HEADING_TAL + HEADING_V_I - YAW_IY), static_cast<float>(2 * PI) ) * (1024 / PI));
 			HRWORD3 = HLWORD3;
 		}
 		else //if (MM == 601)

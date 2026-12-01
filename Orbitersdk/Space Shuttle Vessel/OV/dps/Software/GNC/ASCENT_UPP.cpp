@@ -30,7 +30,7 @@ namespace dps
 		return;
 	}
 
-	void ASCENT_UPP::OnPreStep( double simt, double simdt, double mjd )
+	void ASCENT_UPP::OnPostStep( double simt, double simdt, double mjd )
 	{
 		if (!hEarth) hEarth = STS()->GetGravityRef();
 

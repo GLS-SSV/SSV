@@ -237,7 +237,7 @@ namespace dps
 
 			unsigned short GetDIS_MACT_INDEX( void ) const;
 
-			virtual void OnPreStep( double simt, double simdt, double mjd ) override;
+			virtual void OnPostStep( double simt, double simdt, double mjd ) override;
 			virtual bool OnParseLine( const char* keyword, const char* value ) override;
 			virtual void OnSaveState( FILEHANDLE scn ) const override;
 	};
@@ -248,7 +248,7 @@ namespace dps
 		protected:
 			std::vector<CS_Mode*> Modes;
 
-			void Run( void );
+			void Run( void ) override;
 
 		public:
 			ControlSegmentOPS( SimpleGPCSystem* pGPC, const std::string& _ident );
@@ -263,7 +263,7 @@ namespace dps
 		protected:
 			std::vector<CS_Block*> Blocks;
 
-			void Run( void );
+			void Run( void ) override;
 
 		public:
 			ControlSegmentSPEC( SimpleGPCSystem* pGPC, const std::string& _ident );

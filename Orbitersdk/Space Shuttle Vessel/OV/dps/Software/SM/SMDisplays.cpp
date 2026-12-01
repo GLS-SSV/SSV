@@ -17,85 +17,85 @@ namespace dps
 	{
 		switch (page)
 		{
-			case 60:
+			case 600:
 				OnPaint_SMTABLEMAINT( crt );
 				break;
-			case 62:
+			case 620:
 				OnPaint_PCMMUPLCOMM( crt );
 				break;
-			case 64:
+			case 640:
 				OnPaint_SMGROUNDCHECKOUT( crt );
 				break;
-			case 66:
+			case 660:
 				OnPaint_ENVIRONMENT( crt );
 				break;
-			case 67:
+			case 670:
 				OnPaint_ELECTRIC( crt );
 				break;
-			case 68:
+			case 680:
 				OnPaint_CRYOSYSTEM( crt );
 				break;
-			case 69:
+			case 690:
 				OnPaint_FUELCELLS( crt );
 				break;
-			case 76:
+			case 760:
 				OnPaint_COMMUNICATIONS( crt );
 				break;
-			case 77:
+			case 770:
 				OnPaint_EVAMMUFSS( crt );
 				break;
-			case 78:
+			case 780:
 				OnPaint_SMSYSSUMM1( crt );
 				break;
-			case 79:
+			case 790:
 				OnPaint_SMSYSSUMM2( crt );
 				break;
-			case 85:
+			case 850:
 				OnPaint_MASSMEMORYRW( crt );
 				break;
-			case 86:
+			case 860:
 				OnPaint_APUHYD( crt );
 				break;
-			case 87:
+			case 870:
 				OnPaint_HYDTHERMAL( crt );
 				break;
-			case 88:
+			case 880:
 				OnPaint_APUENVIRONTHERM( crt );
 				break;
-			case 89:
+			case 890:
 				OnPaint_PRPLTTHERMAL( crt );
 				break;
-			case 90:
+			case 900:
 				OnPaint_PCSCONTROL( crt );
 				break;
-			case 94:
+			case 940:
 				OnPaint_PDRSCONTROL( crt );
 				break;
-			case 95:
+			case 950:
 				OnPaint_PDRSOVERRIDE( crt );
 				break;
-			case 96:
+			case 960:
 				OnPaint_PDRSFAULTS( crt );
 				break;
-			case 97:
+			case 970:
 				OnPaint_PLRETENTION( crt );
 				break;
-			case 98:
+			case 980:
 				OnPaint_SPDS( crt );
 				break;
-			case 167:
+			case 1670:
 				OnPaint_DOCKINGSTATUS( crt );
 				break;
-			case 168:
+			case 1680:
 				OnPaint_CARGOLOOP( crt );
 				break;
-			case 169:
+			case 1690:
 				OnPaint_PDRSSTATUS( crt );
 				break;
-			case 177:
+			case 1770:
 				OnPaint_EXTERNALAIRLOCK( crt );
 				break;
-			case 179:
+			case 1790:
 				OnPaint_POWERTRANSFER( crt );
 				break;
 			case 2011:
@@ -112,85 +112,85 @@ namespace dps
 	{
 		switch (page)
 		{
-			case 60:
+			case 600:
 				BackgroundData_SMTABLEMAINT( crt );
 				break;
-			case 62:
+			case 620:
 				BackgroundData_PCMMUPLCOMM( crt );
 				break;
-			case 64:
+			case 640:
 				BackgroundData_SMGROUNDCHECKOUT( crt );
 				break;
-			case 66:
+			case 660:
 				BackgroundData_ENVIRONMENT( crt );
 				break;
-			case 67:
+			case 670:
 				BackgroundData_ELECTRIC( crt );
 				break;
-			case 68:
+			case 680:
 				BackgroundData_CRYOSYSTEM( crt );
 				break;
-			case 69:
+			case 690:
 				BackgroundData_FUELCELLS( crt );
 				break;
-			case 76:
+			case 760:
 				BackgroundData_COMMUNICATIONS( crt );
 				break;
-			case 77:
+			case 770:
 				BackgroundData_EVAMMUFSS( crt );
 				break;
-			case 78:
+			case 780:
 				BackgroundData_SMSYSSUMM1( crt );
 				break;
-			case 79:
+			case 790:
 				BackgroundData_SMSYSSUMM2( crt );
 				break;
-			case 85:
+			case 850:
 				BackgroundData_MASSMEMORYRW( crt );
 				break;
-			case 86:
+			case 860:
 				BackgroundData_APUHYD( crt );
 				break;
-			case 87:
+			case 870:
 				BackgroundData_HYDTHERMAL( crt );
 				break;
-			case 88:
+			case 880:
 				BackgroundData_APUENVIRONTHERM( crt );
 				break;
-			case 89:
+			case 890:
 				BackgroundData_PRPLTTHERMAL( crt );
 				break;
-			case 90:
+			case 900:
 				BackgroundData_PCSCONTROL( crt );
 				break;
-			case 94:
+			case 940:
 				BackgroundData_PDRSCONTROL( crt );
 				break;
-			case 95:
+			case 950:
 				BackgroundData_PDRSOVERRIDE( crt );
 				break;
-			case 96:
+			case 960:
 				BackgroundData_PDRSFAULTS( crt );
 				break;
-			case 97:
+			case 970:
 				BackgroundData_PLRETENTION( crt );
 				break;
-			case 98:
+			case 980:
 				BackgroundData_SPDS( crt );
 				break;
-			case 167:
+			case 1670:
 				BackgroundData_DOCKINGSTATUS( crt );
 				break;
-			case 168:
+			case 1680:
 				BackgroundData_CARGOLOOP( crt );
 				break;
-			case 169:
+			case 1690:
 				BackgroundData_PDRSSTATUS( crt );
 				break;
-			case 177:
+			case 1770:
 				BackgroundData_EXTERNALAIRLOCK( crt );
 				break;
-			case 179:
+			case 1790:
 				BackgroundData_POWERTRANSFER( crt );
 				break;
 			case 2011:

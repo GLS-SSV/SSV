@@ -20,6 +20,7 @@ Date         Developer
 2022/12/23   GLS
 2023/11/26   GLS
 2026/09/18   GLS
+2026/12/01   GLS
 ********************************************/
 #include "SSME_Operations.h"
 #include "../../../Atlantis.h"
@@ -95,7 +96,7 @@ namespace dps
 		return;
 	}
 
-	void SSME_Operations::OnPreStep( double simt, double simdt, double mjd )
+	void SSME_Operations::OnPostStep( double simt, double simdt, double mjd )
 	{
 		bool ME_STDN_PB[3];
 		ME_STDN_PB[0] = (ReadCOMPOOL_IS( SCP_MPS_ME_1_SHUTDOWN_CMD ) != 0);
@@ -718,56 +719,56 @@ namespace dps
 		return;
 	}
 
-	/*bool SSME_Operations::OnParseLine( const char* keyword, const char* value )
+	bool SSME_Operations::OnParseLine( const char* keyword, const char* value )
 	{
 		int config = 0;
 
-		if (!_stricmp( keyword, "LO2LowLevelSensorDsblFlag_1" ))
+		if (!_stricmp( keyword, "MPS_LOX_LO_LVL_LIQ_SES1_DSBL_FLG" ))
 		{
 			sscanf_s( value, "%d", &config );
-			LO2LowLevelSensorDsblFlag[0] = (config != 0);
+			MPS_LOX_LO_LVL_LIQ_SES1_DSBL_FLG = (config != 0);
 			return true;
 		}
-		else if (!_stricmp( keyword, "LO2LowLevelSensorDsblFlag_2" ))
+		else if (!_stricmp( keyword, "MPS_LOX_LO_LVL_LIQ_SES2_DSBL_FLG" ))
 		{
 			sscanf_s( value, "%d", &config );
-			LO2LowLevelSensorDsblFlag[1] = (config != 0);
+			MPS_LOX_LO_LVL_LIQ_SES2_DSBL_FLG = (config != 0);
 			return true;
 		}
-		else if (!_stricmp( keyword, "LO2LowLevelSensorDsblFlag_3" ))
+		else if (!_stricmp( keyword, "MPS_LOX_LO_LVL_LIQ_SES3_DSBL_FLG" ))
 		{
 			sscanf_s( value, "%d", &config );
-			LO2LowLevelSensorDsblFlag[2] = (config != 0);
+			MPS_LOX_LO_LVL_LIQ_SES3_DSBL_FLG = (config != 0);
 			return true;
 		}
-		else if (!_stricmp( keyword, "LO2LowLevelSensorDsblFlag_4" ))
+		else if (!_stricmp( keyword, "MPS_LOX_LO_LVL_LIQ_SES4_DSBL_FLG" ))
 		{
 			sscanf_s( value, "%d", &config );
-			LO2LowLevelSensorDsblFlag[3] = (config != 0);
+			MPS_LOX_LO_LVL_LIQ_SES4_DSBL_FLG = (config != 0);
 			return true;
 		}
-		else if (!_stricmp( keyword, "LH2LowLevelSensorDsblFlag_1" ))
+		else if (!_stricmp( keyword, "ET_LH2_LO_LVL_LIQ_SES1_DSBL_FLG" ))
 		{
 			sscanf_s( value, "%d", &config );
-			LH2LowLevelSensorDsblFlag[0] = (config != 0);
+			ET_LH2_LO_LVL_LIQ_SES1_DSBL_FLG = (config != 0);
 			return true;
 		}
-		else if (!_stricmp( keyword, "LH2LowLevelSensorDsblFlag_2" ))
+		else if (!_stricmp( keyword, "ET_LH2_LO_LVL_LIQ_SES2_DSBL_FLG" ))
 		{
 			sscanf_s( value, "%d", &config );
-			LH2LowLevelSensorDsblFlag[1] = (config != 0);
+			ET_LH2_LO_LVL_LIQ_SES2_DSBL_FLG = (config != 0);
 			return true;
 		}
-		else if (!_stricmp( keyword, "LH2LowLevelSensorDsblFlag_3" ))
+		else if (!_stricmp( keyword, "ET_LH2_LO_LVL_LIQ_SES3_DSBL_FLG" ))
 		{
 			sscanf_s( value, "%d", &config );
-			LH2LowLevelSensorDsblFlag[2] = (config != 0);
+			ET_LH2_LO_LVL_LIQ_SES3_DSBL_FLG = (config != 0);
 			return true;
 		}
-		else if (!_stricmp( keyword, "LH2LowLevelSensorDsblFlag_4" ))
+		else if (!_stricmp( keyword, "ET_LH2_LO_LVL_LIQ_SES4_DSBL_FLG" ))
 		{
 			sscanf_s( value, "%d", &config );
-			LH2LowLevelSensorDsblFlag[3] = (config != 0);
+			ET_LH2_LO_LVL_LIQ_SES4_DSBL_FLG = (config != 0);
 			return true;
 		}
 		return false;
@@ -775,15 +776,15 @@ namespace dps
 
 	void SSME_Operations::OnSaveState( FILEHANDLE scn ) const
 	{
-		oapiWriteScenario_int( scn, "LO2LowLevelSensorDsblFlag_1", (int)LO2LowLevelSensorDsblFlag[0] );
-		oapiWriteScenario_int( scn, "LO2LowLevelSensorDsblFlag_2", (int)LO2LowLevelSensorDsblFlag[1] );
-		oapiWriteScenario_int( scn, "LO2LowLevelSensorDsblFlag_3", (int)LO2LowLevelSensorDsblFlag[2] );
-		oapiWriteScenario_int( scn, "LO2LowLevelSensorDsblFlag_4", (int)LO2LowLevelSensorDsblFlag[3] );
+		oapiWriteScenario_int( scn, "MPS_LOX_LO_LVL_LIQ_SES1_DSBL_FLG", (int)MPS_LOX_LO_LVL_LIQ_SES1_DSBL_FLG );
+		oapiWriteScenario_int( scn, "MPS_LOX_LO_LVL_LIQ_SES2_DSBL_FLG", (int)MPS_LOX_LO_LVL_LIQ_SES2_DSBL_FLG );
+		oapiWriteScenario_int( scn, "MPS_LOX_LO_LVL_LIQ_SES3_DSBL_FLG", (int)MPS_LOX_LO_LVL_LIQ_SES3_DSBL_FLG );
+		oapiWriteScenario_int( scn, "MPS_LOX_LO_LVL_LIQ_SES4_DSBL_FLG", (int)MPS_LOX_LO_LVL_LIQ_SES4_DSBL_FLG );
 
-		oapiWriteScenario_int( scn, "LH2LowLevelSensorDsblFlag_1", (int)LH2LowLevelSensorDsblFlag[0] );
-		oapiWriteScenario_int( scn, "LH2LowLevelSensorDsblFlag_2", (int)LH2LowLevelSensorDsblFlag[1] );
-		oapiWriteScenario_int( scn, "LH2LowLevelSensorDsblFlag_3", (int)LH2LowLevelSensorDsblFlag[2] );
-		oapiWriteScenario_int( scn, "LH2LowLevelSensorDsblFlag_4", (int)LH2LowLevelSensorDsblFlag[3] );
+		oapiWriteScenario_int( scn, "ET_LH2_LO_LVL_LIQ_SES1_DSBL_FLG", (int)ET_LH2_LO_LVL_LIQ_SES1_DSBL_FLG );
+		oapiWriteScenario_int( scn, "ET_LH2_LO_LVL_LIQ_SES2_DSBL_FLG", (int)ET_LH2_LO_LVL_LIQ_SES2_DSBL_FLG );
+		oapiWriteScenario_int( scn, "ET_LH2_LO_LVL_LIQ_SES3_DSBL_FLG", (int)ET_LH2_LO_LVL_LIQ_SES3_DSBL_FLG );
+		oapiWriteScenario_int( scn, "ET_LH2_LO_LVL_LIQ_SES4_DSBL_FLG", (int)ET_LH2_LO_LVL_LIQ_SES4_DSBL_FLG );
 		return;
-	}*/
+	}
 }

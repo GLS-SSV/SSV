@@ -32,8 +32,6 @@
 
 namespace dps
 {
-	class RHC_RM;
-
 	/**
 	 * @brief	Implementation of the Orbital 3-Axis RHC SOP software that runs in the GPCs.
 	 *
@@ -42,8 +40,6 @@ namespace dps
 	class ORB_THREE_AX_RHC_SOP:public SimpleGPCSoftware
 	{
 		private:
-			RHC_RM* pRHC_RM;
-
 			float DACC;// compensated left roll [deg]
 			float DAPC;// compensated right roll [deg]
 			float DAAC;// compensated aft roll [deg]
@@ -120,7 +116,7 @@ namespace dps
 			explicit ORB_THREE_AX_RHC_SOP( SimpleGPCSystem* _gpc );
 			~ORB_THREE_AX_RHC_SOP( void );
 
-			void OnPreStep( double simt, double simdt, double mjd ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 	};
 }
 

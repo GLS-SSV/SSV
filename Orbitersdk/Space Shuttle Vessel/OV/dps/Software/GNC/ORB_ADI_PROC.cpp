@@ -14,7 +14,7 @@ namespace dps
 		return;
 	}
 
-	void ORB_ADI_PROC::OnPreStep( double simt, double simdt, double mjd )
+	void ORB_ADI_PROC::OnPostStep( double simt, double simdt, double mjd )
 	{
 		// TODO FOH
 

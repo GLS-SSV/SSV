@@ -16,7 +16,7 @@ namespace dps
 		return;
 	}
 
-	void ADTA_SOP::OnPreStep( double simt, double simdt, double mjd )
+	void ADTA_SOP::OnPostStep( double simt, double simdt, double mjd )
 	{
 		double ALPHA = STS()->GetAOA() * DEG;
 		double QBAR = STS()->GetDynPressure() * PA2PSF;

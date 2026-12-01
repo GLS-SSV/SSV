@@ -93,7 +93,7 @@ namespace dps
 		float MACH = ReadCOMPOOL_SS( SCP_M );
 		unsigned short GC_AIF_FB = 0;// TODO
 		unsigned short D_DILEMMA = 0;// TODO
-		unsigned short NAV_INIT_FLAG = 0;// TODO
+		unsigned short NAV_INIT_FLAG = ReadCOMPOOL_IS( SCP_NAV_INIT_FLAG );
 		unsigned short MEDS_BETAHVR_VALID = ReadCOMPOOL_IS( SCP_MEDS_BETAHVR_VALID );
 		unsigned short MEDS_H_VR = ReadCOMPOOL_IS( SCP_MEDS_H_VR );
 
@@ -639,15 +639,15 @@ namespace dps
 		// Theta Max/Min Delta Validity
 		if ((MEDS_FC_WORD_8_VAL == 1) && ((MEDS_MM == 305) || (MEDS_MM == 602) || (MEDS_MM == 603)))
 		{
-			if ((MACH <= 2.0) && ((GC_AIF_FB == 0/*TODO INH*/) || D_DILEMMA))
+			if ((MACH <= 2.0) && ((GC_AIF_FB == 1/*TODO INH*/) || D_DILEMMA))
 			{
 				MEDS_FC_WORD_14_VAL = 1;
 				MEDS_FC_WORD_15_VAL = 1;
 			}
 			else
 			{
-				MEDS_FC_WORD_14_VAL = 1;
-				MEDS_FC_WORD_15_VAL = 1;
+				MEDS_FC_WORD_14_VAL = 0;
+				MEDS_FC_WORD_15_VAL = 0;
 			}
 		}
 		else
@@ -717,7 +717,7 @@ namespace dps
 			{
 				MEDS_FC_WORD_23_VAL = 1;
 			}
-			else if ((IPHASE == 1) && ((MEDS_MM == 101) || (MEDS_MM == 102) || (MEDS_MM == 103) || (MEDS_MM == 104)))
+			else if ((IPHASE < 2) && ((MEDS_MM == 305) || (MEDS_MM == 603)))
 			{
 				MEDS_FC_WORD_23_VAL = 1;
 			}
@@ -837,7 +837,6 @@ namespace dps
 		unsigned short MEDS_FC_XFER_VAL_WD5 = 0;
 		unsigned short MEDS_FC_XFER_VAL_WD6 = 0;
 		unsigned short MEDS_FC_XFER_FLAGS_1 = ((MEDS_FC_XFER_IS_PFS & 0b1) << 0);
-
 
 		// output
 		unsigned short tmp;

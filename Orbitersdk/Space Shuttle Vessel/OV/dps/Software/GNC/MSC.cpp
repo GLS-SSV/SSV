@@ -15,7 +15,7 @@ namespace dps
 		return;
 	}
 
-	void MSC::OnPreStep( double simt, double simdt, double mjd )
+	void MSC::OnPostStep( double simt, double simdt, double mjd )
 	{
 		// schedule SRB SEP SEQ
 		if ((ReadCOMPOOL_IS( SCP_MM_CODE_102 ) == 1) && (SRBSepSequence == false))// TODO add MECO false check

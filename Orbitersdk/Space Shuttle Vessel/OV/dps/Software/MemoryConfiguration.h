@@ -20,6 +20,7 @@ namespace dps
 
 		public:
 			MemoryConfiguration( SimpleGPCSystem* pGPC, const unsigned short ID );
+			virtual ~MemoryConfiguration( void ) = default;
 
 			unsigned short GetID( void ) const;
 

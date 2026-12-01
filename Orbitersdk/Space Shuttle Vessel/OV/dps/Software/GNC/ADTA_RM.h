@@ -40,7 +40,7 @@ namespace dps
 			explicit ADTA_RM( SimpleGPCSystem* _gpc );
 			~ADTA_RM( void );
 
-			void OnPreStep( double simt, double simdt, double mjd ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 			bool OnParseLine( const char* keyword, const char* value ) override;
 			void OnSaveState( FILEHANDLE scn ) const override;
 	};

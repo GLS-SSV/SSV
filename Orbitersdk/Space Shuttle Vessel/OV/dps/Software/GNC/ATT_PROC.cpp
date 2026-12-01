@@ -15,7 +15,7 @@ namespace dps
 		return;
 	}
 
-	void ATT_PROC::OnPreStep( double simt, double simdt, double mjd )
+	void ATT_PROC::OnPostStep( double simt, double simdt, double mjd )
 	{
 		unsigned short ATT_MODE;// 1 = ascent, 2 = transition, 3 = entry
 		unsigned short MECO_CMD = ReadCOMPOOL_IS( SCP_MECO_CMD );
@@ -151,18 +151,21 @@ namespace dps
 		WriteCOMPOOL_ASS( SCP_ROLLSINE, 2, ROLLSINE[1], 3 );
 		WriteCOMPOOL_ASS( SCP_ROLLCOS, 2, ROLLCOS[1], 3 );
 
-		if (fabs( ReadCOMPOOL_SS( SCP_COSTH )) >= 0.03)
+		if (ATT_MODE == 1)
 		{
-			//STS()->GetYaw() - GetIDP()->GetTargetHeading();
-			float YAW_IY = static_cast<float>(STS()->GetYaw());
+			if (fabs( ReadCOMPOOL_SS( SCP_COSTH )) >= 0.03)
+			{
+				//STS()->GetYaw() - GetIDP()->GetTargetHeading();
+				float YAW_IY = static_cast<float>(STS()->GetYaw());// TODO calc angle between x-axis and IY plane
 
-			WriteCOMPOOL_SS( SCP_YAW_IY, YAW_IY );
-		}
+				WriteCOMPOOL_SS( SCP_YAW_IY, YAW_IY );
+			}
 
-		if (1)// TODO NAV INIT
-		{
-			double sgn = sign( PI05 - fabs( roll ) );
-			WriteCOMPOOL_IS( SCP_ROLL_SW, static_cast<short>(sgn) );
+			if (ReadCOMPOOL_IS( SCP_NAV_INIT_FLAG ) == 1)
+			{
+				double sgn = sign( PI05 - fabs( roll ) );
+				WriteCOMPOOL_IS( SCP_ROLL_SW, static_cast<short>(sgn) );
+			}
 		}
 		return;
 	}

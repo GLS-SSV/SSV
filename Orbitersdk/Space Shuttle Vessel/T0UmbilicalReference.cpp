@@ -8,6 +8,7 @@ Date         Developer
 2021/08/24   GLS
 2022/08/05   GLS
 2022/09/29   GLS
+2026/12/01   GLS
 ********************************************/
 #include "T0UmbilicalReference.h"
 #include "T0UmbilicalMLPInterface.h"
@@ -59,6 +60,18 @@ void T0UmbilicalReference::Connect( T0UmbilicalMLPInterface* ref )
 	T0UmbilicalConnected = true;
 	return;
 }
+
+/*void T0UmbilicalReference::Rx( const BUS_ID id, void* data, const unsigned short datalen )
+{
+	T0Umb->LDB_Tx( id, data, datalen );
+	return;
+}
+void T0UmbilicalReference::LDB_Rx( const BUS_ID id, void* data, const unsigned short datalen )
+{
+	Tx( id, data, datalen );
+	return;
+}*/
+
 
 void T0UmbilicalReference::SetGMTLO( double GMTLO )
 {

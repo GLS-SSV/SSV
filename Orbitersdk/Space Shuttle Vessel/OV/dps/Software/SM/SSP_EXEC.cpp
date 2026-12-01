@@ -24,7 +24,7 @@ namespace dps
 		return;
 	}
 
-	void SSP_EXEC::OnPreStep( double simt, double simdt, double mjd )
+	void SSP_EXEC::OnPostStep( double simt, double simdt, double mjd )
 	{
 		oapiWriteLogV( "		%d SSP_EXEC", (cycle % 12) + 1 );
 		cycle++;

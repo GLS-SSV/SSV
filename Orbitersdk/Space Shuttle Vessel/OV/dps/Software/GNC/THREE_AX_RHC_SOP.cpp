@@ -25,7 +25,7 @@ namespace dps
 		return;
 	}
 
-	void THREE_AX_RHC_SOP::OnPreStep( double simt, double simdt, double mjd )
+	void THREE_AX_RHC_SOP::OnPostStep( double simt, double simdt, double mjd )
 	{
 		if ((((ReadCOMPOOL_IS( SCP_MM_CODE_102 ) == 1) || (ReadCOMPOOL_IS( SCP_MM_CODE_103 ) == 1) || (ReadCOMPOOL_IS( SCP_MM_CODE_601 ) == 1)) && (ReadCOMPOOL_IS( SCP_ME_ZERO ) == 0) && (ReadCOMPOOL_IS( SCP_LCSS_PLAMP ) == 1)) ||
 			((ReadCOMPOOL_IS( SCP_ME_ZERO ) == 1) && ((ReadCOMPOOL_IS( SCP_MM_CODE_103 ) == 1) || (ReadCOMPOOL_IS( SCP_MM_CODE_104 ) == 1) || (ReadCOMPOOL_IS( SCP_MM_CODE_105 ) == 1) || (ReadCOMPOOL_IS( SCP_MM_CODE_106 ) == 1) || (ReadCOMPOOL_IS( SCP_MM_CODE_601 ) == 1) || (ReadCOMPOOL_IS( SCP_MM_CODE_301 ) == 1) || (ReadCOMPOOL_IS( SCP_MM_CODE_302 ) == 1) || (ReadCOMPOOL_IS( SCP_MM_CODE_303 ) == 1))))

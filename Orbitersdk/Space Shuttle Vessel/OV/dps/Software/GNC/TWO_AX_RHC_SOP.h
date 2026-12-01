@@ -35,6 +35,7 @@ Date         Developer
 2022/12/23   GLS
 2025/07/20   GLS
 2026/09/18   GLS
+2026/12/01   GLS
 ********************************************/
 /****************************************************************************
   This file is part of Space Shuttle Ultra
@@ -71,8 +72,6 @@ Date         Developer
 
 namespace dps
 {
-	class RHC_RM;
-
 	/**
 	 * @brief	Implementation of the 2-Axis RHC SOP software that runs in the GPCs.
 	 *
@@ -81,8 +80,6 @@ namespace dps
 	class TWO_AX_RHC_SOP:public SimpleGPCSoftware
 	{
 		private:
-			RHC_RM* pRHC_RM;
-
 			bool ALERT1;
 			bool ALERT2;
 

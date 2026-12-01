@@ -48,7 +48,7 @@ namespace dps
 			explicit ATT_PROC( SimpleGPCSystem* _gpc );
 			~ATT_PROC( void );
 
-			void OnPreStep( double simt, double simdt, double mjd ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 	};
 }
 

@@ -195,102 +195,102 @@ namespace dps
 		if (LADIRSW == 1)
 		{
 			LADIRR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 10.0) * P_ORB, 4095 ));
-			MEDS_LADIRR_SCALE = static_cast<unsigned short>(10);
+			MEDS_LADIRR_SCALE = 10;
 		}
 		else if (LADIRSW == 0)
 		{
 			LADIRR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 5.0) * P_ORB, 4095 ));
-			MEDS_LADIRR_SCALE = static_cast<unsigned short>(5);
+			MEDS_LADIRR_SCALE = 5;
 		}
 		else //if (LADIRSW == -1)
 		{
 			LADIRR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 1.0) * P_ORB, 4095 ));
-			MEDS_LADIRR_SCALE = static_cast<unsigned short>(1);
+			MEDS_LADIRR_SCALE = 1;
 		}
 
 		// Right ADI Roll Rate (RADIRR) 160 ms
 		if (RADIRSW == 1)
 		{
 			RADIRR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 10.0) * P_ORB, 4095 ));
-			MEDS_RADIRR_SCALE = static_cast<unsigned short>(10);
+			MEDS_RADIRR_SCALE = 10;
 		}
 		else if (RADIRSW == 0)
 		{
 			RADIRR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 5.0) * P_ORB, 4095 ));
-			MEDS_RADIRR_SCALE = static_cast<unsigned short>(5);
+			MEDS_RADIRR_SCALE = 5;
 		}
 		else //if (RADIRSW == -1)
 		{
 			RADIRR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 1.0) * P_ORB, 4095 ));
-			MEDS_RADIRR_SCALE = static_cast<unsigned short>(1);
+			MEDS_RADIRR_SCALE = 1;
 		}
 
 		// Left ADI Pitch Rate (LADIPR) 160 ms
 		if (LADIRSW == 1)
 		{
 			LADIPR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 10.0) * Q_ORB, 4095 ));
-			MEDS_LADIPR_SCALE = static_cast<unsigned short>(10);
+			MEDS_LADIPR_SCALE = 10;
 		}
 		else if (LADIRSW == 0)
 		{
 			LADIPR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 5.0) * Q_ORB, 4095 ));
-			MEDS_LADIPR_SCALE = static_cast<unsigned short>(5);
+			MEDS_LADIPR_SCALE = 5;
 		}
 		else //if (LADIRSW == -1)
 		{
 			LADIPR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 1.0) * Q_ORB, 4095 ));
-			MEDS_LADIPR_SCALE = static_cast<unsigned short>(1);
+			MEDS_LADIPR_SCALE = 1;
 		}
 
 		// Right ADI Pitch Rate (RADIPR) 160 ms
 		if (RADIRSW == 1)
 		{
 			RADIPR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 10.0) * Q_ORB, 4095 ));
-			MEDS_RADIPR_SCALE = static_cast<unsigned short>(10);
+			MEDS_RADIPR_SCALE = 10;
 		}
 		else if (RADIRSW == 0)
 		{
 			RADIPR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 5.0) * Q_ORB, 4095 ));
-			MEDS_RADIPR_SCALE = static_cast<unsigned short>(5);
+			MEDS_RADIPR_SCALE = 5;
 		}
 		else //if (RADIRSW == -1)
 		{
 			RADIPR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 1.0) * Q_ORB, 4095 ));
-			MEDS_RADIPR_SCALE = static_cast<unsigned short>(1);
+			MEDS_RADIPR_SCALE = 1;
 		}
 
 		// Left ADI Yaw Rate (LADIYR) 160 ms
 		if (LADIRSW == 1)
 		{
 			LADIYR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 10.0) * R_ORB, 4095 ));
-			MEDS_LADIYR_SCALE = static_cast<unsigned short>(10);
+			MEDS_LADIYR_SCALE = 10;
 		}
 		else if (LADIRSW == 0)
 		{
 			LADIYR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 5.0) * R_ORB, 4095 ));
-			MEDS_LADIYR_SCALE = static_cast<unsigned short>(5);
+			MEDS_LADIYR_SCALE = 5;
 		}
 		else //if (LADIRSW == -1)
 		{
 			LADIYR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 1.0) * R_ORB, 4095 ));
-			MEDS_LADIYR_SCALE = static_cast<unsigned short>(1);
+			MEDS_LADIYR_SCALE = 1;
 		}
 
 		// Right ADI Yaw Rate (RADIYR) 160 ms
 		if (RADIRSW == 1)
 		{
 			RADIYR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 10.0) * R_ORB, 4095 ));
-			MEDS_RADIYR_SCALE = static_cast<unsigned short>(10);
+			MEDS_RADIYR_SCALE = 10;
 		}
 		else if (RADIRSW == 0)
 		{
 			RADIYR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 5.0) * R_ORB, 4095 ));
-			MEDS_RADIYR_SCALE = static_cast<unsigned short>(5);
+			MEDS_RADIYR_SCALE = 5;
 		}
 		else //if (RADIRSW == -1)
 		{
 			RADIYR = 8 * static_cast<unsigned short>(range( -4096, (4095 / 1.0) * R_ORB, 4095 ));
-			MEDS_RADIYR_SCALE = static_cast<unsigned short>(1);
+			MEDS_RADIYR_SCALE = 1;
 		}
 
 		// Attitude Error Data

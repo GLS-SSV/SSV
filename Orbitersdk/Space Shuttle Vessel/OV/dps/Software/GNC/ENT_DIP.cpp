@@ -20,7 +20,7 @@ namespace dps
 		return;
 	}
 
-	void ENT_DIP::OnPreStep( double simt, double simdt, double mjd )
+	void ENT_DIP::OnPostStep( double simt, double simdt, double mjd )
 	{
 		// INFO logic and associated I-Loads using "flipped" Y axis, conversion to display coordinates done in ENTRY TRAJ
 		// ENT DIP	display

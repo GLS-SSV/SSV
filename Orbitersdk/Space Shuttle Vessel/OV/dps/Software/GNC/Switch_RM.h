@@ -46,7 +46,7 @@ namespace dps
 			explicit Switch_RM( SimpleGPCSystem* _gpc );
 			~Switch_RM( void );
 
-			void OnPreStep( double simt, double simdt, double mjd ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 	};
 }
 

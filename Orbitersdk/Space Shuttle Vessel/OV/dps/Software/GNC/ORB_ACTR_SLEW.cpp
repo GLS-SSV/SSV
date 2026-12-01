@@ -28,7 +28,7 @@ namespace dps
 		return;
 	}
 
-	void ORB_ACTR_SLEW::OnPreStep( double simt, double simdt, double mjd )
+	void ORB_ACTR_SLEW::OnPostStep( double simt, double simdt, double mjd )
 	{
 		// TODO first pass
 		if (FP == 1)

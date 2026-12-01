@@ -47,7 +47,7 @@ namespace dps
 			explicit ASC_SITE_LOOKUP( SimpleGPCSystem* _gpc );
 			~ASC_SITE_LOOKUP( void );
 
-			void OnPreStep( double simt, double simdt, double mjd ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 			bool OnParseLine( const char* keyword, const char* value ) override;
 			void OnSaveState( FILEHANDLE scn ) const override;
 	};

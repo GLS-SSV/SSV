@@ -827,7 +827,6 @@ class Atlantis: public VESSEL4
 		virtual double GetETLH2UllagePressure( void ) const;
 		virtual unsigned short GetGPCMET(unsigned short usGPCID, unsigned short &usDay, unsigned short &usHour, unsigned short& usMin, unsigned short &usSec);
 		virtual double GetMET() const;
-		virtual dps::IDP* GetIDP(unsigned short usIDPNumber) const;
 		virtual vc::MDU* GetMDU(unsigned short usMDUID) const;
 		virtual const VECTOR3& GetOrbiterCoGOffset( void ) const;
 		virtual double GetSRBChamberPressure( void );

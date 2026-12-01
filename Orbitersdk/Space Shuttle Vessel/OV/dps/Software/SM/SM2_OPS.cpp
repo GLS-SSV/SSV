@@ -226,8 +226,8 @@ namespace dps
 				// TODO Basic SM
 				// TODO Special Processes
 
-				pGPC->WriteCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 1, 78, 3, 2 );
-				pGPC->WriteCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 2, 79, 3, 2 );
+				pGPC->WriteCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 1, 780, 3, 2 );
+				pGPC->WriteCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 2, 790, 3, 2 );
 				break;
 			case 2:// Mode 201 Initialization
 				// update SM hybrid dispatcher table

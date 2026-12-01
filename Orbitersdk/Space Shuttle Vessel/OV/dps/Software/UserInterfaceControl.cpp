@@ -569,7 +569,7 @@ namespace dps
 							}
 
 							DMCVL_D_LVLN = 3;
-							DMCVL_D_DISP = page;
+							DMCVL_D_DISP = page * 10;
 
 							// HACK added level 0 to force update
 							SCP_MAT mat;
@@ -588,7 +588,7 @@ namespace dps
 					SCP_MAT mat;
 					ReadCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ), &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
 
-					DMCVL_D_DISP = 99;
+					DMCVL_D_DISP = 990;
 					DMCVL_D_LVLN = 3;
 
 					mat.CDMV_MAT_LEVEL = 0;

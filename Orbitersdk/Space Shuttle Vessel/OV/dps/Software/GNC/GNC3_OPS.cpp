@@ -321,7 +321,7 @@ namespace dps
 	{
 		pGPC->WriteCOMPOOL_IS( SCP_OPS3_INDICATOR, 1 );
 
-		pGPC->WriteCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 1, 18, 3, 2 );
+		pGPC->WriteCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 1, 180, 3, 2 );
 		pGPC->WriteCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 2, 0, 3, 2 );
 
 		// handle WRAP_MODE (not sure where it should be)

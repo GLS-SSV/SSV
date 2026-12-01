@@ -41,7 +41,7 @@ namespace dps
 			explicit VERT_SIT_DIP( SimpleGPCSystem* _gpc );
 			~VERT_SIT_DIP( void );
 
-			void OnPreStep( double simt, double simdt, double mjd ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 	};
 }
 

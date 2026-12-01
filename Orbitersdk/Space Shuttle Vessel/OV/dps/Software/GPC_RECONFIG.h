@@ -41,7 +41,7 @@ namespace dps
 			GPC_RECONFIG( SimpleGPCSystem* pGPC );
 			virtual ~GPC_RECONFIG( void );
 
-			void OnPreStep( double simt, double simdt, double mjd );
+			void OnPostStep( double simt, double simdt, double mjd );
 
 			static bool LoadMC( const unsigned short mc, SimpleGPCSystem* pGPC );
 	};

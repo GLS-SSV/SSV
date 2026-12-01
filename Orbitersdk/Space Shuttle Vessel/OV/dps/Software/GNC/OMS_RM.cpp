@@ -20,7 +20,7 @@ namespace dps
 		return;
 	}
 
-	void OMS_RM::OnPreStep( double simt, double simdt, double mjd )
+	void OMS_RM::OnPostStep( double simt, double simdt, double mjd )
 	{
 		// TODO engine FDI rate
 		step += simdt;

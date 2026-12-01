@@ -4838,12 +4838,6 @@ double Atlantis::GetETLH2UllagePressure(void) const
 	else return 0;
 }
 
-dps::IDP* Atlantis::GetIDP(unsigned short usIDPNumber) const
-{
-	assert( (usIDPNumber >= 1) && (usIDPNumber <= 4) && "Atlantis::GetIDP.usIDPNumber" );
-	return pIDP[usIDPNumber - 1];
-}
-
 vc::MDU* Atlantis::GetMDU(unsigned short usMDUID) const
 {
 	if (usMDUID >= 11) return NULL;

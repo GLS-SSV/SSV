@@ -40,6 +40,7 @@ Date         Developer
 2023/05/14   GLS
 2023/05/27   GLS
 2024/06/16   GLS
+2026/12/01   GLS
 ********************************************/
 /****************************************************************************
   This file is part of Space Shuttle Ultra
@@ -72,12 +73,6 @@ Date         Developer
 
 namespace dps
 {
-	/**
-	 * Used to set IDP SPEC/DISP to undefined (not set)
-	 */
-	constexpr unsigned short MODE_UNDEFINED = (unsigned short)-1;
-
-
 	/**
 	 * @brief IRIG-B compatible time frame
 	 *

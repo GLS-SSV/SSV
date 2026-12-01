@@ -20,6 +20,7 @@ Date         Developer
 2025/07/20   GLS
 2025/01/14   GLS
 2026/09/18   GLS
+2026/12/01   GLS
 ********************************************/
 #include "AutolandGuidance.h"
 #include <MathSSV.h>
@@ -244,7 +245,7 @@ namespace dps
 		return;
 	}
 
-	void AutolandGuidance::OnPreStep( double simt, double simdt, double mjd )
+	void AutolandGuidance::OnPostStep( double simt, double simdt, double mjd )
 	{
 		if (ReadCOMPOOL_IS( SCP_TG_END ) == 0) return;
 

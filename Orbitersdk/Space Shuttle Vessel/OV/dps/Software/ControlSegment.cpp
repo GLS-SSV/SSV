@@ -220,8 +220,7 @@ namespace dps
 
 	unsigned short CS_Block::D_DEU_NUMBER( void ) const
 	{
-		// TODO
-		return 0;
+		return pGPC->ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX );
 	}
 
 	bool CS_Block::OnParseLine( const char* keyword, const char* value )
@@ -280,7 +279,15 @@ namespace dps
 			pGPC->WriteCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, DIS_MACT_INDEX, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
 		}
 
+		// handle (old) block end, and (new) block start in a continuous manner
+		bool blockend = ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x8000) != 0) && ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x4000) == 0) && ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x2000) == 0);
 		Blocks[CZ1V_D_MACT.CZ1V_D_BLK - 1]->Run();
+		while (blockend)
+		{
+			pGPC->ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, DIS_MACT_INDEX, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
+			blockend = ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x8000) != 0) && ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x4000) == 0) && ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x2000) == 0);
+			Blocks[CZ1V_D_MACT.CZ1V_D_BLK - 1]->Run();
+		}
 
 		if (CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x4000)
 		{
@@ -334,8 +341,7 @@ namespace dps
 
 	unsigned short CS_Mode::D_DEU_NUMBER( void ) const
 	{
-		// TODO
-		return 0;
+		return pGPC->ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX );
 	}
 
 	bool CS_Mode::OnParseLine( const char* keyword, const char* value )
@@ -396,7 +402,7 @@ namespace dps
 		return;
 	}
 
-	void ControlSegment::OnPreStep( double simt, double simdt, double mjd )
+	void ControlSegment::OnPostStep( double simt, double simdt, double mjd )
 	{
 		Run();
 		return;
@@ -455,8 +461,7 @@ namespace dps
 
 	unsigned short ControlSegment::D_DEU_NUMBER( void ) const
 	{
-		// TODO
-		return 0;
+		return pGPC->ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX );
 	}
 
 	////////////////////////////////////////////////////////////////
@@ -494,8 +499,19 @@ namespace dps
 			CZ1V_D_MACT.CZ1V_D_NEW_MOD = 0;
 			pGPC->WriteCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, DIS_MACT_INDEX, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
 		}
-
+#if 1
+		// handle (old) mode end, and (new) mode start in a continuous manner
+		bool modeend = ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x4000) != 0) && ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x2000) == 0);
 		Modes[CZ1V_D_MACT.CZ1V_D_MOD - 1]->Run();
+		while (modeend)
+		{
+			pGPC->ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, DIS_MACT_INDEX, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
+			modeend = ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x4000) != 0) && ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x2000) == 0);
+			Modes[CZ1V_D_MACT.CZ1V_D_MOD - 1]->Run();
+		}
+#else
+		Modes[CZ1V_D_MACT.CZ1V_D_MOD - 1]->Run();
+#endif
 
 		if (CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x2000)
 		{
@@ -570,7 +586,16 @@ namespace dps
 			pGPC->WriteCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, DIS_MACT_INDEX, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
 		}
 
+		// handle (old) block end, and (new) block start in a continuous manner
+		bool blockend = ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x8000) != 0) && ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x4000) == 0) && ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x2000) == 0);
 		Blocks[CZ1V_D_MACT.CZ1V_D_BLK - 1]->Run();
+		while (blockend)
+		{
+			pGPC->ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, DIS_MACT_INDEX, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
+			blockend = ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x8000) != 0) && ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x4000) == 0) && ((CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x2000) == 0);
+			Blocks[CZ1V_D_MACT.CZ1V_D_BLK - 1]->Run();
+		}
+
 
 		if (CZ1V_D_MACT.CZ1B_D_FLAG2 & 0x2000)
 		{

@@ -43,7 +43,11 @@ namespace dps
 			IDP* pIDP;
 
 			void DCP( const double dt );
+
 			void MEDS( void );
+			void MEDS_ProcessData( void );
+			void MEDS_InputData( void );
+			void MEDS_OutputData( void );
 
 			/**
 			 * Returns true when symbol should be hidden.

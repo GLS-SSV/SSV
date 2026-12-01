@@ -28,6 +28,7 @@ Date         Developer
 2024/12/29   GLS
 2025/07/20   GLS
 2026/09/18   GLS
+2026/12/01   GLS
 ********************************************/
 #include "RSLS.h"
 #include "../DGO_LDB_COORD.h"
@@ -604,7 +605,7 @@ namespace dps
 			if (firstpass_step16a)
 			{
 				firstpass_step16a = false;
-				// TODO issue init nav flag
+				WriteCOMPOOL_IS( SCP_NAV_INIT_FLAG, 1 );
 				WriteCOMPOOL_IS( SCP_K_CMD, 100 );
 				oapiWriteLog( "RSLS: Initialize MEs throttle to 100%" );
 			}

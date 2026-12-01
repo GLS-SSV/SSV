@@ -29,7 +29,7 @@ namespace dps
 		return;
 	}
 
-	void DGI_LDB_IO::OnPreStep( double simt, double simdt, double mjd )
+	void DGI_LDB_IO::OnPostStep( double simt, double simdt, double mjd )
 	{
 		WriteCOMPOOL_ID( SCP_CDVV_LDB_IRW_TSW, 0 );
 

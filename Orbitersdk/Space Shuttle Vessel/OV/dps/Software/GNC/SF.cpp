@@ -21,7 +21,7 @@ namespace dps
 		return;
 	}
 
-	void SF::OnPreStep( double simt, double simdt, double mjd )
+	void SF::OnPostStep( double simt, double simdt, double mjd )
 	{
 		// HACK NY, NZ
 		VECTOR3 gravity;

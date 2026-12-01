@@ -21,6 +21,7 @@ Date         Developer
 2025/07/20   GLS
 2025/01/14   GLS
 2026/09/18   GLS
+2026/12/01   GLS
 ********************************************/
 #include "EntryGuidance.h"
 #include <MathSSV.h>
@@ -437,7 +438,7 @@ namespace dps
 		return;
 	}
 
-	void EntryGuidance::OnPreStep( double simt, double simdt, double mjd )
+	void EntryGuidance::OnPostStep( double simt, double simdt, double mjd )
 	{
 		step += simdt;
 		if (step < 1.92) return;

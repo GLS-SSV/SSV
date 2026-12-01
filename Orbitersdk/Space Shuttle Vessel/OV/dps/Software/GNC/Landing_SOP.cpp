@@ -11,6 +11,7 @@ Date         Developer
 2023/09/03   GLS
 2023/11/26   GLS
 2026/06/15   GLS
+2026/12/01   GLS
 ********************************************/
 #include "Landing_SOP.h"
 #include <cassert>
@@ -38,7 +39,7 @@ namespace dps
 		return;
 	}
 
-	void Landing_SOP::OnPreStep( double simt, double simdt, double mjd )
+	void Landing_SOP::OnPostStep( double simt, double simdt, double mjd )
 	{
 		if (ReadCOMPOOL_IS( SCP_TG_END ) == 0) return;// only run from A/L
 
@@ -75,10 +76,6 @@ namespace dps
 				WriteCOMPOOL_IS( SCP_HUD_ROLLOUT, 1 );
 				WriteCOMPOOL_IS( SCP_GSENBL, 1 );
 				WriteCOMPOOL_IS( SCP_ROLLOUT_IND, 1 );
-
-				// HACK set pitch back to AUTO to signal GSENBL (move to AerojetDAP)
-				WriteCOMPOOL_IS( SCP_AUTOP_IND, 1 );
-				WriteCOMPOOL_IS( SCP_CSSP_IND, 0 );
 			}
 		}
 		return;

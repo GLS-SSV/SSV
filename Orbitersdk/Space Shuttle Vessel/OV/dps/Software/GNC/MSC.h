@@ -42,7 +42,7 @@ namespace dps
 			explicit MSC( SimpleGPCSystem* _gpc );
 			~MSC( void );
 
-			void OnPreStep( double simt, double simdt, double mjd ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 	};
 }
 

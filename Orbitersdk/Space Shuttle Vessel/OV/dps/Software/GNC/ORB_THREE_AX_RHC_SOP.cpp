@@ -25,7 +25,7 @@ namespace dps
 		return;
 	}
 
-	void ORB_THREE_AX_RHC_SOP::OnPreStep( double simt, double simdt, double mjd )
+	void ORB_THREE_AX_RHC_SOP::OnPostStep( double simt, double simdt, double mjd )
 	{
 		ORB_3_COMP();
 		ORB_3_VALID();

@@ -47,7 +47,7 @@ namespace dps
 		std::string str = "IOM" + std::to_string( iomidx );
 		char cbuf[64];
 
-		sprintf_s( cbuf, 16, "%hu %hu %hu", driver[0], driver[1], driver[2] );
+		sprintf_s( cbuf, 64, "%hu %hu %hu", driver[0], driver[1], driver[2] );
 
 		oapiWriteScenario_string( scn, (char*)str.c_str(), cbuf );
 		return;

@@ -62,7 +62,7 @@ namespace dps
 		return;
 	}
 
-	void ENT_AREA_NAV::OnPreStep( double simt, double simdt, double mjd )
+	void ENT_AREA_NAV::OnPostStep( double simt, double simdt, double mjd )
 	{
 		HSI_SEQUENCER();
 		return;
@@ -235,7 +235,7 @@ namespace dps
 				}
 				else
 				{
-					if (ReadCOMPOOL_IS( SCP_ENT_PT_SW ) == 0)
+					if (ReadCOMPOOL_IS( SCP_ENT_PT_SW ) == 1)
 					{
 						X_EP = X_GSI + DELX_NEP;
 						ALT_LAND = HCO[IGS - 1];
@@ -617,11 +617,87 @@ namespace dps
 
 	bool ENT_AREA_NAV::OnParseLine( const char* keyword, const char* value )
 	{
-		return false;
+		if  (!_strnicmp( keyword, "FIRST_PASS", 11 ))
+		{
+			sscanf_s( value, "%hu", &FIRST_PASS );
+		}
+		else if  (!_strnicmp( keyword, "LEFT_SIDE", 10 ))
+		{
+			sscanf_s( value, "%hu", &LEFT_SIDE );
+		}
+		else if  (!_strnicmp( keyword, "IGS", 4 ))
+		{
+			sscanf_s( value, "%hu", &IGS );
+		}
+		else if  (!_strnicmp( keyword, "MASS_FLAG", 10 ))
+		{
+			sscanf_s( value, "%hu", &MASS_FLAG );
+		}
+		else if  (!_strnicmp( keyword, "OVHD_LAST", 10 ))
+		{
+			sscanf_s( value, "%hu", &OVHD_LAST );
+		}
+		else if  (!_strnicmp( keyword, "P", 2 ))
+		{
+			sscanf_s( value, "%f", &P );
+		}
+		else if  (!_strnicmp( keyword, "ARC_LEFT", 9 ))
+		{
+			sscanf_s( value, "%f", &ARC_LEFT );
+		}
+		else if  (!_strnicmp( keyword, "ARC_RIGHT", 10 ))
+		{
+			sscanf_s( value, "%f", &ARC_RIGHT );
+		}
+		else if  (!_strnicmp( keyword, "RTURN_HSI_LEFT", 15 ))
+		{
+			sscanf_s( value, "%f", &RTURN_HSI_LEFT );
+		}
+		else if  (!_strnicmp( keyword, "RTURN_HSI_RIGHT", 16 ))
+		{
+			sscanf_s( value, "%f", &RTURN_HSI_RIGHT );
+		}
+		else if  (!_strnicmp( keyword, "ALT_LAND", 9 ))
+		{
+			sscanf_s( value, "%f", &ALT_LAND );
+		}
+		else if  (!_strnicmp( keyword, "X_GSI", 6 ))
+		{
+			sscanf_s( value, "%f", &X_GSI );
+		}
+		else if  (!_strnicmp( keyword, "DELX_NEP", 9 ))
+		{
+			sscanf_s( value, "%f", &DELX_NEP );
+		}
+		else if  (!_strnicmp( keyword, "DELX_REF", 9 ))
+		{
+			sscanf_s( value, "%f", &DELX_REF );
+		}
+		else if  (!_strnicmp( keyword, "DELX_MEP", 9 ))
+		{
+			sscanf_s( value, "%f", &DELX_MEP );
+		}
+		else return false;
+		return true;
 	}
 
 	void ENT_AREA_NAV::OnSaveState( FILEHANDLE scn ) const
 	{
+		oapiWriteScenario_int( scn, "FIRST_PASS", FIRST_PASS );
+		oapiWriteScenario_int( scn, "LEFT_SIDE", LEFT_SIDE );
+		oapiWriteScenario_int( scn, "IGS", IGS );
+		oapiWriteScenario_int( scn, "MASS_FLAG", MASS_FLAG );
+		oapiWriteScenario_int( scn, "OVHD_LAST", OVHD_LAST );
+		oapiWriteScenario_float( scn, "P", P );
+		oapiWriteScenario_float( scn, "ARC_LEFT", ARC_LEFT );
+		oapiWriteScenario_float( scn, "ARC_RIGHT", ARC_RIGHT );
+		oapiWriteScenario_float( scn, "RTURN_HSI_LEFT", RTURN_HSI_LEFT );
+		oapiWriteScenario_float( scn, "RTURN_HSI_RIGHT", RTURN_HSI_RIGHT );
+		oapiWriteScenario_float( scn, "ALT_LAND", ALT_LAND );
+		oapiWriteScenario_float( scn, "X_GSI", X_GSI );
+		oapiWriteScenario_float( scn, "DELX_NEP", DELX_NEP );
+		oapiWriteScenario_float( scn, "DELX_REF", DELX_REF );
+		oapiWriteScenario_float( scn, "DELX_MEP", DELX_MEP );
 		return;
 	}
 }

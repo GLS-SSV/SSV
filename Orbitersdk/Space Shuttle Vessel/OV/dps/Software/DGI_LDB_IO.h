@@ -57,7 +57,7 @@ namespace dps
 			DGI_LDB_IO( SimpleGPCSystem* pGPC );
 			virtual ~DGI_LDB_IO( void );
 
-			void OnPreStep( double simt, double simdt, double mjd );
+			void OnPostStep( double simt, double simdt, double mjd );
 	};
 }
 

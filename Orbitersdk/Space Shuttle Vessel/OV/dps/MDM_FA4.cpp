@@ -42,8 +42,8 @@ namespace dps
 	void MDM_FA4::Realize( void )
 	{
 		DiscreteBundle* pBundle = BundleManager()->CreateBundle( "MDM_Power", 16 );
-		Power1.Connect( pBundle, 6 );
-		Power2.Connect( pBundle, 6 );
+		Power1.Connect( pBundle, 7 );
+		Power2.Connect( pBundle, 7 );
 
 		for (auto x : iom) x->Connect( BundleManager() );
 		return;

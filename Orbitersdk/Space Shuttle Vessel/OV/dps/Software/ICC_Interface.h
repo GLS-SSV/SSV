@@ -34,8 +34,6 @@ namespace dps
 	class ICC_Interface : public SimpleGPCSoftware
 	{
 		private:
-			SimpleGPCSystem* pGPC;
-
 			unsigned short DIN_BUF_POINTER;// Pointer
 			unsigned short DINB_BITVAL;// Message_Header
 			unsigned short DIN_MSG_SIZE;// Message_Size
@@ -55,6 +53,12 @@ namespace dps
 			unsigned short DME_NBR_UNIQ[4];// Number_Of_Uniques
 			unsigned short DME_MSG_VAL[4][16];// One_Word_Message_Contents (HACK no idea of size)
 
+			unsigned short DMEB_GP[21];// Combined_GPC_Mask
+			unsigned short DME_MATCH;// Filtered_Message_Match
+			unsigned short DME_FBN[21];// Temporary_Buffer_Number
+			unsigned short DME_FIN[21];// Temporary_Index
+			unsigned short DME_NFFF1;// Fault_Filter_Value
+
 
 			void Message_Processing( unsigned short* DIN_ARRAY );// (485.1)
 
@@ -71,6 +75,7 @@ namespace dps
 			virtual ~ICC_Interface( void );
 
 			void DIM_ICC_COLLECTOR( unsigned short* DIN_ARRAY );// ICC_Message_Collector (480)
+			void DIN_ICC_SIP_COLL( unsigned short* DIN_ARRAY, unsigned short& DIN_ASSIGN );// ICC_Message_Collector_For_SIP (485)
 			void DME_ICC_ROUT( void );// ICC_Message_Router (490)
 	};
 }

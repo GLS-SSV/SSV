@@ -40,7 +40,7 @@ namespace dps
 		explicit FCOS(SimpleGPCSystem* _gpc);
 		virtual ~FCOS();
 
-		void OnPreStep(double simt, double simdt, double mjd) override;
+		void OnPostStep(double simt, double simdt, double mjd) override;
 	};
 }
 

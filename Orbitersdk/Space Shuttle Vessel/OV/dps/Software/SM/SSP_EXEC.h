@@ -49,7 +49,7 @@ namespace dps
 			SSP_EXEC( SimpleGPCSystem* pGPC );
 			virtual ~SSP_EXEC( void );
 
-			void OnPreStep( double simt, double simdt, double mjd );
+			void OnPostStep( double simt, double simdt, double mjd );
 	};
 }
 

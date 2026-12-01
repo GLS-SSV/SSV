@@ -15,6 +15,7 @@ Date         Developer
 2022/09/29   GLS
 2022/12/23   GLS
 2026/09/18   GLS
+2026/12/01   GLS
 ********************************************/
 #include "MPS_Dump.h"
 #include "../../../Atlantis.h"
@@ -61,7 +62,7 @@ namespace dps
 		return;
 	}
 
-	void MPS_Dump::OnPreStep( double simt, double simdt, double mjd )
+	void MPS_Dump::OnPostStep( double simt, double simdt, double mjd )
 	{
 		if (active == false)
 		{

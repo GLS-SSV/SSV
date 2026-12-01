@@ -55,8 +55,8 @@ namespace dps
 
 	void GNC8_OPS::Init( void )
 	{
-		pGPC->WriteCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 1, 18, 3, 2 );
-		pGPC->WriteCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 2, 19, 3, 2 );
+		pGPC->WriteCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 1, 180, 3, 2 );
+		pGPC->WriteCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 2, 190, 3, 2 );
 
 		SCHEDULE( "GNC_HFE" );
 		SCHEDULE( "MSC" );

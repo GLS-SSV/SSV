@@ -36,7 +36,7 @@ namespace dps
 		return;
 	}
 
-	void XXXXXX_TRAJ_DIP::OnPreStep( double simt, double simdt, double mjd )
+	void XXXXXX_TRAJ_DIP::OnPostStep( double simt, double simdt, double mjd )
 	{
 		//bool run480ms = false;
 		bool run960ms = false;
@@ -74,27 +74,27 @@ namespace dps
 			{
 				WriteCOMPOOL_IS( SCP_DISP_TITLE, 1 );// LAUNCH TRAJ 1
 			}
-			else if ((ReadCOMPOOL_IS( SCP_MM_CODE_102 ) == 1) && 1/*TODO (ReadCOMPOOL_IS( SCP_RTLS_ABORT_DECLARED ) == 0)*/ && 1/*TODO (ReadCOMPOOL_IS( SCP_S_ATO ) == 0)*/)
+			else if ((ReadCOMPOOL_IS( SCP_MM_CODE_102 ) == 1) && (ReadCOMPOOL_IS( SCP_RTLS_ABORT_DECLARED ) == 0) && (ReadCOMPOOL_IS( SCP_S_ATO ) == 0))
 			{
 				WriteCOMPOOL_IS( SCP_DISP_TITLE, 2 );// ASCENT TRAJ 1
 			}
-			else if ((ReadCOMPOOL_IS( SCP_MM_CODE_102 ) == 1) && 0/*TODO (ReadCOMPOOL_IS( SCP_RTLS_ABORT_DECLARED ) == 1)*/)
+			else if ((ReadCOMPOOL_IS( SCP_MM_CODE_102 ) == 1) && (ReadCOMPOOL_IS( SCP_RTLS_ABORT_DECLARED ) == 1))
 			{
 				WriteCOMPOOL_IS( SCP_DISP_TITLE, 3 );// RTLS TRAJ 1
 			}
-			else if ((ReadCOMPOOL_IS( SCP_MM_CODE_102 ) == 1) && 0/*TODO (ReadCOMPOOL_IS( SCP_S_ATO ) == 1)*/)
+			else if ((ReadCOMPOOL_IS( SCP_MM_CODE_102 ) == 1) && (ReadCOMPOOL_IS( SCP_S_ATO ) == 1))
 			{
 				WriteCOMPOOL_IS( SCP_DISP_TITLE, 5 );// ATO TRAJ 1
 			}
-			else if ((ReadCOMPOOL_IS( SCP_MM_CODE_103 ) == 1) && 1/*TODO (ReadCOMPOOL_IS( SCP_TAL_ABORT_DECLARED ) == 0)*/ && 1/*TODO (ReadCOMPOOL_IS( SCP_S_ATO ) == 0)*/)
+			else if ((ReadCOMPOOL_IS( SCP_MM_CODE_103 ) == 1) && (ReadCOMPOOL_IS( SCP_TAL_ABORT_DECLARED ) == 0) && (ReadCOMPOOL_IS( SCP_S_ATO ) == 0))
 			{
 				WriteCOMPOOL_IS( SCP_DISP_TITLE, 6 );// ASCENT TRAJ 2
 			}
-			else if ((ReadCOMPOOL_IS( SCP_MM_CODE_103 ) == 1) && 0/*TODO (ReadCOMPOOL_IS( SCP_TAL_ABORT_DECLARED ) == 1)*/)
+			else if ((ReadCOMPOOL_IS( SCP_MM_CODE_103 ) == 1) && (ReadCOMPOOL_IS( SCP_TAL_ABORT_DECLARED ) == 1))
 			{
 				WriteCOMPOOL_IS( SCP_DISP_TITLE, 7 );// TAL TRAJ 2
 			}
-			else if ((ReadCOMPOOL_IS( SCP_MM_CODE_103 ) == 1) && 1/*TODO (ReadCOMPOOL_IS( SCP_S_ATO ) == 1)*/)
+			else if ((ReadCOMPOOL_IS( SCP_MM_CODE_103 ) == 1) && (ReadCOMPOOL_IS( SCP_S_ATO ) == 1))
 			{
 				WriteCOMPOOL_IS( SCP_DISP_TITLE, 8 );// ATO TRAJ 2
 			}
@@ -276,7 +276,7 @@ namespace dps
 
 			// The Computation of the Inertial Velocity Character (2.08 Hz)
 			// X-COORDINATE
-			if (0/*TODO ReadCOMPOOL_IS( SCP_TAL_ABORT_DECLARED )*/ == 0)
+			if (ReadCOMPOOL_IS( SCP_TAL_ABORT_DECLARED ) == 0)
 			{
 				double V2_PLOT = V_INERTIAL_MAG;
 				V2_PLOT = midval( ReadCOMPOOL_SS( SCP_A2_VI_MIN ), V2_PLOT, ReadCOMPOOL_SS( SCP_A2_VI_MAX ) );

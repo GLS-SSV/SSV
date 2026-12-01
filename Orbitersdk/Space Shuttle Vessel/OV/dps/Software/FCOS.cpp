@@ -21,7 +21,7 @@ namespace dps
 
 	}
 
-	void FCOS::OnPreStep(double simt, double simdt, double mjd)
+	void FCOS::OnPostStep(double simt, double simdt, double mjd)
 	{
 		UpdateClock();
 

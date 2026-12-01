@@ -126,6 +126,75 @@ namespace dps
 	constexpr double FILLFAIL_DT = 3.0;// [s]
 
 
+	double GetAltitude( const unsigned short alt_raw )
+	{
+		double alt = 0.0;
+		if (alt_raw < 1600)
+		{
+			alt = ((alt_raw >> 3) - 220) / 0.2;
+		}
+		else if (alt_raw < 2240)
+		{
+			alt = ((alt_raw >> 3) - 280) / 0.8;
+		}
+		else if (alt_raw < 3840)
+		{
+			double a = -0.4686e-3;
+			double b = 0.6343;
+			double c = 280 - (alt_raw >> 3);
+			alt = (-b + sqrt( (b * b) - (4 * a * c) )) / (2 * a);
+		}
+		else if (alt_raw < 19760)
+		{
+			alt = ((alt_raw >> 3) - 470) / 0.02;
+		}
+		else
+		{
+			alt = (((alt_raw >> 3) - 2470) * 625) + 1e5;
+		}
+		return alt;
+	}
+
+	double GetRadarAltitude( const unsigned short ralt_raw )
+	{
+		double ralt = 0.0;
+		if (ralt_raw < 16000)
+		{
+			double a = -2.343e-3;
+			double b = 3.1715;
+			double c = -(ralt_raw >> 4);
+			ralt = (-b + sqrt( (b * b) - (4 * a * c) )) / (2 * a);
+		}
+		else
+		{
+			ralt = (((ralt_raw >> 4) - 1000) * 10) + 500;
+		}
+		return ralt;
+	}
+
+	double GetAltitudeRate( const unsigned short vv_raw )
+	{
+		double vv = 0.0;
+		short input = static_cast<short>(vv_raw) >> 3;
+		if (fabs( input ) <= 500)
+		{
+			double a = -0.0292875 * sign( input );
+			double b = 7.92875;
+			double c = -input;
+			vv = (-b + sqrt( (b * b) - (4 * a * c) )) / (2 * a);
+		}
+		else if (fabs( input ) < 2500)
+		{
+			vv = (input - (187.5 * sign( input ))) / 3.125;
+		}
+		else
+		{
+			vv = (input - (2204 * sign( input ))) / 0.4;
+		}
+		return vv;
+	}
+
+
 	IDP_software::IDP_software( IDP* pIDP ): pIDP(pIDP)
 	{
 		return;
@@ -148,7 +217,6 @@ namespace dps
 	{
 		// check for poll and fill fails
 		// TODO check time fill gap < 5ms
-		// TODO display not frozen
 		if (pIDP->polllastrecv >= POLLFAIL_DT)
 		{
 			if (pIDP->pollfail == false)
@@ -164,7 +232,7 @@ namespace dps
 		}
 		pIDP->polllastrecv += dt;
 
-		if (pIDP->filllastrecv >= FILLFAIL_DT)
+		if ((pIDP->filllastrecv >= FILLFAIL_DT) && !(pIDP->PollResponseBuffer[0] & 0x0010))
 		{
 			pIDP->fillfail = true;
 		}
@@ -189,6 +257,1295 @@ namespace dps
 	}
 
 	void IDP_software::MEDS( void )
+	{
+		MEDS_InputData();
+
+		MEDS_ProcessData();
+
+		MEDS_OutputData();
+
+		// reset validity flags
+		memset( pIDP->DDU_ADI_val, 0, sizeof(pIDP->DDU_ADI_val) );
+		memset( pIDP->DDU_HSI_val, 0, sizeof(pIDP->DDU_HSI_val) );
+		memset( pIDP->DDU_AVVI_val, 0, sizeof(pIDP->DDU_AVVI_val) );
+		memset( pIDP->DDU_AMI_val, 0, sizeof(pIDP->DDU_AMI_val) );
+		memset( pIDP->MEDS_MSG_1_val, 0, sizeof(pIDP->MEDS_MSG_1_val) );
+		memset( pIDP->MEDS_MSG_2_val, 0, sizeof(pIDP->MEDS_MSG_2_val) );
+		memset( pIDP->MEDS_MSG_3_val, 0, sizeof(pIDP->MEDS_MSG_3_val) );
+		memset( pIDP->MEDS_MSG_4_val, 0, sizeof(pIDP->MEDS_MSG_4_val) );
+		return;
+	}
+
+	void IDP_software::MEDS_ProcessData( void )
+	{
+		bool MEDS_FC_WORD_7_VAL[2];
+		bool MEDS_FC_WORD_8_VAL[2];
+		bool MEDS_FC_WORD_9_VAL[2];
+		bool MEDS_FC_WORD_10_VAL[2];
+		bool MEDS_FC_WORD_11_VAL[2];
+		bool MEDS_FC_WORD_12_VAL[2];
+		bool MEDS_FC_WORD_13_VAL[2];
+		bool MEDS_FC_WORD_14_VAL[2];
+		bool MEDS_FC_WORD_15_VAL[2];
+		bool MEDS_FC_WORD_16_VAL[2];
+		bool MEDS_FC_WORD_17_VAL[2];
+		bool MEDS_FC_WORD_18_VAL[2];
+		bool MEDS_FC_WORD_19_VAL[2];
+		bool MEDS_FC_WORD_20_VAL[2];
+		bool MEDS_FC_WORD_21_VAL[2];
+		bool MEDS_FC_WORD_22_VAL[2];
+		if (pIDP->MEDS_MSG_1_val[0][0])
+		{
+			MEDS_FC_WORD_7_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x8000) != 0);
+			MEDS_FC_WORD_8_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x4000) != 0);
+			MEDS_FC_WORD_9_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x2000) != 0);
+			MEDS_FC_WORD_10_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x1000) != 0);
+			MEDS_FC_WORD_11_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x0800) != 0);
+			MEDS_FC_WORD_12_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x0400) != 0);
+			MEDS_FC_WORD_13_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x0200) != 0);
+			MEDS_FC_WORD_14_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x0100) != 0);
+			MEDS_FC_WORD_15_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x0080) != 0);
+			MEDS_FC_WORD_16_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x0040) != 0);
+			MEDS_FC_WORD_17_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x0020) != 0);
+			MEDS_FC_WORD_18_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x0010) != 0);
+			MEDS_FC_WORD_19_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x0008) != 0);
+			MEDS_FC_WORD_20_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x0004) != 0);
+			MEDS_FC_WORD_21_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x0002) != 0);
+			MEDS_FC_WORD_22_VAL[0] = ((pIDP->MEDS_MSG_1[0][0] & 0x0001) != 0);
+		}
+		if (pIDP->MEDS_MSG_1_val[1][0])
+		{
+			MEDS_FC_WORD_7_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x8000) != 0);
+			MEDS_FC_WORD_8_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x4000) != 0);
+			MEDS_FC_WORD_9_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x2000) != 0);
+			MEDS_FC_WORD_10_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x1000) != 0);
+			MEDS_FC_WORD_11_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x0800) != 0);
+			MEDS_FC_WORD_12_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x0400) != 0);
+			MEDS_FC_WORD_13_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x0200) != 0);
+			MEDS_FC_WORD_14_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x0100) != 0);
+			MEDS_FC_WORD_15_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x0080) != 0);
+			MEDS_FC_WORD_16_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x0040) != 0);
+			MEDS_FC_WORD_17_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x0020) != 0);
+			MEDS_FC_WORD_18_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x0010) != 0);
+			MEDS_FC_WORD_19_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x0008) != 0);
+			MEDS_FC_WORD_20_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x0004) != 0);
+			MEDS_FC_WORD_21_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x0002) != 0);
+			MEDS_FC_WORD_22_VAL[1] = ((pIDP->MEDS_MSG_1[1][0] & 0x0001) != 0);
+		}
+		bool MEDS_FC_WORD_23_VAL[2];
+		bool MEDS_FC_WORD_24_VAL[2];
+		bool MEDS_FC_WORD_25_VAL[2];
+		bool MEDS_FC_WORD_26_VAL[2];
+		bool MEDS_FC_WORD_27_VAL[2];
+		bool MEDS_FC_WORD_28_VAL[2];
+		bool MEDS_FC_WORD_29_VAL[2];
+		bool MEDS_FC_WORD_30_VAL[2];
+		bool MEDS_FC_MSG2_WORD_1_VAL[2];
+		bool MEDS_FC_MSG2_WORD_2_VAL[2];
+		bool MEDS_FC_MSG2_WORD_3_VAL[2];
+		if (pIDP->MEDS_MSG_1_val[0][1])
+		{
+			MEDS_FC_WORD_23_VAL[0] = ((pIDP->MEDS_MSG_1[0][1] & 0x8000) != 0);
+			MEDS_FC_WORD_24_VAL[0] = ((pIDP->MEDS_MSG_1[0][1] & 0x4000) != 0);
+			MEDS_FC_WORD_25_VAL[0] = ((pIDP->MEDS_MSG_1[0][1] & 0x2000) != 0);
+			MEDS_FC_WORD_26_VAL[0] = ((pIDP->MEDS_MSG_1[0][1] & 0x1000) != 0);
+			MEDS_FC_WORD_27_VAL[0] = ((pIDP->MEDS_MSG_1[0][1] & 0x0800) != 0);
+			MEDS_FC_WORD_28_VAL[0] = ((pIDP->MEDS_MSG_1[0][1] & 0x0400) != 0);
+			MEDS_FC_WORD_29_VAL[0] = ((pIDP->MEDS_MSG_1[0][1] & 0x0200) != 0);
+			MEDS_FC_WORD_30_VAL[0] = ((pIDP->MEDS_MSG_1[0][1] & 0x0100) != 0);
+			MEDS_FC_MSG2_WORD_1_VAL[0] = ((pIDP->MEDS_MSG_1[0][1] & 0x0080) != 0);
+			MEDS_FC_MSG2_WORD_2_VAL[0] = ((pIDP->MEDS_MSG_1[0][1] & 0x0040) != 0);
+			MEDS_FC_MSG2_WORD_3_VAL[0] = ((pIDP->MEDS_MSG_1[0][1] & 0x0020) != 0);
+		}
+		if (pIDP->MEDS_MSG_1_val[1][1])
+		{
+			MEDS_FC_WORD_23_VAL[1] = ((pIDP->MEDS_MSG_1[1][1] & 0x8000) != 0);
+			MEDS_FC_WORD_24_VAL[1] = ((pIDP->MEDS_MSG_1[1][1] & 0x4000) != 0);
+			MEDS_FC_WORD_25_VAL[1] = ((pIDP->MEDS_MSG_1[1][1] & 0x2000) != 0);
+			MEDS_FC_WORD_26_VAL[1] = ((pIDP->MEDS_MSG_1[1][1] & 0x1000) != 0);
+			MEDS_FC_WORD_27_VAL[1] = ((pIDP->MEDS_MSG_1[1][1] & 0x0800) != 0);
+			MEDS_FC_WORD_28_VAL[1] = ((pIDP->MEDS_MSG_1[1][1] & 0x0400) != 0);
+			MEDS_FC_WORD_29_VAL[1] = ((pIDP->MEDS_MSG_1[1][1] & 0x0200) != 0);
+			MEDS_FC_WORD_30_VAL[1] = ((pIDP->MEDS_MSG_1[1][1] & 0x0100) != 0);
+			MEDS_FC_MSG2_WORD_1_VAL[1] = ((pIDP->MEDS_MSG_1[1][1] & 0x0080) != 0);
+			MEDS_FC_MSG2_WORD_2_VAL[1] = ((pIDP->MEDS_MSG_1[1][1] & 0x0040) != 0);
+			MEDS_FC_MSG2_WORD_3_VAL[1] = ((pIDP->MEDS_MSG_1[1][1] & 0x0020) != 0);
+		}
+
+
+		// HSImode
+		unsigned short HSImode[2];
+		if (MEDS_FC_WORD_13_VAL[0])
+		{
+			if (pIDP->MEDS_MSG_1_val[0][12])
+			{
+				HSImode[0] = (pIDP->MEDS_MSG_1[0][12] & 0x000C) >> 2;
+			}
+		}
+		if (MEDS_FC_WORD_13_VAL[1])
+		{
+			if (pIDP->MEDS_MSG_1_val[1][12])
+			{
+				HSImode[1] = (pIDP->MEDS_MSG_1[1][12] & 0x0003) >> 0;
+			}
+		}
+
+
+		// AutoDAP_P
+		if (MEDS_FC_WORD_20_VAL[0])
+		{
+			if (pIDP->MEDS_MSG_1_val[0][19])
+			{
+				pIDP->AutoDAP_P[0] = (pIDP->MEDS_MSG_1[0][19] & 0x0100) != 0;
+			}
+		}
+		if (MEDS_FC_WORD_20_VAL[1])
+		{
+			if (pIDP->MEDS_MSG_1_val[1][19])
+			{
+				pIDP->AutoDAP_P[1] = (pIDP->MEDS_MSG_1[1][19] & 0x0100) != 0;
+			}
+		}
+
+		// AutoTH_RY
+		if (MEDS_FC_WORD_20_VAL[0])
+		{
+			if (pIDP->MEDS_MSG_1_val[0][19])
+			{
+				pIDP->AutoTH_RY[0] = (pIDP->MEDS_MSG_1[0][19] & 0x0200) != 0;
+			}
+		}
+		if (MEDS_FC_WORD_20_VAL[1])
+		{
+			if (pIDP->MEDS_MSG_1_val[1][19])
+			{
+				pIDP->AutoTH_RY[1] = (pIDP->MEDS_MSG_1[1][19] & 0x0200) != 0;
+			}
+		}
+
+		// AutoSB
+		if (MEDS_FC_WORD_20_VAL[0])
+		{
+			if (pIDP->MEDS_MSG_1_val[0][19])
+			{
+				pIDP->AutoSB[0] = (pIDP->MEDS_MSG_1[0][19] & 0x0800) != 0;
+			}
+		}
+		if (MEDS_FC_WORD_20_VAL[1])
+		{
+			if (pIDP->MEDS_MSG_1_val[1][19])
+			{
+				pIDP->AutoSB[1] = (pIDP->MEDS_MSG_1[1][19] & 0x0800) != 0;
+			}
+		}
+
+		// BlankTH_RY
+		if (MEDS_FC_WORD_20_VAL[0])
+		{
+			if (pIDP->MEDS_MSG_1_val[0][19])
+			{
+				pIDP->BlankTH_RY[0] = (pIDP->MEDS_MSG_1[0][19] & 0x0400) != 0;
+			}
+		}
+		if (MEDS_FC_WORD_20_VAL[1])
+		{
+			if (pIDP->MEDS_MSG_1_val[1][19])
+			{
+				pIDP->BlankTH_RY[1] = (pIDP->MEDS_MSG_1[1][19] & 0x0400) != 0;
+			}
+		}
+
+		// MM
+		if (MEDS_FC_WORD_8_VAL[0] && pIDP->MEDS_MSG_1_val[0][7])
+		{
+			pIDP->MM[0] = (pIDP->MEDS_MSG_1[0][7] & 0x03FF) >> 0;
+		}
+		else
+		{
+			pIDP->MM[0] = 0;
+		}
+		if (MEDS_FC_WORD_8_VAL[1] && pIDP->MEDS_MSG_1_val[1][7])
+		{
+			pIDP->MM[1] = (pIDP->MEDS_MSG_1[1][7] & 0x03FF) >> 0;
+		}
+		else
+		{
+			pIDP->MM[1] = 0;
+		}
+
+		// AttSW
+		if (MEDS_FC_WORD_20_VAL[0])
+		{
+			if (pIDP->MEDS_MSG_1_val[0][19])
+			{
+				pIDP->AttSW[0] = (pIDP->MEDS_MSG_1[0][19] & 0xC000) >> 14;
+			}
+		}
+		if (MEDS_FC_WORD_20_VAL[1])
+		{
+			if (pIDP->MEDS_MSG_1_val[1][19])
+			{
+				pIDP->AttSW[1] = (pIDP->MEDS_MSG_1[1][19] & 0x3000) >> 12;
+			}
+		}
+
+		// dInc
+		if (MEDS_FC_WORD_30_VAL[0])
+		{
+			if (pIDP->MEDS_MSG_1_val[0][29])
+			{
+				pIDP->dInc[0] = (static_cast<short>(pIDP->MEDS_MSG_1[0][29]) / 2.0) / 100;
+			}
+		}
+		if (MEDS_FC_WORD_30_VAL[1])
+		{
+			if (pIDP->MEDS_MSG_1_val[1][29])
+			{
+				pIDP->dInc[1] = (static_cast<short>(pIDP->MEDS_MSG_1[1][29]) / 2.0) / 100;
+			}
+		}
+
+		// dAzEna
+		pIDP->dAzEna[0] = MEDS_FC_WORD_23_VAL[0];
+		pIDP->dAzEna[1] = MEDS_FC_WORD_23_VAL[1];
+
+		// dAz
+		if (MEDS_FC_WORD_23_VAL[0])
+		{
+			if (pIDP->MEDS_MSG_1_val[0][22])
+			{
+				pIDP->dAz[0] = (pIDP->MEDS_MSG_1[0][22] & 0x01FF) >> 0;
+			}
+		}
+		if (MEDS_FC_WORD_23_VAL[1])
+		{
+			if (pIDP->MEDS_MSG_1_val[1][22])
+			{
+				pIDP->dAz[1] = (pIDP->MEDS_MSG_1[1][22] & 0x01FF) >> 0;
+			}
+		}
+
+		// dAzFlash
+		if (MEDS_FC_WORD_23_VAL[0])
+		{
+			if (pIDP->MEDS_MSG_1_val[0][22])
+			{
+				pIDP->dAzFlash[0] = (pIDP->MEDS_MSG_1[0][22] & 0x0200) != 0;
+			}
+		}
+		if (MEDS_FC_WORD_23_VAL[1])
+		{
+			if (pIDP->MEDS_MSG_1_val[1][22])
+			{
+				pIDP->dAzFlash[1] = (pIDP->MEDS_MSG_1[1][22] & 0x0200) != 0;
+			}
+		}
+
+		// PriRangeLabel
+		if (MEDS_FC_WORD_25_VAL[0] && MEDS_FC_WORD_26_VAL[0] && MEDS_FC_WORD_27_VAL[0])
+		{
+			pIDP->PriRangeLabel[0][0] = (pIDP->MEDS_MSG_1[0][24] & 0x00FF) >> 0;
+			pIDP->PriRangeLabel[0][1] = (pIDP->MEDS_MSG_1[0][24] & 0xFF00) >> 8;
+			pIDP->PriRangeLabel[0][2] = (pIDP->MEDS_MSG_1[0][25] & 0x00FF) >> 0;
+			pIDP->PriRangeLabel[0][3] = (pIDP->MEDS_MSG_1[0][25] & 0xFF00) >> 8;
+			pIDP->PriRangeLabel[0][4] = (pIDP->MEDS_MSG_1[0][26] & 0x00FF) >> 0;
+			pIDP->PriRangeLabel[0][5] = 0;
+		}
+		if (MEDS_FC_WORD_25_VAL[1] && MEDS_FC_WORD_26_VAL[1] && MEDS_FC_WORD_27_VAL[1])
+		{
+			pIDP->PriRangeLabel[1][0] = (pIDP->MEDS_MSG_1[1][24] & 0x00FF) >> 0;
+			pIDP->PriRangeLabel[1][1] = (pIDP->MEDS_MSG_1[1][24] & 0xFF00) >> 8;
+			pIDP->PriRangeLabel[1][2] = (pIDP->MEDS_MSG_1[1][25] & 0x00FF) >> 0;
+			pIDP->PriRangeLabel[1][3] = (pIDP->MEDS_MSG_1[1][25] & 0xFF00) >> 8;
+			pIDP->PriRangeLabel[1][4] = (pIDP->MEDS_MSG_1[1][26] & 0x00FF) >> 0;
+			pIDP->PriRangeLabel[1][5] = 0;
+		}
+
+		// PriRange
+		if ((pIDP->DDU_HSI_val[0][6]) && MEDS_FC_WORD_13_VAL[0])
+		{
+			unsigned short bcd = pIDP->DDU_HSI[0][6];
+			unsigned short rng = ((bcd & 0b11110) >> 1) * 1;
+			rng += ((bcd & 0b111100000) >> 5) * 10;
+			rng += ((bcd & 0b1111000000000) >> 9) * 100;
+			rng += ((bcd & 0b110000000000000) >> 13) * 1000;
+
+			if ((HSImode[0] == 2) || (HSImode[0] == 3)) sprintf_s( pIDP->PriRange[0], 8, "%.1f", rng / 10.0 );
+			else sprintf_s( pIDP->PriRange[0], 8, "%d", rng );
+		}
+		if ((pIDP->DDU_HSI_val[1][6]) && MEDS_FC_WORD_13_VAL[1])
+		{
+			unsigned short bcd = pIDP->DDU_HSI[1][6];
+			unsigned short rng = ((bcd & 0b11110) >> 1) * 1;
+			rng += ((bcd & 0b111100000) >> 5) * 10;
+			rng += ((bcd & 0b1111000000000) >> 9) * 100;
+			rng += ((bcd & 0b110000000000000) >> 13) * 1000;
+
+			if ((HSImode[1] == 2) || (HSImode[1] == 3)) sprintf_s( pIDP->PriRange[1], 8, "%.1f", rng / 10.0 );
+			else sprintf_s( pIDP->PriRange[1], 8, "%d", rng );
+		}
+
+		// PriRangeValid
+		if (pIDP->DDU_HSI_val[0][0])
+		{
+			pIDP->PriRangeValid[0] = (pIDP->DDU_HSI[0][0] & 0x0400) != 0;
+		}
+		else
+		{
+			pIDP->PriRangeValid[0] = false;
+		}
+		if (pIDP->DDU_HSI_val[1][0])
+		{
+			pIDP->PriRangeValid[1] = (pIDP->DDU_HSI[1][0] & 0x0400) != 0;
+		}
+		else
+		{
+			pIDP->PriRangeValid[1] = false;
+		}
+
+		// SecRangeEna
+		if (MEDS_FC_WORD_10_VAL[0] && pIDP->MEDS_MSG_1_val[0][9])
+		{
+			unsigned short IPHASE = pIDP->MEDS_MSG_1[0][9] & 0b111;
+			pIDP->SecRangeEna[0] = IPHASE <= 2;
+		}
+		else
+		{
+			pIDP->SecRangeEna[0] = false;
+		}
+		if (MEDS_FC_WORD_10_VAL[1] && pIDP->MEDS_MSG_1_val[1][9])
+		{
+			unsigned short IPHASE = pIDP->MEDS_MSG_1[1][9] & 0b111;
+			pIDP->SecRangeEna[1] = IPHASE <= 2;
+		}
+		else
+		{
+			pIDP->SecRangeEna[1] = false;
+		}
+
+		// SecRangeLabel
+		pIDP->SecRangeLabel[0][0] = 'H';
+		pIDP->SecRangeLabel[0][1] = 'A';
+		pIDP->SecRangeLabel[0][2] = 'C';
+		pIDP->SecRangeLabel[0][3] = '-';
+		pIDP->SecRangeLabel[0][4] = 'C';
+		pIDP->SecRangeLabel[0][5] = 0;
+		
+		pIDP->SecRangeLabel[1][0] = 'H';
+		pIDP->SecRangeLabel[1][1] = 'A';
+		pIDP->SecRangeLabel[1][2] = 'C';
+		pIDP->SecRangeLabel[1][3] = '-';
+		pIDP->SecRangeLabel[1][4] = 'C';
+		pIDP->SecRangeLabel[1][5] = 0;
+
+		// SecRange
+		if ((pIDP->DDU_HSI_val[0][7]) && MEDS_FC_WORD_13_VAL[0])
+		{
+			unsigned short bcd = pIDP->DDU_HSI[0][7];
+			unsigned short rng = ((bcd & 0b11110) >> 1) * 1;
+			rng += ((bcd & 0b111100000) >> 5) * 10;
+			rng += ((bcd & 0b1111000000000) >> 9) * 100;
+			rng += ((bcd & 0b110000000000000) >> 13) * 1000;
+
+			if ((HSImode[0] == 2) || (HSImode[0] == 3)) sprintf_s( pIDP->SecRange[0], 8, "%.1f", rng / 10.0 );
+			else sprintf_s( pIDP->SecRange[0], 8, "%d", rng );
+		}
+		if ((pIDP->DDU_HSI_val[1][7]) && MEDS_FC_WORD_13_VAL[1])
+		{
+			unsigned short bcd = pIDP->DDU_HSI[1][7];
+			unsigned short rng = ((bcd & 0b11110) >> 1) * 1;
+			rng += ((bcd & 0b111100000) >> 5) * 10;
+			rng += ((bcd & 0b1111000000000) >> 9) * 100;
+			rng += ((bcd & 0b110000000000000) >> 13) * 1000;
+
+			if ((HSImode[1] == 2) || (HSImode[1] == 3)) sprintf_s( pIDP->SecRange[1], 8, "%.1f", rng / 10.0 );
+			else sprintf_s( pIDP->SecRange[1], 8, "%d", rng );
+		}
+
+		// SecRangeValid
+		if (pIDP->DDU_HSI_val[0][0])
+		{
+			pIDP->SecRangeValid[0] = (pIDP->DDU_HSI[0][0] & 0x0200) != 0;
+		}
+		else
+		{
+			pIDP->SecRangeValid[0] = false;
+		}
+		if (pIDP->DDU_HSI_val[1][0])
+		{
+			pIDP->SecRangeValid[1] = (pIDP->DDU_HSI[1][0] & 0x0200) != 0;
+		}
+		else
+		{
+			pIDP->SecRangeValid[1] = false;
+		}
+
+		// Vacc
+		if (pIDP->DDU_AVVI_val[0][5])
+		{
+			pIDP->Vacc[0] = 0.05 * (static_cast<short>(pIDP->DDU_AVVI[0][5]) >> 7);
+		}
+		if (pIDP->DDU_AVVI_val[1][5])
+		{
+			pIDP->Vacc[1] = 0.05 * (static_cast<short>(pIDP->DDU_AVVI[1][5]) >> 7);
+		}
+
+		// VaccValid
+		if (pIDP->DDU_AVVI_val[0][0])
+		{
+			pIDP->VaccValid[0] = ((pIDP->DDU_AVVI[0][0] & 0x0800) != 0);
+		}
+		if (pIDP->DDU_AVVI_val[1][0])
+		{
+			pIDP->VaccValid[1] = ((pIDP->DDU_AVVI[1][0] & 0x0800) != 0);
+		}
+
+		// Accel
+		if (pIDP->DDU_AMI_val[0][5])
+		{
+			if (pIDP->DDU_AMI[0][5] & 0x8000) pIDP->Accel[0] = -((pIDP->DDU_AMI[0][5] & 0x7FFF) / 8.0) * 0.00125;
+			else pIDP->Accel[0] = ((pIDP->DDU_AMI[0][5] & 0x7FFF) / 8.0) * 0.00250;
+		}
+		if (pIDP->DDU_AMI_val[1][5])
+		{
+			if (pIDP->DDU_AMI[1][5] & 0x8000) pIDP->Accel[1] = -((pIDP->DDU_AMI[1][5] & 0x7FFF) / 8.0) * 0.00125;
+			else pIDP->Accel[1] = ((pIDP->DDU_AMI[1][5] & 0x7FFF) / 8.0) * 0.00250;
+		}
+
+		// AccelType
+		if ((pIDP->MM[0] == 102) || (pIDP->MM[0] == 103) || (pIDP->MM[0] == 601))
+		{
+			pIDP->AccelType[0] = 0;
+		}
+		else if ((pIDP->MM[0] == 304) || (pIDP->MM[0] == 305) || (pIDP->MM[0] == 602) || (pIDP->MM[0] == 603))
+		{
+			pIDP->AccelType[0] = 1;
+		}
+		else pIDP->AccelType[0] = 0;
+		if ((pIDP->MM[1] == 102) || (pIDP->MM[1] == 103) || (pIDP->MM[1] == 601))
+		{
+			pIDP->AccelType[1] = 0;
+		}
+		else if ((pIDP->MM[1] == 304) || (pIDP->MM[1] == 305) || (pIDP->MM[1] == 602) || (pIDP->MM[1] == 603))
+		{
+			pIDP->AccelType[1] = 1;
+		}
+		else pIDP->AccelType[1] = 0;
+
+		// AccelValid
+		if (pIDP->DDU_AMI_val[0][0])
+		{
+			pIDP->AccelValid[0] = ((pIDP->DDU_AMI[0][0] & 0x0800) != 0);
+		}
+		if (pIDP->DDU_AMI_val[1][0])
+		{
+			pIDP->AccelValid[1] = ((pIDP->DDU_AMI[1][0] & 0x0800) != 0);
+		}
+
+		// HSIreverse
+		if (MEDS_FC_WORD_9_VAL[0] && pIDP->MEDS_MSG_1_val[0][8])
+		{
+			pIDP->HSIreverse[0] = (pIDP->MEDS_MSG_1[0][8] & 0x0040) != 0;
+		}
+		else
+		{
+			pIDP->HSIreverse[0] = false;
+		}
+		if (MEDS_FC_WORD_9_VAL[1] && pIDP->MEDS_MSG_1_val[1][8])
+		{
+			pIDP->HSIreverse[1] = (pIDP->MEDS_MSG_1[1][8] & 0x0040) != 0;
+		}
+		else
+		{
+			pIDP->HSIreverse[1] = false;
+		}
+
+		// HSIcardinal
+		pIDP->HSIcardinal[0] = ((pIDP->MM[0] != 101) && (pIDP->MM[0] != 102) && (pIDP->MM[0] != 103) && (pIDP->MM[0] != 104));
+		pIDP->HSIcardinal[1] = ((pIDP->MM[1] != 101) && (pIDP->MM[1] != 102) && (pIDP->MM[1] != 103) && (pIDP->MM[1] != 104));
+
+		// Heading
+		if (pIDP->DDU_HSI_val[0][3])
+		{
+			pIDP->Heading[0] = (pIDP->DDU_HSI[0][3] / 16) * (PI / 1024.0);
+		}
+		if (pIDP->DDU_HSI_val[1][3])
+		{
+			pIDP->Heading[1] = (pIDP->DDU_HSI[1][3] / 16) * (PI / 1024.0);
+		}
+
+		// Course
+		if (pIDP->DDU_HSI_val[0][2])
+		{
+			pIDP->Course[0] = (pIDP->DDU_HSI[0][2] / 16) * (PI / 1024.0);
+		}
+		if (pIDP->DDU_HSI_val[1][2])
+		{
+			pIDP->Course[1] = (pIDP->DDU_HSI[1][2] / 16) * (PI / 1024.0);
+		}
+
+		// CourseEna
+		pIDP->CourseEna[0] = (pIDP->MM[0] != 601);
+		pIDP->CourseEna[1] = (pIDP->MM[1] != 601);
+
+		// Altitude
+		if (pIDP->DDU_AVVI_val[0][2])
+		{
+			pIDP->Altitude[0] = GetAltitude( pIDP->DDU_AVVI[0][2] );
+		}
+		if (pIDP->DDU_AVVI_val[1][2])
+		{
+			pIDP->Altitude[1] = GetAltitude( pIDP->DDU_AVVI[1][2] );
+		}
+
+		// AltitudeEntryTape
+		pIDP->AltitudeEntryTape[0] = ((pIDP->MM[0] == 602) || (pIDP->MM[0] == 603) || (pIDP->MM[0] == 304) || (pIDP->MM[0] == 305));
+		pIDP->AltitudeEntryTape[1] = ((pIDP->MM[1] == 602) || (pIDP->MM[1] == 603) || (pIDP->MM[1] == 304) || (pIDP->MM[1] == 305));
+
+		// AltitudeValid
+		if (pIDP->DDU_AVVI_val[0][0])
+		{
+			pIDP->AltitudeValid[0] = ((pIDP->DDU_AVVI[0][0] & 0x4000) != 0);
+		}
+		if (pIDP->DDU_AVVI_val[1][0])
+		{
+			pIDP->AltitudeValid[1] = ((pIDP->DDU_AVVI[1][0] & 0x4000) != 0);
+		}
+
+		// RadarAltitude
+		if (pIDP->DDU_AVVI_val[0][4])
+		{
+			pIDP->RadarAltitude[0] = GetRadarAltitude( pIDP->DDU_AVVI[0][4] );
+		}
+		if (pIDP->DDU_AVVI_val[1][4])
+		{
+			pIDP->RadarAltitude[1] = GetRadarAltitude( pIDP->DDU_AVVI[1][4] );
+		}
+
+		// RadarAltitudeValid
+		if (pIDP->DDU_AVVI_val[0][0])
+		{
+			pIDP->RadarAltitudeValid[0] = ((pIDP->DDU_AVVI[0][0] & 0x1000) != 0);
+		}
+		if (pIDP->DDU_AVVI_val[1][0])
+		{
+			pIDP->RadarAltitudeValid[1] = ((pIDP->DDU_AVVI[1][0] & 0x1000) != 0);
+		}
+
+		// AltitudeRate
+		if (pIDP->DDU_AVVI_val[0][3])
+		{
+			pIDP->AltitudeRate[0] = GetAltitudeRate( pIDP->DDU_AVVI[0][3] );
+		}
+		if (pIDP->DDU_AVVI_val[1][3])
+		{
+			pIDP->AltitudeRate[1] = GetAltitudeRate( pIDP->DDU_AVVI[1][3] );
+		}
+
+		// AltitudeRateValid
+		if (pIDP->DDU_AVVI_val[0][0])
+		{
+			pIDP->AltitudeRateValid[0] = ((pIDP->DDU_AVVI[0][0] & 0x2000) != 0);
+		}
+		if (pIDP->DDU_AVVI_val[1][0])
+		{
+			pIDP->AltitudeRateValid[1] = ((pIDP->DDU_AVVI[1][0] & 0x2000) != 0);
+		}
+
+		// Alpha
+		if (pIDP->DDU_AMI_val[0][3])
+		{
+			pIDP->Alpha[0] = (static_cast<short>(pIDP->DDU_AMI[0][3]) >> 1) * 0.015;
+		}
+		if (pIDP->DDU_AMI_val[1][3])
+		{
+			pIDP->Alpha[1] = (static_cast<short>(pIDP->DDU_AMI[1][3]) >> 1) * 0.015;
+		}
+
+		// AlphaValid
+		if (pIDP->DDU_AMI_val[0][0])
+		{
+			pIDP->AlphaValid[0] = ((pIDP->DDU_AMI[0][0] & 0x2000) != 0);
+		}
+		if (pIDP->DDU_AMI_val[1][0])
+		{
+			pIDP->AlphaValid[1] = ((pIDP->DDU_AMI[1][0] & 0x2000) != 0);
+		}
+
+		// Mach
+		if (pIDP->DDU_AMI_val[0][2])
+		{
+			pIDP->Mach[0] = (pIDP->DDU_AMI[0][2] >> 3) * 0.0075;
+		}
+		if (pIDP->DDU_AMI_val[1][2])
+		{
+			pIDP->Mach[1] = (pIDP->DDU_AMI[1][2] >> 3) * 0.0075;
+		}
+
+		// VelRef
+		if (MEDS_FC_WORD_8_VAL[0])
+		{
+			unsigned short s_rtls_turn = (pIDP->MEDS_MSG_1[0][8] & 0x0020) >> 5;
+
+			if ((pIDP->MM[0] == 103) || ((pIDP->MM[0] == 601) && (s_rtls_turn == 0)))
+			{
+				pIDP->VelRef[0] = 'I';
+			}
+			else
+			{
+				pIDP->VelRef[0] = 'R';
+			}
+		}
+		if (MEDS_FC_WORD_8_VAL[1])
+		{
+			unsigned short s_rtls_turn = (pIDP->MEDS_MSG_1[1][8] & 0x0020) >> 5;
+
+			if ((pIDP->MM[1] == 103) || ((pIDP->MM[1] == 601) && (s_rtls_turn == 0)))
+			{
+				pIDP->VelRef[1] = 'I';
+			}
+			else
+			{
+				pIDP->VelRef[1] = 'R';
+			}
+		}
+
+		// MachValid
+		if (pIDP->DDU_AMI_val[0][0])
+		{
+			pIDP->MachValid[0] = ((pIDP->DDU_AMI[0][0] & 0x4000) != 0);
+		}
+		if (pIDP->DDU_AMI_val[1][0])
+		{
+			pIDP->MachValid[1] = ((pIDP->DDU_AMI[1][0] & 0x4000) != 0);
+		}
+
+		// MVinBox
+		pIDP->MVinBox[0] = ((pIDP->Mach[0] < 0.9) && ((pIDP->MM[0] == 305) || (pIDP->MM[0] == 603)));
+		pIDP->MVinBox[1] = ((pIDP->Mach[1] < 0.9) && ((pIDP->MM[1] == 305) || (pIDP->MM[1] == 603)));
+
+		// EAS
+		if (pIDP->DDU_AMI_val[0][4])
+		{
+			pIDP->EAS[0] = (pIDP->DDU_AMI[0][4] >> 3) * 0.125;
+		}
+		if (pIDP->DDU_AMI_val[1][4])
+		{
+			pIDP->EAS[1] = (pIDP->DDU_AMI[1][4] >> 3) * 0.125;
+		}
+
+		// EASValid
+		if (pIDP->DDU_AMI_val[0][0])
+		{
+			pIDP->EASValid[0] = ((pIDP->DDU_AMI[0][0] & 0x1000) != 0);
+		}
+		if (pIDP->DDU_AMI_val[1][0])
+		{
+			pIDP->EASValid[1] = ((pIDP->DDU_AMI[1][0] & 0x1000) != 0);
+		}
+
+		// Tape_EASEna
+		pIDP->Tape_EASEna[0] = pIDP->MVinBox[0];
+		pIDP->Tape_EASEna[1] = pIDP->MVinBox[1];
+
+		// Box_EASEna
+		pIDP->Box_EASEna[0] = (!pIDP->Tape_EASEna[0]) && (pIDP->MM[0] != 104) && (pIDP->MM[0] != 105) && (pIDP->MM[0] != 106);
+		pIDP->Box_EASEna[1] = (!pIDP->Tape_EASEna[1]) && (pIDP->MM[1] != 104) && (pIDP->MM[1] != 105) && (pIDP->MM[1] != 106);
+
+		// PrimaryBearing
+		if ((pIDP->MM[0] == 304) || (pIDP->MM[0] == 305) || (pIDP->MM[0] == 602) || (pIDP->MM[0] == 603))
+		{
+			if (pIDP->DDU_HSI_val[0][4])
+			{
+				pIDP->PrimaryBearing[0] = (pIDP->DDU_HSI[0][4] / 16) * (PI / 1024.0);
+			}
+		}
+		else
+		{
+			if (MEDS_FC_WORD_24_VAL[0])
+			{
+				pIDP->PrimaryBearing[0] = (pIDP->MEDS_MSG_1[0][23] / 16) * (PI / 1024.0);
+			}
+		}
+		if ((pIDP->MM[1] == 304) || (pIDP->MM[1] == 305) || (pIDP->MM[1] == 602) || (pIDP->MM[1] == 603))
+		{
+			if (pIDP->DDU_HSI_val[1][4])
+			{
+				pIDP->PrimaryBearing[1] = (pIDP->DDU_HSI[1][4] / 16) * (PI / 1024.0);
+			}
+		}
+		else
+		{
+			if (MEDS_FC_WORD_24_VAL[1])
+			{
+				pIDP->PrimaryBearing[1] = (pIDP->MEDS_MSG_1[1][23] / 16) * (PI / 1024.0);
+			}
+		}
+
+		// PrimaryBearingType
+		if ((pIDP->MM[0] == 304) || (pIDP->MM[0] == 305) || (pIDP->MM[0] == 602) || (pIDP->MM[0] == 603))
+		{
+			if (MEDS_FC_WORD_13_VAL[0])
+			{
+				if (HSImode[0] == 3)
+				{
+					pIDP->PrimaryBearingType[0] = 'R';
+				}
+				else
+				{
+					pIDP->PrimaryBearingType[0] = 'H';
+				}
+			}
+		}
+		else
+		{
+			if (MEDS_FC_WORD_9_VAL[0] && pIDP->MEDS_MSG_1_val[0][8])
+			{
+				unsigned short tal_declared = (pIDP->MEDS_MSG_1[0][8] & 0x0001) >> 0;
+
+				if ((pIDP->MM[0] == 601) || ((pIDP->MM[0] == 103) && (tal_declared == 1)))
+				{
+					pIDP->PrimaryBearingType[0] = 'R';
+				}
+				else
+				{
+					if (pIDP->MEDS_MSG_1_val[0][1])
+					{
+						unsigned short betahvr_valid = (pIDP->MEDS_MSG_1[0][1] & 0x0200) >> 9;
+
+						if (betahvr_valid == 1)
+						{
+							pIDP->PrimaryBearingType[0] = 'E';
+						}
+						else
+						{
+							pIDP->PrimaryBearingType[0] = 0;
+						}
+					}
+				}
+			}
+		}
+		if ((pIDP->MM[1] == 304) || (pIDP->MM[1] == 305) || (pIDP->MM[1] == 602) || (pIDP->MM[1] == 603))
+		{
+			if (MEDS_FC_WORD_13_VAL[1])
+			{
+				if (HSImode[1] == 3)
+				{
+					pIDP->PrimaryBearingType[1] = 'R';
+				}
+				else
+				{
+					pIDP->PrimaryBearingType[1] = 'H';
+				}
+			}
+		}
+		else
+		{
+			if (MEDS_FC_WORD_9_VAL[1] && pIDP->MEDS_MSG_1_val[1][8])
+			{
+				unsigned short tal_declared = (pIDP->MEDS_MSG_1[1][8] & 0x0001) >> 0;
+
+				if ((pIDP->MM[1] == 601) || ((pIDP->MM[1] == 103) && (tal_declared == 1)))
+				{
+					pIDP->PrimaryBearingType[1] = 'R';
+				}
+				else
+				{
+					if (pIDP->MEDS_MSG_1_val[1][1])
+					{
+						unsigned short betahvr_valid = (pIDP->MEDS_MSG_1[1][1] & 0x0200) >> 9;
+
+						if (betahvr_valid == 1)
+						{
+							pIDP->PrimaryBearingType[1] = 'E';
+						}
+						else
+						{
+							pIDP->PrimaryBearingType[1] = 0;
+						}
+					}
+				}
+			}
+		}
+
+		// SecondaryBearing
+		if (pIDP->DDU_HSI_val[0][5])
+		{
+			pIDP->SecondaryBearing[0] = (pIDP->DDU_HSI[0][5] / 16) * (PI / 1024.0);
+		}
+		if (pIDP->DDU_HSI_val[1][5])
+		{
+			pIDP->SecondaryBearing[1] = (pIDP->DDU_HSI[1][5] / 16) * (PI / 1024.0);
+		}
+
+		// SecondaryBearingType
+		if ((pIDP->MM[0] == 304) || (pIDP->MM[0] == 305) || (pIDP->MM[0] == 602) || (pIDP->MM[0] == 603))
+		{
+			if (HSImode[0] == 2)
+			{
+				pIDP->SecondaryBearingType[0] = 'C';
+			}
+			else
+			{
+				pIDP->SecondaryBearingType[0] = 0;
+			}
+		}
+		else
+		{
+			if ((pIDP->MM[0] == 101) || (pIDP->MM[0] == 102) || (pIDP->MM[0] == 103))
+			{
+				pIDP->SecondaryBearingType[0] = 'I';
+			}
+			else
+			{
+				pIDP->SecondaryBearingType[0] = 0;
+			}
+		}
+		if ((pIDP->MM[1] == 304) || (pIDP->MM[1] == 305) || (pIDP->MM[1] == 602) || (pIDP->MM[1] == 603))
+		{
+			if (HSImode[1] == 2)
+			{
+				pIDP->SecondaryBearingType[1] = 'C';
+			}
+			else
+			{
+				pIDP->SecondaryBearingType[1] = 0;
+			}
+		}
+		else
+		{
+			if ((pIDP->MM[1] == 101) || (pIDP->MM[1] == 102) || (pIDP->MM[1] == 103))
+			{
+				pIDP->SecondaryBearingType[1] = 'I';
+			}
+			else
+			{
+				pIDP->SecondaryBearingType[1] = 0;
+			}
+		}
+
+		// BearingFlag
+		// any bearing flag sets BRG
+		if (pIDP->DDU_HSI_val[0][0])
+		{
+			pIDP->BearingFlag[0] = ((pIDP->DDU_HSI[0][0] & 0x6000) == 0);
+		}
+		if (pIDP->DDU_HSI_val[1][0])
+		{
+			pIDP->BearingFlag[1] = ((pIDP->DDU_HSI[1][0] & 0x6000) == 0);
+		}
+
+		// CourseDeviation
+		if (pIDP->DDU_HSI_val[0][8])
+		{
+			pIDP->CourseDeviation[0] = static_cast<short>(pIDP->DDU_HSI[0][8]) / 64;
+		}
+		if (pIDP->DDU_HSI_val[1][8])
+		{
+			pIDP->CourseDeviation[1] = static_cast<short>(pIDP->DDU_HSI[1][8]) / 64;
+		}
+
+		// CourseDeviationScale
+		if ((pIDP->MM[0] == 301) || (pIDP->MM[0] == 302) || (pIDP->MM[0] == 303) || (pIDP->MM[0] == 304) || (pIDP->MM[0] == 305))
+		{
+			if (MEDS_FC_WORD_13_VAL[0])
+			{
+				if (HSImode[0] == 2) pIDP->CourseDeviationScale[0] = 10.0;
+				else if (HSImode[0] == 3) pIDP->CourseDeviationScale[0] = 2.5;
+				else pIDP->CourseDeviationScale[0] = 0.0;
+			}
+		}
+		else
+		{
+			if (pIDP->MM[0] != 601)
+			{
+				if (MEDS_FC_WORD_22_VAL[0] && pIDP->MEDS_MSG_1_val[0][21])
+				{
+					pIDP->CourseDeviationScale[0] = (pIDP->MEDS_MSG_1[0][21] & 0x01FF) >> 0;
+				}
+			}
+			else
+			{
+				pIDP->CourseDeviationScale[0] = 0.0;
+			}
+		}
+		if ((pIDP->MM[1] == 301) || (pIDP->MM[1] == 302) || (pIDP->MM[1] == 303) || (pIDP->MM[1] == 304) || (pIDP->MM[1] == 305))
+		{
+			if (MEDS_FC_WORD_13_VAL[1])
+			{
+				if (HSImode[1] == 2) pIDP->CourseDeviationScale[1] = 10.0;
+				else if (HSImode[1] == 3) pIDP->CourseDeviationScale[1] = 2.5;
+				else pIDP->CourseDeviationScale[1] = 0.0;
+			}
+		}
+		else
+		{
+			if (pIDP->MM[1] != 601)
+			{
+				if (MEDS_FC_WORD_22_VAL[1] && pIDP->MEDS_MSG_1_val[1][21])
+				{
+					pIDP->CourseDeviationScale[1] = (pIDP->MEDS_MSG_1[1][21] & 0x01FF) >> 0;
+				}
+			}
+			else
+			{
+				pIDP->CourseDeviationScale[1] = 0.0;
+			}
+		}
+
+		// CourseDeviationFlag
+		if (pIDP->DDU_HSI_val[0][0])
+		{
+			pIDP->CourseDeviationFlag[0] = ((pIDP->DDU_HSI[0][0] & 0x0100) == 0);
+		}
+		if (pIDP->DDU_HSI_val[1][0])
+		{
+			pIDP->CourseDeviationFlag[1] = ((pIDP->DDU_HSI[1][0] & 0x0100) == 0);
+		}
+
+		// CourseDeviationEna
+		pIDP->CourseDeviationEna[0] = (pIDP->MM[0] != 601);
+		pIDP->CourseDeviationEna[1] = (pIDP->MM[1] != 601);
+
+		// GlideSlopeDeviation
+		if (pIDP->DDU_HSI_val[0][9])
+		{
+			pIDP->GlideSlopeDeviation[0] = static_cast<short>(pIDP->DDU_HSI[0][9]) / 64;
+		}
+		if (pIDP->DDU_HSI_val[1][9])
+		{
+			pIDP->GlideSlopeDeviation[0] = static_cast<short>(pIDP->DDU_HSI[1][9]) / 64;
+		}
+
+		// GlideSlopeDeviationScale
+		if (MEDS_FC_WORD_13_VAL[0])
+		{
+			if (HSImode[0] == 2) pIDP->GlideSlopeDeviationScale[0] = 5000.0;
+			else if (HSImode[0] == 3) pIDP->GlideSlopeDeviationScale[0] = 1000.0;
+			else pIDP->GlideSlopeDeviationScale[0] = 0.0;
+		}
+		if (MEDS_FC_WORD_13_VAL[1])
+		{
+			if (HSImode[1] == 2) pIDP->GlideSlopeDeviationScale[1] = 5000.0;
+			else if (HSImode[1] == 3) pIDP->GlideSlopeDeviationScale[1] = 1000.0;
+			else pIDP->GlideSlopeDeviationScale[1] = 0.0;
+		}
+
+		// GlideSlopeDeviationFlag
+		if (pIDP->DDU_HSI_val[0][0])
+		{
+			pIDP->GlideSlopeDeviationFlag[0] = ((pIDP->DDU_HSI[0][0] & 0x0080) == 0);
+		}
+		if (pIDP->DDU_HSI_val[1][0])
+		{
+			pIDP->GlideSlopeDeviationFlag[1] = ((pIDP->DDU_HSI[1][0] & 0x0080) == 0);
+		}
+
+		// GlideSlopeDeviationEna
+		if (MEDS_FC_WORD_13_VAL[0])
+		{
+			pIDP->GlideSlopeDeviationEna[0] = (HSImode[0] != 1);
+		}
+		if (MEDS_FC_WORD_13_VAL[1])
+		{
+			pIDP->GlideSlopeDeviationEna[1] = (HSImode[1] != 1);
+		}
+
+		// CrossTrack
+		if (MEDS_FC_MSG2_WORD_1_VAL[0] && pIDP->MEDS_MSG_2_val[0][0])
+		{
+			pIDP->CrossTrack[0] = static_cast<short>(pIDP->MEDS_MSG_2[0][0]) * 0.1;
+		}
+		if (MEDS_FC_MSG2_WORD_1_VAL[1] && pIDP->MEDS_MSG_2_val[1][0])
+		{
+			pIDP->CrossTrack[1] = static_cast<short>(pIDP->MEDS_MSG_2[1][0]) * 0.1;
+		}
+
+		// BetaEna
+		if (pIDP->MEDS_MSG_1_val[0][1])
+		{
+			pIDP->BetaEna[0] = (pIDP->MEDS_MSG_1[0][1] & 0x0200) >> 9;
+		}
+		if (pIDP->MEDS_MSG_1_val[1][1])
+		{
+			pIDP->BetaEna[1] = (pIDP->MEDS_MSG_1[1][1] & 0x0200) >> 9;
+		}
+
+		// Beta
+		if (MEDS_FC_WORD_29_VAL[0] && pIDP->MEDS_MSG_1_val[0][28])
+		{
+			unsigned short tmp = pIDP->MEDS_MSG_1[0][28];
+			if (tmp & 0x0400) tmp |= 0xF800;// sign extend
+			pIDP->Beta[0] = static_cast<short>(tmp) * 0.1;
+		}
+		if (MEDS_FC_WORD_29_VAL[1] && pIDP->MEDS_MSG_1_val[1][28])
+		{
+			unsigned short tmp = pIDP->MEDS_MSG_1[1][28];
+			if (tmp & 0x0400) tmp |= 0xF800;// sign extend
+			pIDP->Beta[1] = static_cast<short>(tmp) * 0.1;
+		}
+
+		// sinPitch
+		if (pIDP->DDU_ADI_val[0][4])
+		{
+			pIDP->sinPitch[0] = static_cast<short>(pIDP->DDU_ADI[0][4]) / (8.0 * 4095);
+		}
+		if (pIDP->DDU_ADI_val[1][4])
+		{
+			pIDP->sinPitch[1] = static_cast<short>(pIDP->DDU_ADI[1][4]) / (8.0 * 4095);
+		}
+		if (pIDP->DDU_ADI_val[2][4])
+		{
+			pIDP->sinPitch[2] = static_cast<short>(pIDP->DDU_ADI[2][4]) / (8.0 * 4095);
+		}
+
+		// cosPitch
+		if (pIDP->DDU_ADI_val[0][5])
+		{
+			pIDP->cosPitch[0] = static_cast<short>(pIDP->DDU_ADI[0][5]) / (8.0 * 4095);
+		}
+		if (pIDP->DDU_ADI_val[1][5])
+		{
+			pIDP->cosPitch[1] = static_cast<short>(pIDP->DDU_ADI[1][5]) / (8.0 * 4095);
+		}
+		if (pIDP->DDU_ADI_val[2][5])
+		{
+			pIDP->cosPitch[2] = static_cast<short>(pIDP->DDU_ADI[2][5]) / (8.0 * 4095);
+		}
+
+		// sinRoll
+		if (pIDP->DDU_ADI_val[0][2])
+		{
+			pIDP->sinRoll[0] = static_cast<short>(pIDP->DDU_ADI[0][2]) / (8.0 * 4095);
+		}
+		if (pIDP->DDU_ADI_val[1][2])
+		{
+			pIDP->sinRoll[1] = static_cast<short>(pIDP->DDU_ADI[1][2]) / (8.0 * 4095);
+		}
+		if (pIDP->DDU_ADI_val[2][2])
+		{
+			pIDP->sinRoll[2] = static_cast<short>(pIDP->DDU_ADI[2][2]) / (8.0 * 4095);
+		}
+
+		// cosRoll
+		if (pIDP->DDU_ADI_val[0][3])
+		{
+			pIDP->cosRoll[0] = static_cast<short>(pIDP->DDU_ADI[0][3]) / (8.0 * 4095);
+		}
+		if (pIDP->DDU_ADI_val[1][3])
+		{
+			pIDP->cosRoll[1] = static_cast<short>(pIDP->DDU_ADI[1][3]) / (8.0 * 4095);
+		}
+		if (pIDP->DDU_ADI_val[2][3])
+		{
+			pIDP->cosRoll[2] = static_cast<short>(pIDP->DDU_ADI[2][3]) / (8.0 * 4095);
+		}
+
+		// sinYaw
+		if (pIDP->DDU_ADI_val[0][6])
+		{
+			pIDP->sinYaw[0] = static_cast<short>(pIDP->DDU_ADI[0][6]) / (8.0 * 4095);
+		}
+		if (pIDP->DDU_ADI_val[1][6])
+		{
+			pIDP->sinYaw[1] = static_cast<short>(pIDP->DDU_ADI[1][6]) / (8.0 * 4095);
+		}
+		if (pIDP->DDU_ADI_val[2][6])
+		{
+			pIDP->sinYaw[2] = static_cast<short>(pIDP->DDU_ADI[2][6]) / (8.0 * 4095);
+		}
+
+		// cosYaw
+		if (pIDP->DDU_ADI_val[0][7])
+		{
+			pIDP->cosYaw[0] = static_cast<short>(pIDP->DDU_ADI[0][7]) / (8.0 * 4095);
+		}
+		if (pIDP->DDU_ADI_val[1][7])
+		{
+			pIDP->cosYaw[1] = static_cast<short>(pIDP->DDU_ADI[1][7]) / (8.0 * 4095);
+		}
+		if (pIDP->DDU_ADI_val[2][7])
+		{
+			pIDP->cosYaw[2] = static_cast<short>(pIDP->DDU_ADI[2][7]) / (8.0 * 4095);
+		}
+
+		// PitchRate
+		if (pIDP->DDU_ADI_val[0][9])
+		{
+			pIDP->PitchRate[0] = pIDP->DDU_ADI[0][9];
+		}
+		if (pIDP->DDU_ADI_val[1][9])
+		{
+			pIDP->PitchRate[1] = pIDP->DDU_ADI[1][9];
+		}
+		if (pIDP->DDU_ADI_val[2][9])
+		{
+			pIDP->PitchRate[2] = pIDP->DDU_ADI[2][9];
+		}
+
+		// RollRate
+		if (pIDP->DDU_ADI_val[0][8])
+		{
+			pIDP->RollRate[0] = pIDP->DDU_ADI[0][8];
+		}
+		if (pIDP->DDU_ADI_val[1][8])
+		{
+			pIDP->RollRate[1] = pIDP->DDU_ADI[1][8];
+		}
+		if (pIDP->DDU_ADI_val[2][8])
+		{
+			pIDP->RollRate[2] = pIDP->DDU_ADI[2][8];
+		}
+
+		// YawRate
+		if (pIDP->DDU_ADI_val[0][10])
+		{
+			pIDP->YawRate[0] = pIDP->DDU_ADI[0][10];
+		}
+		if (pIDP->DDU_ADI_val[1][10])
+		{
+			pIDP->YawRate[1] = pIDP->DDU_ADI[1][10];
+		}
+		if (pIDP->DDU_ADI_val[2][10])
+		{
+			pIDP->YawRate[2] = pIDP->DDU_ADI[2][10];
+		}
+
+		// PitchRateScale
+		if (MEDS_FC_WORD_16_VAL[0] && pIDP->MEDS_MSG_1_val[0][15])
+		{
+			pIDP->PitchRateScale[0] = (pIDP->MEDS_MSG_1[0][15] & 0x1FFF) >> 0;
+		}
+		if (MEDS_FC_WORD_17_VAL[1] && pIDP->MEDS_MSG_1_val[1][16])
+		{
+			pIDP->PitchRateScale[1] = (pIDP->MEDS_MSG_1[1][16] & 0x1FFF) >> 0;
+		}
+		pIDP->PitchRateScale[2] = 0;
+
+		// RollRateScale
+		if (MEDS_FC_WORD_20_VAL[0] && pIDP->MEDS_MSG_1_val[0][19])
+		{
+			pIDP->RollRateScale[0] = (pIDP->MEDS_MSG_1[0][19] & 0x00F0) >> 4;
+		}
+		if (MEDS_FC_WORD_20_VAL[1] && pIDP->MEDS_MSG_1_val[1][19])
+		{
+			pIDP->RollRateScale[1] = (pIDP->MEDS_MSG_1[1][19] & 0x000F) >> 0;
+		}
+		pIDP->RollRateScale[2] = 0;
+
+		// YawRateScale
+		if (MEDS_FC_WORD_18_VAL[0] && pIDP->MEDS_MSG_1_val[0][17])
+		{
+			pIDP->YawRateScale[0] = (pIDP->MEDS_MSG_1[0][17] & 0x1FFF) >> 0;
+		}
+		if (MEDS_FC_WORD_19_VAL[1] && pIDP->MEDS_MSG_1_val[1][18])
+		{
+			pIDP->YawRateScale[1] = (pIDP->MEDS_MSG_1[1][18] & 0x1FFF) >> 0;
+		}
+		pIDP->YawRateScale[2] = 0;
+
+		// TGOSEC
+		if (MEDS_FC_WORD_16_VAL[0] && pIDP->MEDS_MSG_1_val[0][15])
+		{
+			pIDP->TGOSEC[0] = ((pIDP->MEDS_MSG_1[0][15] & 0x8000) != 0);
+		}
+		if (MEDS_FC_WORD_17_VAL[1] && pIDP->MEDS_MSG_1_val[1][16])
+		{
+			pIDP->TGOSEC[1] = ((pIDP->MEDS_MSG_1[1][16] & 0x8000) != 0);
+		}
+		pIDP->TGOSEC[2] = false;
+
+		// ADIRR_0_ON_R
+		if (MEDS_FC_WORD_16_VAL[0] && pIDP->MEDS_MSG_1_val[0][15])
+		{
+			pIDP->ADIRR_0_ON_R[0] = ((pIDP->MEDS_MSG_1[0][15] & 0x4000) != 0);
+		}
+		if (MEDS_FC_WORD_16_VAL[1] && pIDP->MEDS_MSG_1_val[1][15])
+		{
+			pIDP->ADIRR_0_ON_R[1] = ((pIDP->MEDS_MSG_1[1][15] & 0x4000) != 0);
+		}
+		pIDP->ADIRR_0_ON_R[0] = false;
+
+		// PitchError
+		if (pIDP->DDU_ADI_val[0][12])
+		{
+			pIDP->PitchError[0] = pIDP->DDU_ADI[0][12];
+		}
+		if (pIDP->DDU_ADI_val[1][12])
+		{
+			pIDP->PitchError[1] = pIDP->DDU_ADI[1][12];
+		}
+		if (pIDP->DDU_ADI_val[2][12])
+		{
+			pIDP->PitchError[2] = pIDP->DDU_ADI[2][12];
+		}
+
+		// RollError
+		if (pIDP->DDU_ADI_val[0][11])
+		{
+			pIDP->RollError[0] = pIDP->DDU_ADI[0][11];
+		}
+		if (pIDP->DDU_ADI_val[1][11])
+		{
+			pIDP->RollError[1] = pIDP->DDU_ADI[1][11];
+		}
+		if (pIDP->DDU_ADI_val[2][11])
+		{
+			pIDP->RollError[2] = pIDP->DDU_ADI[2][11];
+		}
+
+		// YawError
+		if (pIDP->DDU_ADI_val[0][13])
+		{
+			pIDP->YawError[0] = pIDP->DDU_ADI[0][13];
+		}
+		if (pIDP->DDU_ADI_val[1][13])
+		{
+			pIDP->YawError[1] = pIDP->DDU_ADI[1][13];
+		}
+		if (pIDP->DDU_ADI_val[2][13])
+		{
+			pIDP->YawError[2] = pIDP->DDU_ADI[2][13];
+		}
+
+		// PitchErrorScale
+		if (MEDS_FC_WORD_21_VAL[0] && pIDP->MEDS_MSG_1_val[0][20])
+		{
+			pIDP->PitchErrorScale[0] = (pIDP->MEDS_MSG_1[0][20] & 0xFF00) >> 8;
+		}
+		if (MEDS_FC_WORD_21_VAL[1] && pIDP->MEDS_MSG_1_val[1][20])
+		{
+			pIDP->PitchErrorScale[1] = (pIDP->MEDS_MSG_1[1][20] & 0x00FF) >> 0;
+		}
+		pIDP->PitchErrorScale[2] = 0;
+
+		// ThetaLimsEna
+		pIDP->ThetaLimsEna[0] = MEDS_FC_WORD_14_VAL[0] && MEDS_FC_WORD_15_VAL[0];
+		pIDP->ThetaLimsEna[1] = MEDS_FC_WORD_14_VAL[1] && MEDS_FC_WORD_15_VAL[1];
+
+		// sinThetaMax
+		if (MEDS_FC_WORD_14_VAL[0] && pIDP->MEDS_MSG_1_val[0][13])
+		{
+			pIDP->sinThetaMax[0] = static_cast<short>(pIDP->MEDS_MSG_1[0][13]) / (8.0 * 4095);
+		}
+		if (MEDS_FC_WORD_14_VAL[1] && pIDP->MEDS_MSG_1_val[1][13])
+		{
+			pIDP->sinThetaMax[1] = static_cast<short>(pIDP->MEDS_MSG_1[1][13]) / (8.0 * 4095);
+		}
+
+		// sinThetaMin
+		if (MEDS_FC_WORD_15_VAL[0] && pIDP->MEDS_MSG_1_val[0][14])
+		{
+			pIDP->sinThetaMin[0] = static_cast<short>(pIDP->MEDS_MSG_1[0][14]) / (8.0 * 4095);
+		}
+		if (MEDS_FC_WORD_15_VAL[1] && pIDP->MEDS_MSG_1_val[1][14])
+		{
+			pIDP->sinThetaMin[1] = static_cast<short>(pIDP->MEDS_MSG_1[1][14]) / (8.0 * 4095);
+		}
+		return;
+	}
+
+	void IDP_software::MEDS_InputData( void )
 	{
 		// data input
 		// ADC 1
@@ -219,11 +1576,12 @@ namespace dps
 		pIDP->MEDStransaction( 19, 1, 0b00010, pIDP->MDUstatus[9], 32 );
 		// AFD 1
 		pIDP->MEDStransaction( 25, 1, 0b00010, pIDP->MDUstatus[10], 32 );
+		return;
+	}
 
+	void IDP_software::MEDS_OutputData( void )
+	{
 		// TODO send MDU display data
-
-		// reset validity flags
-		memset( pIDP->FCdataval, 0, sizeof(pIDP->FCdataval) );
 		return;
 	}
 
@@ -557,6 +1915,9 @@ namespace dps
 
 		// expand SPL to string
 		FormatSPL();
+
+		// handle display freeze
+		pIDP->PollResponseBuffer[0] = (pIDP->PollResponseBuffer[0] & 0xFFEF) | (((pIDP->SPLkeyslen == 1) && (pIDP->SPLkeys[0] == DEU_GPC_KEY_CODE_SPEC)) ? 1 : 0) << 4;
 		return;
 	}
 

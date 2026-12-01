@@ -14,7 +14,7 @@ namespace dps
 		return;
 	}
 
-	void HYD_SYS_SOP::OnPreStep( double simt, double simdt, double mjd )
+	void HYD_SYS_SOP::OnPostStep( double simt, double simdt, double mjd )
 	{
 		// TODO LOW PRESS LIMIT CHECKS
 
@@ -38,26 +38,26 @@ namespace dps
 		unsigned short UPLOCK_REL = 0;
 
 		bool gear_not_up = (
-			(LMG_UPLK == 0) && (RMG_UPLK == 0) && (NLG_UPLK == 0) ||
-			(LMG_UPLK == 0) && (RMG_UPLK == 0) && (LMG_DR_UPLK == 1) ||
-			(LMG_UPLK == 0) && (RMG_UPLK == 0) && (RMG_DR_UPLK == 1) ||
-			(LMG_UPLK == 0) && (RMG_UPLK == 0) && (NLG_DR_UPLK == 0) ||
-			(LMG_UPLK == 0) && (NLG_UPLK == 0) && (LMG_DR_UPLK == 1) ||
-			(LMG_UPLK == 0) && (NLG_UPLK == 0) && (RMG_DR_UPLK == 1) ||
-			(LMG_UPLK == 0) && (NLG_UPLK == 0) && (NLG_DR_UPLK == 0) ||
-			(LMG_UPLK == 0) && (LMG_DR_UPLK == 1) && (RMG_DR_UPLK == 1) ||
-			(LMG_UPLK == 0) && (LMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0) ||
-			(LMG_UPLK == 0) && (RMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0) ||
-			(RMG_UPLK == 0) && (NLG_UPLK == 0) && (LMG_DR_UPLK == 1) ||
-			(RMG_UPLK == 0) && (NLG_UPLK == 0) && (RMG_DR_UPLK == 1) ||
-			(RMG_UPLK == 0) && (NLG_UPLK == 0) && (NLG_DR_UPLK == 0) ||
-			(RMG_UPLK == 0) && (LMG_DR_UPLK == 1) && (RMG_DR_UPLK == 1) ||
-			(RMG_UPLK == 0) && (LMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0) ||
-			(RMG_UPLK == 0) && (RMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0) ||
-			(NLG_UPLK == 0) && (LMG_DR_UPLK == 1) && (RMG_DR_UPLK == 1) ||
-			(NLG_UPLK == 0) && (LMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0) ||
-			(NLG_UPLK == 0) && (RMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0) ||
-			(LMG_DR_UPLK == 1) && (RMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0)
+			((LMG_UPLK == 0) && (RMG_UPLK == 0) && (NLG_UPLK == 0)) ||
+			((LMG_UPLK == 0) && (RMG_UPLK == 0) && (LMG_DR_UPLK == 1)) ||
+			((LMG_UPLK == 0) && (RMG_UPLK == 0) && (RMG_DR_UPLK == 1)) ||
+			((LMG_UPLK == 0) && (RMG_UPLK == 0) && (NLG_DR_UPLK == 0)) ||
+			((LMG_UPLK == 0) && (NLG_UPLK == 0) && (LMG_DR_UPLK == 1)) ||
+			((LMG_UPLK == 0) && (NLG_UPLK == 0) && (RMG_DR_UPLK == 1)) ||
+			((LMG_UPLK == 0) && (NLG_UPLK == 0) && (NLG_DR_UPLK == 0)) ||
+			((LMG_UPLK == 0) && (LMG_DR_UPLK == 1) && (RMG_DR_UPLK == 1)) ||
+			((LMG_UPLK == 0) && (LMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0)) ||
+			((LMG_UPLK == 0) && (RMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0)) ||
+			((RMG_UPLK == 0) && (NLG_UPLK == 0) && (LMG_DR_UPLK == 1)) ||
+			((RMG_UPLK == 0) && (NLG_UPLK == 0) && (RMG_DR_UPLK == 1)) ||
+			((RMG_UPLK == 0) && (NLG_UPLK == 0) && (NLG_DR_UPLK == 0)) ||
+			((RMG_UPLK == 0) && (LMG_DR_UPLK == 1) && (RMG_DR_UPLK == 1)) ||
+			((RMG_UPLK == 0) && (LMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0)) ||
+			((RMG_UPLK == 0) && (RMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0)) ||
+			((NLG_UPLK == 0) && (LMG_DR_UPLK == 1) && (RMG_DR_UPLK == 1)) ||
+			((NLG_UPLK == 0) && (LMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0)) ||
+			((NLG_UPLK == 0) && (RMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0)) ||
+			((LMG_DR_UPLK == 1) && (RMG_DR_UPLK == 1) && (NLG_DR_UPLK == 0))
 			);
 
 		HUD_GEAR_TRANS = (gear_not_up || (HUD_GEAR_TRANS == 1)) ? 1 : 0;

@@ -20,7 +20,7 @@ namespace dps
 		return;
 	}
 
-	void GPC_RECONFIG::OnPreStep( double simt, double simdt, double mjd )
+	void GPC_RECONFIG::OnPostStep( double simt, double simdt, double mjd )
 	{
 		// kill exiting MC
 		if (reconf_time < 0.0)

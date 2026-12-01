@@ -5,7 +5,7 @@
 // SPEC 94 (PDRS CONTROL)
 namespace dps
 {
-	RMC_SPEC_Block_1::RMC_SPEC_Block_1( SimpleGPCSystem* pGPC, ControlSegment* pCS ):CS_Block( pGPC, pCS, 94 )
+	RMC_SPEC_Block_1::RMC_SPEC_Block_1( SimpleGPCSystem* pGPC, ControlSegment* pCS ):CS_Block( pGPC, pCS, 940 )
 	{
 		return;
 	}

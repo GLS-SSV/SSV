@@ -40,6 +40,7 @@ Date         Developer
 2022/12/23   GLS
 2023/11/26   GLS
 2026/09/18   GLS
+2026/12/01   GLS
 ********************************************/
 /****************************************************************************
   This file is part of Space Shuttle Ultra
@@ -128,10 +129,10 @@ namespace dps
 			explicit SSME_Operations( SimpleGPCSystem* _gpc );
 			~SSME_Operations( void );
 
-			void OnPreStep( double simt, double simdt, double mjd ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 
-			//bool OnParseLine( const char* keyword, const char* value );
-			//void OnSaveState( FILEHANDLE scn ) const;
+			bool OnParseLine( const char* keyword, const char* value ) override;
+			void OnSaveState( FILEHANDLE scn ) const override;
 	};
 }
 

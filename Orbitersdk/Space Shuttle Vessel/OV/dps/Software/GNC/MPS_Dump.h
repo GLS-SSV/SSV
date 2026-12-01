@@ -38,6 +38,7 @@ Date         Developer
 2022/08/15   GLS
 2022/12/23   GLS
 2026/09/18   GLS
+2026/12/01   GLS
 ********************************************/
 /****************************************************************************
   This file is part of Space Shuttle Ultra
@@ -94,7 +95,7 @@ namespace dps
 			explicit MPS_Dump( SimpleGPCSystem* _gpc );
 			~MPS_Dump( void );
 
-			void OnPreStep( double simt, double simdt, double mjd ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 	};
 }
 

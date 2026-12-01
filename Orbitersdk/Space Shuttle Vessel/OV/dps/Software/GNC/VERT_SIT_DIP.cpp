@@ -19,7 +19,7 @@ namespace dps
 		return;
 	}
 
-	void VERT_SIT_DIP::OnPreStep( double simt, double simdt, double mjd )
+	void VERT_SIT_DIP::OnPostStep( double simt, double simdt, double mjd )
 	{
 		// INFO logic and associated I-Loads using "flipped" Y axis, conversion to display coordinates done in VERT SIT
 		// VERT SIT	display
@@ -104,7 +104,7 @@ namespace dps
 
 
 			/// Computation of Current Theta Symbol Position
-			/*unsigned short IV = 1;
+			unsigned short IV = 1;
 			if (REL_VEL_MAG <= ReadCOMPOOL_SS( SCP_V_DEFAULT ))
 			{
 				IV = 1;
@@ -123,11 +123,11 @@ namespace dps
 			}
 
 			// COMPUTE THETA MAX VALUE FOR SCALING
-			double THETA_MAX = ReadCOMPOOL_A2SS( SCP_A, IV, 1, 4, 5 ) + (ReadCOMPOOL_A2SS( SCP_A, IV, 2, 4, 5 ) * REL_VEL_MAG) + (ReadCOMPOOL_A2SS( SCP_A, IV, 3, 4, 5 ) * ((1.0 / ReadCOMPOOL_SS( SCP_COSPHI )) - 1.0)) + ((ReadCOMPOOL_A2SS( SCP_A, IV, 4, 4, 5 ) + (ReadCOMPOOL_A2SS( SCP_A, IV, 5, 4, 5 ) * REL_VEL_MAG)) * ReadCOMPOOL_SS( SCP_DSBFBP ));
+			double THETA_MAX = ReadCOMPOOL_A2SS( SCP_THETA_A, IV, 1, 4, 5 ) + (ReadCOMPOOL_A2SS( SCP_THETA_A, IV, 2, 4, 5 ) * REL_VEL_MAG) + (ReadCOMPOOL_A2SS( SCP_THETA_A, IV, 3, 4, 5 ) * ((1.0 / ReadCOMPOOL_SS( SCP_COSPHI )) - 1.0)) + ((ReadCOMPOOL_A2SS( SCP_THETA_A, IV, 4, 4, 5 ) + (ReadCOMPOOL_A2SS( SCP_THETA_A, IV, 5, 4, 5 ) * REL_VEL_MAG)) * ReadCOMPOOL_SS( SCP_DSBFBP ));
 
 			// COMPUTE THETA MIN VALUE FOR SCALING
-			double M = 123;// TODO
-			double THETA_MIN = ReadCOMPOOL_A2SS( SCP_B, IV, 1, 4, 5 ) + (ReadCOMPOOL_A2SS( SCP_B, IV, 2, 4, 5 ) * REL_VEL_MAG) + (ReadCOMPOOL_A2SS( SCP_B, IV, 3, 4, 5 ) * ((1.0 / ReadCOMPOOL_SS( SCP_COSPHI )) - 1.0)) + ((ReadCOMPOOL_A2SS( SCP_B, IV, 4, 4, 5 ) + (ReadCOMPOOL_A2SS( SCP_B, IV, 5, 4, 5 ) * REL_VEL_MAG)) * ReadCOMPOOL_SS( SCP_DSBFBP )) + (midval( ReadCOMPOOL_SS( SCP_PITCH_MAX ) - (ReadCOMPOOL_SS( SCP_DPDV ) * (REL_VEL_MAG - ReadCOMPOOL_SS( SCP_VB )) / ReadCOMPOOL_SS( SCP_VD )), ReadCOMPOOL_SS( SCP_PITCH_MAX ), ReadCOMPOOL_SS( SCP_PITCH_MIN ) ) * ((M - ReadCOMPOOL_SS( SCP_WT_NOM )) / ReadCOMPOOL_SS( SCP_WT_DENOM )));
+			double M = 6216.191;// TODO use actual value, currently fixed at 200k lbm
+			double THETA_MIN = ReadCOMPOOL_A2SS( SCP_THETA_B, IV, 1, 4, 5 ) + (ReadCOMPOOL_A2SS( SCP_THETA_B, IV, 2, 4, 5 ) * REL_VEL_MAG) + (ReadCOMPOOL_A2SS( SCP_THETA_B, IV, 3, 4, 5 ) * ((1.0 / ReadCOMPOOL_SS( SCP_COSPHI )) - 1.0)) + ((ReadCOMPOOL_A2SS( SCP_THETA_B, IV, 4, 4, 5 ) + (ReadCOMPOOL_A2SS( SCP_THETA_B, IV, 5, 4, 5 ) * REL_VEL_MAG)) * ReadCOMPOOL_SS( SCP_DSBFBP )) + (midval( ReadCOMPOOL_SS( SCP_PITCH_MAX ) - (ReadCOMPOOL_SS( SCP_DPDV ) * (REL_VEL_MAG - ReadCOMPOOL_SS( SCP_VB )) / ReadCOMPOOL_SS( SCP_VD )), ReadCOMPOOL_SS( SCP_PITCH_MAX ), ReadCOMPOOL_SS( SCP_PITCH_MIN ) ) * ((M - ReadCOMPOOL_SS( SCP_WT_NOM )) / ReadCOMPOOL_SS( SCP_WT_DENOM )));
 
 			// LIMIT THETA SCALE SENSITIVITY
 			if (THETA_MAX < (THETA_MIN + ReadCOMPOOL_SS( SCP_DTHT )))
@@ -162,7 +162,7 @@ namespace dps
 				WriteCOMPOOL_IS( SCP_SHUTTLE_THETA_FLAG, 0 );
 			}
 
-			WriteCOMPOOL_IS( SCP_THETA_Y, static_cast<short>(THETA_Y) );*/
+			WriteCOMPOOL_IS( SCP_THETA_Y, static_cast<short>(THETA_Y) );
 		}
 		else
 		{

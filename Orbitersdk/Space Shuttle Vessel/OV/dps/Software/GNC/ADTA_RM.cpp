@@ -13,7 +13,7 @@ namespace dps
 		return;
 	}
 
-	void ADTA_RM::OnPreStep( double simt, double simdt, double mjd )
+	void ADTA_RM::OnPostStep( double simt, double simdt, double mjd )
 	{
 		unsigned short FF1_IOM9_CH2_DATA = ReadCOMPOOL_IS( SCP_FF1_IOM9_CH2_DATA );
 		unsigned short FF2_IOM9_CH2_DATA = ReadCOMPOOL_IS( SCP_FF2_IOM9_CH2_DATA );

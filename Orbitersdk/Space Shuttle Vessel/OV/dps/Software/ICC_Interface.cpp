@@ -1,6 +1,7 @@
 #include "ICC_Interface.h"
 #include "SimpleGPCSoftware.h"
 #include "DPS_Reconfiguration.h"
+#include "Annunciation_Support.h"
 #include "../SimpleGPCSystem.h"
 
 
@@ -9,7 +10,6 @@
 namespace dps
 {
 	ICC_Interface::ICC_Interface( SimpleGPCSystem* pGPC ):SimpleGPCSoftware( pGPC, "ICC_Interface" ),
-		pGPC(pGPC),
 		DIN_BUF_POINTER(0), DINB_BITVAL(0), DIN_MSG_SIZE(0), DIN_MSG_INDEX(0),
 		DME_A(0), DME_B(0), DME_I(0), DME_FILX(0), DME_GPCI(0), DME_MSGHEAD(0), DME_MSGS(0), DME_RCODE(0), DME_PROCV(0), DME_IMTI(0), DME_MSGTABV(0), DME_NBR_UNIQ{0,0,0,0},
 		DME_MSG_VAL{{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0},{0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0}}
@@ -36,11 +36,11 @@ namespace dps
 	{
 		DIN_BUF_POINTER = ReadCOMPOOL_IS( SCP_CZ2V_ICC_BUF_POINT );
 		DINB_BITVAL = DIN_ARRAY[0];
-		DIN_MSG_SIZE = DINB_BITVAL & 0x007F;
+		DIN_MSG_SIZE = (DINB_BITVAL & 0xFF00) >> 8;
 
 		if ((DIN_BUF_POINTER + DIN_MSG_SIZE) < 40)
 		{
-			DIN_MSG_INDEX = (DINB_BITVAL & 0xFF00) >> 8;
+			DIN_MSG_INDEX = DINB_BITVAL & 0x007F;
 
 			if ((DIN_MSG_INDEX == 0) || (DIN_MSG_INDEX > 28) || (DIN_MSG_SIZE == 0))
 			{
@@ -61,6 +61,59 @@ namespace dps
 		else
 		{
 			// TODO no fit
+		}
+		return;
+	}
+
+	void ICC_Interface::DIN_ICC_SIP_COLL( unsigned short* DIN_ARRAY/*Passed_Array*/, unsigned short& DIN_ASSIGN/*Assign_Value*/ )
+	{
+		if (((DIN_ASSIGN & 0xFF00) != 0/*Not SSIP*/) && (/*ReadCOMPOOL_IS( SCP_CZ2V_ICC_BUF_FRZ )*/0 != 0/*Frozen*/))
+		{
+			DIN_ASSIGN = (DIN_ASSIGN & 0xFF00) | 1;// buffer frozen
+		}
+		else
+		{
+			/*if (Initial_Value == 0)// initial
+			{
+				ICC_Address_Table = Name_Table;
+
+				GPC_ICC_Buffer_Name = ICC_Messages(GPC_ID);
+
+				Initial_Value = 1;// non initial
+			}*/
+
+			DIN_BUF_POINTER = ReadCOMPOOL_IS( SCP_CZ2V_ICC_BUF_POINT );
+
+			DINB_BITVAL = DIN_ARRAY[1 - 1];
+
+			DIN_MSG_SIZE = (DINB_BITVAL & 0xFF00) >> 8;
+
+			if ((DIN_BUF_POINTER + DIN_MSG_SIZE) < 40)
+			{
+				DIN_MSG_INDEX = DINB_BITVAL & 0x007F;
+
+				if ((DIN_MSG_INDEX == 0) || (DIN_MSG_INDEX > 28) || (DIN_MSG_SIZE == 0))
+				{
+					DIN_ASSIGN = (DIN_ASSIGN & 0xFF00) | 3;// bad parameter status
+				}
+				else
+				{
+					Message_Processing( DIN_ARRAY );
+
+					DIN_ASSIGN = (DIN_ASSIGN & 0xFF00) | 0;// good status
+
+					WriteCOMPOOL_IS( SCP_CZ2V_ICC_BUF_POINT, DIN_BUF_POINTER );
+
+					SCP_ICC_BUF CZ2V_ICC_BUF;
+					ReadCOMPOOL_ASTRUCT( SCP_CZ2V_ICC_BUF, DME_GPCI, &CZ2V_ICC_BUF, sizes_ICC_BUF, pos_ICC_BUF, cnt_ICC_BUF, 5 );
+					CZ2V_ICC_BUF.CZ2V_ICC_MSG_BUF[DIN_BUF_POINTER - 1] = 0xFFFF;// logical end of buffer
+					WriteCOMPOOL_ASTRUCT( SCP_CZ2V_ICC_BUF, DME_GPCI, &CZ2V_ICC_BUF, sizes_ICC_BUF, pos_ICC_BUF, cnt_ICC_BUF, 5 );
+				}
+			}
+			else
+			{
+				DIN_ASSIGN = (DIN_ASSIGN & 0xFF00) | 2;// message does not fit
+			}
 		}
 		return;
 	}
@@ -117,7 +170,9 @@ namespace dps
 
 		DME_FILX = 0x0380;
 
-		// TODO
+		DME_NFFF1 = 0;// no uniques
+
+		// TODO Non_Fault_Filter_Value = 0;
 
 		for (int i = 0; i < 4; i++) DME_NBR_UNIQ[i] = 0;
 		return;
@@ -135,9 +190,9 @@ namespace dps
 		}
 		else
 		{
-			DME_IMTI = (DME_MSGHEAD & 0xFF00) >> 8;
+			DME_IMTI = DME_MSGHEAD & 0x007F;
 
-			DME_MSGS = DME_MSGHEAD & 0x007F;
+			DME_MSGS = (DME_MSGHEAD & 0xFF00) >> 8;
 
 			if ((DME_IMTI > 0) && (DME_IMTI <= 28))// valid index
 			{
@@ -160,7 +215,7 @@ namespace dps
 
 		if ((DME_MSGTABV & 0x0001)/*Contention_Flag*/ == 0)// off
 		{
-			//Filter_Message_Match = 0;// no match
+			DME_MATCH = 0;// no match
 
 			if (DME_IMTI == 1)
 			{
@@ -195,6 +250,66 @@ namespace dps
 
 	void ICC_Interface::Type_1( void )
 	{
+		// HACK filter out non-RS fault msgs
+		{
+			SCP_GST gst;
+			ReadCOMPOOL_ASTRUCT( SCP_CZ2V_GST, DME_GPCI, &gst, sizes_GST, pos_GST, cnt_GST, 5 );
+			if ((DME_GPCI != DME_I) && (((1 << (5 - DME_I)) & gst.CZ2B_RS) == 0))
+			{
+				oapiWriteLogV( "DME_GPCI=%d DME_I=%d", DME_GPCI, DME_I );
+				return;
+			}
+		}
+
+		SCP_ICC_BUF CZ2V_ICC_BUF;
+		ReadCOMPOOL_ASTRUCT( SCP_CZ2V_ICC_BUF, DME_I, &CZ2V_ICC_BUF, sizes_ICC_BUF, pos_ICC_BUF, cnt_ICC_BUF, 5 );
+
+		unsigned short DME_CURFMPT/*Current_FMPT_Copy_Number*/ = CZ2V_ICC_BUF.CZ2V_ICC_MSG_BUF[DME_A + 1 - 1];
+
+		unsigned short DME_CURMJMN/*Current_Major_Minor_Index*/ = CZ2V_ICC_BUF.CZ2V_ICC_MSG_BUF[DME_A + 5 - 1];
+
+		// HACK removed useless test
+		//if (DME_MATCH == 0)// no match
+		{
+			SCP_ICC_BUF tmp_ICC_BUF;
+			for (unsigned int Temporary_1 = 1; Temporary_1 <= DME_NFFF1; Temporary_1++)
+			{
+				unsigned short DME_BF/*Saved_Buffer_Number*/ = DME_FBN[Temporary_1 - 1];
+
+				unsigned short DME_IN/*Saved_Index_Number*/ = DME_FIN[Temporary_1 - 1];
+
+				ReadCOMPOOL_ASTRUCT( SCP_CZ2V_ICC_BUF, DME_BF, &tmp_ICC_BUF, sizes_ICC_BUF, pos_ICC_BUF, cnt_ICC_BUF, 5 );
+
+				if ((DME_CURFMPT == tmp_ICC_BUF.CZ2V_ICC_MSG_BUF[DME_IN + 1 - 1]) && (DME_CURMJMN == tmp_ICC_BUF.CZ2V_ICC_MSG_BUF[DME_IN + 5 - 1]))
+				{
+					DME_MATCH = 1;// match found
+
+					// HACK changed to OR GPC_ID of msg
+					DMEB_GP[Temporary_1 - 1] |= CZ2V_ICC_BUF.CZ2V_ICC_MSG_BUF[DME_A + 7 - 1] & 0x01F0;
+
+					// TODO compare time in both mgs
+					/*if (Current_Message_Time > Saved_Message_Time)
+					{
+						DME_FBN[Temporary_1 - 1] = DME_I;
+
+						DME_FIN[Temporary_1 - 1] = DME_A;
+					}*/
+				}
+			}
+		}
+
+		if (DME_MATCH == 0)// no match
+		{
+			DME_NFFF1 = DME_NFFF1 + 1;
+
+			// HACK changed to save current buffer amd msg index
+			DME_FBN[DME_NFFF1 - 1] = DME_I;
+
+			DME_FIN[DME_NFFF1 - 1] = DME_A;
+
+			// HACK changed to save GPC_ID of msg
+			DMEB_GP[DME_NFFF1 - 1] = CZ2V_ICC_BUF.CZ2V_ICC_MSG_BUF[DME_A + 7 - 1] & 0x01F0;
+		}
 		return;
 	}
 
@@ -210,8 +325,6 @@ namespace dps
 			unsigned short DME_YY1 = DME_IMTI - 19;// Structure_Copy_Number
 
 			unsigned short DME_YY2 = DME_NBR_UNIQ[DME_YY1 - 1];// Save_Number_Of_Uniques
-			
-			unsigned short DME_MATCH = 0;// Filtered_Message_Match
 
 			SCP_ICC_BUF CZ2V_ICC_BUF;
 			ReadCOMPOOL_ASTRUCT( SCP_CZ2V_ICC_BUF, DME_I, &CZ2V_ICC_BUF, sizes_ICC_BUF, pos_ICC_BUF, cnt_ICC_BUF, 5 );
@@ -318,9 +431,25 @@ namespace dps
 			}
 		}
 
-		if (0)
+		if (DME_NFFF1 >= 1)
 		{
-			// TODO loop
+			for (unsigned int Temporary_1 = 1; Temporary_1 <= DME_NFFF1; Temporary_1++)
+			{
+				DME_I = DME_FBN[Temporary_1 - 1];
+
+				DME_A = DME_FIN[Temporary_1 - 1];
+
+				SCP_ICC_BUF CZ2V_ICC_BUF;
+				ReadCOMPOOL_ASTRUCT( SCP_CZ2V_ICC_BUF, DME_I, &CZ2V_ICC_BUF, sizes_ICC_BUF, pos_ICC_BUF, cnt_ICC_BUF, 5 );
+				CZ2V_ICC_BUF.CZ2V_ICC_MSG_BUF[DME_A + 7 - 1] |= DMEB_GP[Temporary_1 - 1];
+				WriteCOMPOOL_ASTRUCT( SCP_CZ2V_ICC_BUF, DME_I, &CZ2V_ICC_BUF, sizes_ICC_BUF, pos_ICC_BUF, cnt_ICC_BUF, 5 );
+
+				Annunciation_Support* pAS = dynamic_cast<Annunciation_Support*>(GetCOMSUB( "Annunciation_Support" ));
+				pAS->DMT_ERR_MSG( DME_I, DME_A );
+			}
+
+			// HACK reset here?
+			DME_NFFF1 = 0;
 		}
 
 		WriteCOMPOOL_IS( SCP_CZ2V_ICC_BUF_POINT, 1 );// start of buffer

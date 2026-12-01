@@ -40,7 +40,7 @@ namespace dps
 			explicit SF( SimpleGPCSystem* _gpc );
 			~SF( void );
 
-			void OnPreStep( double simt, double simdt, double mjd ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 	};
 }
 

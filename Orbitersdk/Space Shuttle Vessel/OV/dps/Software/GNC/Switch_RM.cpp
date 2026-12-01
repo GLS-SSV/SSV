@@ -21,7 +21,7 @@ namespace dps
 		return;
 	}
 
-	void Switch_RM::OnPreStep( double simt, double simdt, double mjd )
+	void Switch_RM::OnPostStep( double simt, double simdt, double mjd )
 	{
 		unsigned short FF1_IOM6_CH1 = ReadCOMPOOL_IS( SCP_FF1_IOM6_CH1_DATA );
 		unsigned short FF2_IOM6_CH1 = ReadCOMPOOL_IS( SCP_FF2_IOM6_CH1_DATA );
@@ -903,9 +903,9 @@ namespace dps
 		bool FWD_THC_POS_X_OUTPUT_A = ((FF1_IOM6_CH0 & 0x0100) != 0);
 		bool FWD_THC_POS_X_OUTPUT_B = ((FF2_IOM6_CH0 & 0x0100) != 0);
 		bool FWD_THC_POS_X_OUTPUT_C = ((FF3_IOM6_CH0 & 0x0100) != 0);
-		bool FWD_THC_NEG_X_OUTPUT_A = ((FF1_IOM6_CH0 & 0x0800) != 0);
-		bool FWD_THC_NEG_X_OUTPUT_B = ((FF2_IOM6_CH0 & 0x0800) != 0);
-		bool FWD_THC_NEG_X_OUTPUT_C = ((FF3_IOM6_CH0 & 0x0800) != 0);
+		bool FWD_THC_NEG_X_OUTPUT_A = ((FF1_IOM6_CH0 & 0x0080) != 0);
+		bool FWD_THC_NEG_X_OUTPUT_B = ((FF2_IOM6_CH0 & 0x0080) != 0);
+		bool FWD_THC_NEG_X_OUTPUT_C = ((FF3_IOM6_CH0 & 0x0080) != 0);
 		bool FWD_THC_POS_Y_OUTPUT_A = ((FF1_IOM6_CH0 & 0x0040) != 0);
 		bool FWD_THC_POS_Y_OUTPUT_B = ((FF2_IOM6_CH0 & 0x0040) != 0);
 		bool FWD_THC_POS_Y_OUTPUT_C = ((FF3_IOM6_CH0 & 0x0040) != 0);
@@ -922,9 +922,9 @@ namespace dps
 		bool AFT_THC_POS_X_OUTPUT_A = ((FF1_IOM15_CH0 & 0x0100) != 0);
 		bool AFT_THC_POS_X_OUTPUT_B = ((FF2_IOM15_CH0 & 0x0100) != 0);
 		bool AFT_THC_POS_X_OUTPUT_C = ((FF3_IOM15_CH0 & 0x0100) != 0);
-		bool AFT_THC_NEG_X_OUTPUT_A = ((FF1_IOM15_CH0 & 0x0800) != 0);
-		bool AFT_THC_NEG_X_OUTPUT_B = ((FF2_IOM15_CH0 & 0x0800) != 0);
-		bool AFT_THC_NEG_X_OUTPUT_C = ((FF3_IOM15_CH0 & 0x0800) != 0);
+		bool AFT_THC_NEG_X_OUTPUT_A = ((FF1_IOM15_CH0 & 0x0080) != 0);
+		bool AFT_THC_NEG_X_OUTPUT_B = ((FF2_IOM15_CH0 & 0x0080) != 0);
+		bool AFT_THC_NEG_X_OUTPUT_C = ((FF3_IOM15_CH0 & 0x0080) != 0);
 		bool AFT_THC_POS_Y_OUTPUT_A = ((FF1_IOM15_CH0 & 0x0040) != 0);
 		bool AFT_THC_POS_Y_OUTPUT_B = ((FF2_IOM15_CH0 & 0x0040) != 0);
 		bool AFT_THC_POS_Y_OUTPUT_C = ((FF3_IOM15_CH0 & 0x0040) != 0);
