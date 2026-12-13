@@ -357,9 +357,9 @@ void HLiftCoeff( VESSEL* v, double beta, double M, double Re, void* lv, double* 
 			CLL = (CLL * sign( beta )) + (DCLLBE * beta) + (CLLDA * aerosurfaces->Aileron) + (CLLDR * aerosurfaces->Rudder) + (DCLLBSB * beta) + DCLLSILTSPOD;
 
 			// convert CY from body axis to stability axis
-			*cl = CY * cos( beta );// shuttle system matches Orbiter system
+			*cl = CY * cos( beta * RAD );// shuttle system matches Orbiter system
 			*cm = -CLN;// shuttle system is symmetrical to Orbiter system
-			*cd = fabs( CY * sin( beta ) );// should always be positive
+			*cd = fabs( CY * sin( beta * RAD ) );// should always be positive
 
 			// apply roll moment
 			double qbar = v->GetDynPressure();
