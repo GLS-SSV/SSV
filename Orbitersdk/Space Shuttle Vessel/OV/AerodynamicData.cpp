@@ -21,6 +21,8 @@ Date         Developer
 2022/03/25   GLS
 2022/08/05   GLS
 2022/09/29   GLS
+2026/12/13   jalexb88
+2026/12/21   GLS
 ********************************************/
 #include "AerodynamicData.h"
 #include "ParameterValues.h"
@@ -358,7 +360,7 @@ void HLiftCoeff( VESSEL* v, double beta, double M, double Re, void* lv, double* 
 
 			// convert CY from body axis to stability axis
 			*cl = CY * cos( beta * RAD );// shuttle system matches Orbiter system
-			*cm = -CLN;// shuttle system is symmetrical to Orbiter system
+			*cm = -CLN * (ORBITER_SPAN / ORBITER_CHORD_LENGTH);// shuttle system is symmetrical to Orbiter system, and uses span while Orbiter uses chord
 			*cd = fabs( CY * sin( beta * RAD ) );// should always be positive
 
 			// apply roll moment
