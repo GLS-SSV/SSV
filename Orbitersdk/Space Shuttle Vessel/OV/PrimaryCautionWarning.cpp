@@ -810,8 +810,8 @@ void PrimaryCautionWarning::OnPreStep( double simt, double simdt, double mjd )
 				case 23:
 				case 24:
 				case 25:
-				case 26:
-				case 27:
+				//case 26:
+				//case 27:
 				case 28:
 				//case 29:
 				case 30:
@@ -840,8 +840,8 @@ void PrimaryCautionWarning::OnPreStep( double simt, double simdt, double mjd )
 				case 53:
 				case 54:
 				case 55:
-				case 56:
-				case 57:
+				//case 56:
+				//case 57:
 				case 58:
 				//case 59:
 				case 60:
@@ -870,32 +870,32 @@ void PrimaryCautionWarning::OnPreStep( double simt, double simdt, double mjd )
 				case 83:
 				case 84:
 				case 85:
-				case 86:
+				//case 86:
 				case 87:
 				case 88:
 				//case 89:
 				case 90:
-				case 91:
+				//case 91:
 				case 92:
-				case 93:
+				//case 93:
 				case 94:
 				case 95:
-				case 96:
-				case 97:
+				//case 96:
+				//case 97:
 				case 98:
 				//case 99:
-				case 100:
+				//case 100:
 				//case 101:
 				case 102:
-				case 103:
+				//case 103:
 				case 104:
 				case 105:
 				case 106:
 				case 107:
 				case 108:
 				//case 109:
-				case 110:
-				case 111:
+				//case 110:
+				//case 111:
 				case 112:
 				//case 113:
 				case 114:

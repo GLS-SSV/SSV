@@ -1501,7 +1501,7 @@ void SPDS::OnPreStep( double simt, double simdt, double mjd )
 			LatchREL_A_TM[i].ResetLine();
 		}
 
-		if (rdy)
+		if (rdy[i])
 		{
 			float ind_a_volt = LatchIND_A[i].GetVoltage();
 			LatchRDY_A_TB[i].SetLine( ind_a_volt );
@@ -1537,7 +1537,7 @@ void SPDS::OnPreStep( double simt, double simdt, double mjd )
 			LatchREL_B_TM[i].ResetLine();
 		}
 
-		if (rdy)
+		if (rdy[i])
 		{
 			float ind_b_volt = LatchIND_B[i].GetVoltage();
 			LatchRDY_B_TM[i].SetLine( ind_b_volt );
