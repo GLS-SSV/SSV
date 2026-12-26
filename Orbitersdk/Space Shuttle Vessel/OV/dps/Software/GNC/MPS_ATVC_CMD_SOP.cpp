@@ -14,6 +14,7 @@ Date         Developer
 2022/12/23   GLS
 2023/09/24   GLS
 2026/09/18   GLS
+2026/12/26   GLS
 ********************************************/
 #include "MPS_ATVC_CMD_SOP.h"
 #include "../../../Atlantis.h"
@@ -71,7 +72,8 @@ namespace dps
 
 	void MPS_ATVC_CMD_SOP::OnPostStep( double simt, double simdt, double mjd )
 	{
-		if ((ReadCOMPOOL_IS( SCP_MM_CODE_301 ) == 1) || (ReadCOMPOOL_IS( SCP_ENT_STOW_GIM_POSN ) == 1))
+		if ((ReadCOMPOOL_IS( SCP_MM_CODE_301 ) == 1) || (ReadCOMPOOL_IS( SCP_ENT_STOW_GIM_POSN ) == 1) ||
+			(ReadCOMPOOL_IS( SCP_MM_CODE_302 ) == 1) || (ReadCOMPOOL_IS( SCP_MM_CODE_303 ) == 1))// HACK added 302 and 303, until scheduling is improved, so entry position is kept
 		{
 			if (ReadCOMPOOL_IS( SCP_RTLS_ABORT_DECLARED ) == 1)
 			{

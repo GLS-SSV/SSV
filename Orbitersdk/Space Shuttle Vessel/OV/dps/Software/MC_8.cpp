@@ -139,16 +139,16 @@ namespace dps
 		vDFB.push_back( 990 );
 
 		vDFB.push_back( 8011 );
-		vDFB.push_back( 18 );
-		vDFB.push_back( 19 );
-		vDFB.push_back( 23 );
-		vDFB.push_back( 40 );
-		vDFB.push_back( 41 );
-		vDFB.push_back( 42 );
-		vDFB.push_back( 43 );
-		vDFB.push_back( 44 );
-		vDFB.push_back( 45 );
-		vDFB.push_back( 55 );
+		vDFB.push_back( 180 );
+		vDFB.push_back( 190 );
+		vDFB.push_back( 230 );
+		vDFB.push_back( 400 );
+		vDFB.push_back( 410 );
+		vDFB.push_back( 420 );
+		vDFB.push_back( 430 );
+		vDFB.push_back( 440 );
+		vDFB.push_back( 450 );
+		vDFB.push_back( 550 );
 		return;
 	}
 

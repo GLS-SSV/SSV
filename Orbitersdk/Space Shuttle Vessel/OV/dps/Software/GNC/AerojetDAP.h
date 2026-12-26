@@ -55,6 +55,7 @@ Date         Developer
 2023/11/26   GLS
 2025/07/20   GLS
 2026/09/18   GLS
+2026/12/26   GLS
 ********************************************/
 /****************************************************************************
   This file is part of Space Shuttle Ultra
@@ -192,8 +193,6 @@ private:
 	double DAMAN;
 	double DRMAN;
 
-	unsigned short FCS_ROLL;// 1=AUTO; 2=CSS
-
 	bool MODE_PITCH;// true = CSS_PITCH; false = AUTO_PITCH
 	bool MODE_BANK;// true = CSS_BANK; false = AUTO_BANK
 	bool MODE_SB;// true = MAN_SB; false = AUTO_SB
@@ -313,7 +312,7 @@ public:
 
 	void ReadILOADs( const std::map<std::string,std::string>& ILOADs ) override;
 
-	void OnPreStep(double simt, double simdt, double mjd) override;
+	void OnPostStep(double simt, double simdt, double mjd) override;
 
 	bool OnParseLine(const char* keyword, const char* value) override;
 	void OnSaveState(FILEHANDLE scn) const override;

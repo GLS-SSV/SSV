@@ -26,20 +26,21 @@
 #define _CRT_IF_H_
 
 
+#include "SimpleGPCSoftware.h"
+
+
 namespace dps
 {
-	class SimpleGPCSystem;
 	class GeneralDisplays;
 
 	/**
 	 * System Services \ User Interface \ Operations Control
 	 */
-	class CRT_Interface
+	class CRT_Interface:public SimpleGPCSoftware
 	{
 		private:
 			double step;
 
-			SimpleGPCSystem* pGPC;
 			GeneralDisplays* pSystemDisplays;
 			GeneralDisplays* pUserDisplays;
 
@@ -59,10 +60,13 @@ namespace dps
 
 
 			void DCIBHDR( const unsigned char deu );
+			void Message_Line_Processing( void );// (620.1)
 
 		public:
 			explicit CRT_Interface( SimpleGPCSystem* pGPC, GeneralDisplays* pSystemDisplays, GeneralDisplays* pUserDisplays );
 			virtual ~CRT_Interface( void );
+
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 
 
 			static constexpr unsigned char DEUATT_NORMAL = 0;

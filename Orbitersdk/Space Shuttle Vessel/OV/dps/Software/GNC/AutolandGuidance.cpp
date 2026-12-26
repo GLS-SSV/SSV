@@ -21,6 +21,7 @@ Date         Developer
 2025/01/14   GLS
 2026/09/18   GLS
 2026/12/01   GLS
+2026/12/26   GLS
 ********************************************/
 #include "AutolandGuidance.h"
 #include <MathSSV.h>
@@ -362,7 +363,7 @@ namespace dps
 				GAMERR = ReadCOMPOOL_ASS( SCP_GAMMA_REF_1, IGS, 2 ) - GAMMA;
 			case 2:
 				PSI_COR = atan2( fabs( Y ), fabs( X - ReadCOMPOOL_SS( SCP_X_AIM_PT ) ) );
-				X_0C = (-ReadCOMPOOL_ASS( SCP_X_ZERO, IGI, 2 ) + ReadCOMPOOL_SS( SCP_X_AIM_PT )) * cos( PSI_COR );
+				X_0C = (ReadCOMPOOL_ASS( SCP_X_ZERO, IGI, 2 ) + ReadCOMPOOL_SS( SCP_X_AIM_PT )) * cos( PSI_COR );
 				H_REF = (RGA - X_0C) * tan( -ReadCOMPOOL_ASS( SCP_GAMMA_REF_1, IGS, 2 ) * RAD );
 
 				// in theory, the formula below should follow the glide slope

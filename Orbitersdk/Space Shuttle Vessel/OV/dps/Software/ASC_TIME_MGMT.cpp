@@ -4,7 +4,7 @@
 // SPEC 2 (TIME)
 namespace dps
 {
-	ASC_TIME_MGMT_Block_1::ASC_TIME_MGMT_Block_1( SimpleGPCSystem* pGPC, ControlSegment* pCS ):CS_Block( pGPC, pCS, 2 )
+	ASC_TIME_MGMT_Block_1::ASC_TIME_MGMT_Block_1( SimpleGPCSystem* pGPC, ControlSegment* pCS ):CS_Block( pGPC, pCS, 20 )
 	{
 		return;
 	}
@@ -79,18 +79,17 @@ namespace dps
 					}
 					break;
 				case 23:
+					if ((ITEM_I() >= 0) && (ITEM_I() <= 99))
 					{
-						/*int nNew;
-						if (GetIntegerUnsigned( Data, nNew ))
-						{
-							if (nNew <= 99)
-							{
-								WriteCOMPOOL_IS( SCP_SM_TONE_DURATION, nNew );
-							}
-							else return false;
-						}
-						else return false;*/
+						SCP_AIT CDL_AIT;
+						pGPC->ReadCOMPOOL_STRUCT( SCP_CDL_AIT, &CDL_AIT, sizes_AIT, pos_AIT, cnt_AIT );
+						CDL_AIT.CDL_LAP_LIMIT = ITEM_I();
+						pGPC->WriteCOMPOOL_STRUCT( SCP_CDL_AIT, &CDL_AIT, sizes_AIT, pos_AIT, cnt_AIT );
 					}
+					else pGPC->DMC_MAC( 3, D_DEU_NUMBER() );// ILLEGAL ENTRY
+					break;
+				default:
+					pGPC->DMC_MAC( 3, D_DEU_NUMBER() );// ILLEGAL ENTRY
 					break;
 			}
 		}

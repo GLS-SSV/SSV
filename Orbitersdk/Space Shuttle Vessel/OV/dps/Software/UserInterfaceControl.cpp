@@ -46,7 +46,7 @@ namespace dps
 	constexpr unsigned short DMCV_SYS_BLOCKS[2] = {1, 1};// System_SPEC_Verification_Data.System_SPEC_Block
 
 	//constexpr unsigned short DMCVL_SYS_SPEC_NAME[2];// System_SPEC_Names_Table
-	std::string DMCV_SYS_SPNAME[2] = {"DPS_UTILITY"/*HACK no idea of actual name*/, "ASC_TIME_MGMT"};// System_SPEC_Names_Table.System_SPEC_Program_Name
+	static const std::string DMCV_SYS_SPNAME[2] = {"DPS_UTILITY"/*HACK no idea of actual name*/, "ASC_TIME_MGMT"};// System_SPEC_Names_Table.System_SPEC_Program_Name
 
 	// manual OPS transition table
 	constexpr unsigned int DM6V_TR_TAB[21] = {
@@ -85,15 +85,33 @@ namespace dps
 	UserInterfaceControl::UserInterfaceControl( SimpleGPCSystem* pGPC ):SimpleGPCSoftware( pGPC, "UserInterfaceControl" ),
 		pGPC(pGPC)
 	{
+		DMC_CASE = 0;
+
+		DMC_PROCTYPE = 0;
+		DMC_TVAL = 0;
+		DMC_TVAL1 = 0;
+		DMC_TVAL_2 = 0;
+		DMC_TVAL_3 = 0;
+		DMC_TVAL_4 = 0;
 		DMC_REC_IN_PROGRESS = 0;
+		DMC_TINDX = 0;
+		DMC_SZFMACT = 0;
+		DMC_REQOSNBR = 0;
+		DMC_AMT_I = 0;
+		DMC_MACT_I = 1;
+		DMC_CUR_OP = 0;
+		DMC_WTCT = 0;
 		DMC_SAVE = 0;
+		DMC_REQMODE = 0;
+		DMC_TYPE = 0;
+		DMC_MFI = ReadCOMPOOL_IS( SCP_TFCMID ) + 1;// HACK
+		DMC_MACT_INDEX = 1;
 
-		DMC_MFI = pGPC->ReadCOMPOOL_IS( SCP_TFCMID ) + 1;// HACK
-
-		DMC_SPECID[0] = 500;
-		DMC_SPECID[1] = 500;
-		DMC_SPECID[2] = 500;
-		DMC_SPECID[3] = 500;
+		// HACK changed from 500 to 5000 to avoid possible collision with real SPEC
+		DMC_SPECID[0] = 5000;
+		DMC_SPECID[1] = 5000;
+		DMC_SPECID[2] = 5000;
+		DMC_SPECID[3] = 5000;
 
 		DMC_MINXTS[0] = 0;
 		DMC_MINXTS[1] = 0;
@@ -130,10 +148,8 @@ namespace dps
 
 		DMC_INITIAL = 0;
 
-		DMC_REC_IN_PROGRESS = 0;
 		DMC_REC_IP2 = 0;
 		// TODO MM/DFT_IO_Completion_Flag = 0;
-		// TODO Blank_Scratch_Pad_Line_Flag = 0;// ?
 		return;
 	}
 
@@ -147,11 +163,6 @@ namespace dps
 		if (!_stricmp( keyword, "DMC_CASE" ))
 		{
 			sscanf_s( value, "%hu", &DMC_CASE );
-			return true;
-		}
-		else if (!_stricmp( keyword, "DMC_K" ))
-		{
-			sscanf_s( value, "%hu", &DMC_K );
 			return true;
 		}
 		else if (!_stricmp( keyword, "DMC_PROCTYPE" ))
@@ -189,11 +200,6 @@ namespace dps
 			sscanf_s( value, "%hu", &DMC_REC_IN_PROGRESS );
 			return true;
 		}
-		else if (!_stricmp( keyword, "DMC_TERMI" ))
-		{
-			sscanf_s( value, "%hu", &DMC_TERMI );
-			return true;
-		}
 		else if (!_stricmp( keyword, "DMC_TINDX" ))
 		{
 			sscanf_s( value, "%hu", &DMC_TINDX );
@@ -224,11 +230,6 @@ namespace dps
 			sscanf_s( value, "%hu", &DMC_CUR_OP );
 			return true;
 		}
-		else if (!_stricmp( keyword, "DMC_SEQVAL" ))
-		{
-			sscanf_s( value, "%hu", &DMC_SEQVAL );
-			return true;
-		}
 		else if (!_stricmp( keyword, "DMC_WTCT" ))
 		{
 			sscanf_s( value, "%hu", &DMC_WTCT );
@@ -257,26 +258,6 @@ namespace dps
 		else if (!_stricmp( keyword, "DMC_AINXTS" ))
 		{
 			sscanf_s( value, "%hu %hu %hu %hu", &DMC_AINXTS[0], &DMC_AINXTS[1], &DMC_AINXTS[2], &DMC_AINXTS[3] );
-			return true;
-		}
-		else if (!_stricmp( keyword, "DMC_FOUND" ))
-		{
-			sscanf_s( value, "%hu", &DMC_FOUND );
-			return true;
-		}
-		else if (!_stricmp( keyword, "DMC_GRTIX" ))
-		{
-			sscanf_s( value, "%hu", &DMC_GRTIX );
-			return true;
-		}
-		else if (!_stricmp( keyword, "DMC_UNDX" ))
-		{
-			sscanf_s( value, "%hu", &DMC_UNDX );
-			return true;
-		}
-		else if (!_stricmp( keyword, "DMC_GPCZ" ))
-		{
-			sscanf_s( value, "%hu", &DMC_GPCZ );
 			return true;
 		}
 		else if (!_stricmp( keyword, "DMC_TYPE" ))
@@ -310,7 +291,6 @@ namespace dps
 	void UserInterfaceControl::OnSaveState( FILEHANDLE scn ) const
 	{
 		oapiWriteScenario_int( scn, "DMC_CASE", DMC_CASE );
-		oapiWriteScenario_int( scn, "DMC_K", DMC_K );
 		oapiWriteScenario_int( scn, "DMC_PROCTYPE", DMC_PROCTYPE );
 		oapiWriteScenario_int( scn, "DMC_TVAL", DMC_TVAL );
 		oapiWriteScenario_int( scn, "DMC_TVAL1", DMC_TVAL1 );
@@ -318,14 +298,12 @@ namespace dps
 		oapiWriteScenario_int( scn, "DMC_TVAL_3", DMC_TVAL_3 );
 		oapiWriteScenario_int( scn, "DMC_TVAL_4", DMC_TVAL_4 );
 		oapiWriteScenario_int( scn, "DMC_REC_IN_PROGRESS", DMC_REC_IN_PROGRESS );
-		oapiWriteScenario_int( scn, "DMC_TERMI", DMC_TERMI );
 		oapiWriteScenario_int( scn, "DMC_TINDX", DMC_TINDX );
 		oapiWriteScenario_int( scn, "DMC_SZFMACT", DMC_SZFMACT );
 		oapiWriteScenario_int( scn, "DMC_REQOSNBR", DMC_REQOSNBR );
 		oapiWriteScenario_int( scn, "DMC_AMT_I", DMC_AMT_I );
 		oapiWriteScenario_int( scn, "DMC_MACT_I", DMC_MACT_I );
 		oapiWriteScenario_int( scn, "DMC_CUR_OP", DMC_CUR_OP );
-		oapiWriteScenario_int( scn, "DMC_SEQVAL", DMC_SEQVAL );
 		oapiWriteScenario_int( scn, "DMC_WTCT", DMC_WTCT );
 		oapiWriteScenario_int( scn, "DMC_SAVE", DMC_SAVE );
 		oapiWriteScenario_int( scn, "DMC_REQMODE", DMC_REQMODE );
@@ -336,10 +314,6 @@ namespace dps
 		oapiWriteScenario_string( scn, "DMC_MINXTS", tmp );
 		sprintf_s( tmp, 255, "%hu %hu %hu %hu", DMC_AINXTS[0], DMC_AINXTS[1], DMC_AINXTS[2], DMC_AINXTS[3] );
 		oapiWriteScenario_string( scn, "DMC_AINXTS", tmp );
-		oapiWriteScenario_int( scn, "DMC_FOUND", DMC_FOUND );
-		oapiWriteScenario_int( scn, "DMC_GRTIX", DMC_GRTIX );
-		oapiWriteScenario_int( scn, "DMC_UNDX", DMC_UNDX );
-		oapiWriteScenario_int( scn, "DMC_GPCZ", DMC_GPCZ );
 		oapiWriteScenario_int( scn, "DMC_TYPE", DMC_TYPE );
 		oapiWriteScenario_string( scn, "DMC_PROG_NAME", const_cast<char*>(DMC_PROG_NAME.c_str()) );
 		oapiWriteScenario_int( scn, "DMC_INITIAL", DMC_INITIAL );
@@ -349,20 +323,12 @@ namespace dps
 		return;
 	}
 
-	void UserInterfaceControl::SetIllegalEntry( const unsigned short deu )
-	{
-		unsigned int illegalentryfault = ReadCOMPOOL_IS( SCP_ILLEGAL_ENTRY_FAULT );
-		illegalentryfault |= (1 << (deu - 1));
-		WriteCOMPOOL_IS( SCP_ILLEGAL_ENTRY_FAULT, illegalentryfault );
-		return;
-	}
-
 	unsigned short UserInterfaceControl::GetIdx( const unsigned short ops, const unsigned short mode ) const
 	{
 		if (ops == 0) return 1;
 
 		SCP_MF CDAV_MF;
-		ReadCOMPOOL_ASTRUCT( SCP_CDAV_MF, DMC_MFI, &CDAV_MF, sizes_SPEC, pos_SPEC, cnt_SPEC, 3 );
+		ReadCOMPOOL_ASTRUCT( SCP_CDAV_MF, DMC_MFI, &CDAV_MF, sizes_MF, pos_MF, cnt_MF, 3 );
 
 		int start = CDAV_MF.CDAV_MF_FOPS;
 		int end = start + CDAV_MF.CDAV_MF_NOPS - 1;
@@ -379,7 +345,7 @@ namespace dps
 		return 0;
 	}
 
-	void UserInterfaceControl::OnPreStep( double simt, double simdt, double mjd )
+	void UserInterfaceControl::OnPostStep( double simt, double simdt, double mjd )
 	{
 		DMC_SUPER();
 		return;
@@ -449,7 +415,7 @@ namespace dps
 					// check if defined
 					if (ReadCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 1, 3, 2 ) == 0)
 					{
-						SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+						DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 						break;
 					}
 
@@ -467,6 +433,7 @@ namespace dps
 						// call second
 						DMCVL_D_DISP = ReadCOMPOOL_A2IS( SCP_CZ1V_SYSUM_PAGE, 1, 2, 3, 2 );
 					}
+					else break;
 
 					DMCVL_D_LVLN = 3;
 
@@ -480,7 +447,7 @@ namespace dps
 				// HACK added mode transition enable/inhibit
 				if (ReadCOMPOOL_IS( SCP_CZ1E_OPS_MODE_INHIBIT ) != 0)
 				{
-					SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+					DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 					break;
 				}
 				// HACK added manual transition validity check
@@ -499,7 +466,7 @@ namespace dps
 					src_idx = GetIdx( CZ1V_D_MACT.CZ1V_D_OPS, CZ1V_D_MACT.CZ1V_D_MOD );
 					if (src_idx == 0)
 					{
-						SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+						DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 						break;
 					}
 
@@ -509,7 +476,7 @@ namespace dps
 					tgt_idx = GetIdx( dit.CZ1V_D_DIT_KYBD_MSG[1], (10 * dit.CZ1V_D_DIT_KYBD_MSG[2]) + dit.CZ1V_D_DIT_KYBD_MSG[3] );
 					if (tgt_idx == 0)
 					{
-						SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+						DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 						break;
 					}
 
@@ -519,7 +486,7 @@ namespace dps
 					}
 					/*else
 					{
-						SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+						DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 					}*/
 				}
 				break;
@@ -527,10 +494,46 @@ namespace dps
 				{
 					SCP_DIT dit;
 					ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_DIT, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ), &dit, sizes_DIT, pos_DIT, cnt_DIT, 4 );
-					if ((dit.CZ1V_D_NUMOFKEYS < 3) || (dit.CZ1V_D_NUMOFKEYS > 5))// is number of keystrokes valid?
+					if (dit.CZ1V_D_NUMOFKEYS == 2)// HACK display freeze
 					{
-						// TODO set error condition
-						break;
+						SCP_MAT mat;
+						ReadCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ), &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
+						if (dit.CZ1V_D_DIT_KYBD_MSG[1] == 1)
+						{
+							// freeze
+							mat.CDMB_MAT_CRT_STAT |= 0x8000;
+							WriteCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ), &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
+						}
+						else
+						{
+							// unfreeze
+							DMCVL_D_LVLN = 3;
+
+							if (mat.CDMV_MAT_DISP_NUMBER[3 - 1] == 0)
+							{
+								mat.CDMV_MAT_LEVEL = 0;
+
+								if (mat.CDMV_MAT_DISP_NUMBER[2 - 1] != 0)
+								{
+									DMCVL_D_LVLN = 2;
+								}
+								else
+								{
+									DMCVL_D_LVLN = 1;
+								}
+							}
+
+							DMCVL_D_DISP = mat.CDMV_MAT_DISP_NUMBER[DMCVL_D_LVLN - 1];
+
+							mat.CDMB_MAT_CRT_STAT &= ~0x8000;
+							WriteCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ), &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
+
+							DMC_DISPLAY();
+						}
+					}
+					else if ((dit.CZ1V_D_NUMOFKEYS < 3) || (dit.CZ1V_D_NUMOFKEYS > 5))// is number of keystrokes valid?
+					{
+						DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 					}
 					else
 					{
@@ -553,19 +556,17 @@ namespace dps
 						else
 						{
 							 // HACK filter displays
-							DFB_Search( page );
+							DFB_Search( page * 10 );
 							if (DMC_FOUND == 0)
 							{
-								SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+								DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 								break;
 							}
 
 							// is request fault summary page? (DISP 99)
 							if (page == 99)
 							{
-								// TODO que error annunciator FMPT_UI_OPERR to clear FSP
-								// TODO Annunciation_Error_ID = 0;
-								WriteCOMPOOL_IS( SCP_FAULT_DISPBUF_CLEAR, 1 );
+								DMC_MAC( 0, 0 );// DISP 99
 							}
 
 							DMCVL_D_LVLN = 3;
@@ -603,7 +604,6 @@ namespace dps
 			case 12:
 				break;
 			case 13:
-				// TODO MSG RESET
 				break;
 			case 14:
 				break;
@@ -619,9 +619,12 @@ namespace dps
 				DMR_RESUME();
 				break;
 			case 19:
-				// TODO ACK
+				// ACK
+				DMC_MAC( 1, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ACK
 				break;
 			case 20:
+				// MSG RESET
+				DMC_MAC( 2, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// MSG RESET
 				break;
 			case 21:
 				// TODO 505.10
@@ -663,7 +666,6 @@ namespace dps
 		if (DMC_CASE > 11)
 		{
 			//DEU_Number (DFT_Index) = DEU_No;
-
 			WriteCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY, ReadCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY ) & ~(0x1000 >> (ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) - 1)) );
 
 			if (DMC_REC_IN_PROGRESS == 0)// Disabled
@@ -703,7 +705,14 @@ namespace dps
 
 					DMCVL_D_DISP = CZ1V_D_MACT.CZ1V_D_NEW_DISP;
 
+					if (DMCVL_D_LVLN > 1)// if SPEC/DISP, clear SPL
+					{
+						WriteCOMPOOL_IS( SCP_DMC_CLEAR_SPL, 1 );
+					}
+
 					DMC_DISPLAY();
+
+					WriteCOMPOOL_IS( SCP_DMC_CLEAR_SPL, 0 );
 
 					ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, DMC_I, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
 					CZ1V_D_MACT.CZ1V_D_NEW_DISP = 0;
@@ -733,9 +742,11 @@ namespace dps
 					WriteCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, DMC_I, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
 
 					DMC_SEQ_REQ_PROC( 0 );
+
+					ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, DMC_I, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
 				}
 
-				//if (DMC_I == 1)// HACK disabled test so transitions can be called from all DEUs
+				if (DMC_I == 1)
 				{
 					if (CZ1V_D_MACT.CZ1B_D_FLAGS & 0x0010)
 					{
@@ -743,6 +754,8 @@ namespace dps
 						WriteCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, DMC_I, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
 
 						DMC_SEQ_REQ_PROC( 1 );
+
+						ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, DMC_I, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
 					}
 
 					if (CZ1V_D_MACT.CZ1B_D_FLAGS & 0x0008)
@@ -772,7 +785,7 @@ namespace dps
 		// HACK MF set to unsupported
 		mat.CDMV_MAT_MF = 1;//CZ1V_D_MACT.CZ1V_D_MF_ID;
 
-		mat.CDMB_MAT_CRT_STAT &= ~0x1000;
+		mat.CDMB_MAT_CRT_STAT &= ~0x8000;
 
 		WriteCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ), &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
 
@@ -783,6 +796,10 @@ namespace dps
 		{
 			// HACK set correct MF
 			mat.CDMV_MAT_MF = DMC_MFI;
+
+			// HACK force fault message line update
+			mat.CDMB_MAT_CRT_STAT |= 0x0040;
+
 			WriteCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ), &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
 
 			SCP_MACT CZ1V_D_MACT;
@@ -868,8 +885,7 @@ namespace dps
 			{
 				// resume from OPS
 				//Annunciation_Error_ID/*DMC_FMPT_ERR L286*/ = 43;// DU011
-				// set illegal entry
-				SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+				DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 			}
 		}
 		return;
@@ -965,7 +981,7 @@ namespace dps
 			DMC_EDEU = ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX );
 		}
 
-		for (int i = DMC_SDEU; i <= DMC_EDEU; i++)
+		/*for (int i = DMC_SDEU; i <= DMC_EDEU; i++)
 		{
 			SCP_MAT mat;
 			ReadCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, i, &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
@@ -974,7 +990,7 @@ namespace dps
 			{
 				//Valid_DEU = DMC_K;
 			}
-		}
+		}*/
 
 		return;
 	}
@@ -1089,7 +1105,6 @@ namespace dps
 				WriteCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, DMC_K, &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
 
 				// TODO wrong condition?
-				oapiWriteLogV( "(SSV_OV) [DEBUG] DMC_MFI=%d  DMC_K=%d  DMCVL_D_LVLN=%d  DMCVL_D_DISP=%d  mat.CDMV_MAT_LEVEL=%d", DMC_MFI, DMC_K, DMCVL_D_LVLN, DMCVL_D_DISP, mat.CDMV_MAT_LEVEL );
 				if (((DMCVL_D_LVLN == mat.CDMV_MAT_LEVEL) || (mat.CDMV_MAT_LEVEL == 0)) && ((mat.CDMB_MAT_CRT_STAT & 0xC000) == 0)/*Disabled*/)
 				//if ((mat.CDMB_MAT_CRT_STAT & 0xC000) == 0)/*Disabled*/
 				//if ((DMCVL_D_LVLN == mat.CDMV_MAT_LEVEL) && ((mat.CDMB_MAT_CRT_STAT & 0xC000) == 0)/*Disabled*/)
@@ -1115,7 +1130,8 @@ namespace dps
 
 		WriteCOMPOOL_IS( SCP_DMC_DIT_INDEX, DMC_K );
 
-		pGPC->pCRT_Interface->DMC_NEW_DISPLAY();
+		CRT_Interface* pCRT_Interface = dynamic_cast<CRT_Interface*>(FindSoftware( "CRT_Interface" ));
+		pCRT_Interface->DMC_NEW_DISPLAY();
 
 		if (ReadCOMPOOL_IS( SCP_DMC_STATUS ) == 0)
 		{
@@ -1151,7 +1167,7 @@ namespace dps
 	{
 		for (int i/*DMC_DIT_INDEX*/ = 1; i/*DMC_DIT_INDEX*/ <= 4; i/*DMC_DIT_INDEX*/++)
 		{
-			if (ReadCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY ) & 0x1000 >> (i/*DMC_DIT_INDEX*/ - 1))
+			if (ReadCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY ) & (0x1000 >> (i/*DMC_DIT_INDEX*/ - 1)))
 			{
 				WriteCOMPOOL_IS( SCP_DMC_DIT_INDEX, i );// HACK easier loop
 
@@ -1166,7 +1182,14 @@ namespace dps
 				}
 				else
 				{
-					// TODO error
+					DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
+
+					WriteCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY, ReadCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY ) & ~(0x1000 >> (ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) - 1)) );// disabled
+
+					if (DMC_REC_IN_PROGRESS == 0)// disabled
+					{
+						// TODO set DEU_Poll_Flag = 1;// enabled
+					}
 				}
 			}
 		}
@@ -1180,7 +1203,7 @@ namespace dps
 
 		if (dit.CZ1V_D_NUMOFKEYS < 3)// is number of keystrokes valid?
 		{
-			SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+			DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 			return;
 		}
 
@@ -1189,7 +1212,7 @@ namespace dps
 		ReadCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ), &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
 		if (mat.CDMV_MAT_LEVEL == 3)
 		{
-			SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+			DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 			return;
 		}
 
@@ -1261,7 +1284,7 @@ namespace dps
 				if ((DMC_REC_IN_PROGRESS != 0) || (DMCV_REQBLK.DMCV_RQPROC_TY == 1))
 				{
 					// TODO error DU028
-					SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+					DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 				}
 				else
 				{
@@ -1371,7 +1394,7 @@ namespace dps
 			{
 				DMC_REQOSNBR = DMC_SPECID[ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) - 1];
 
-				if (DMC_REQOSNBR != 500)
+				if (DMC_REQOSNBR != 5000)
 				{
 					DMC_AMT_I = DMC_AINXTS[ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) - 1];
 
@@ -1558,7 +1581,7 @@ namespace dps
 		else
 		{
 			// TODO error OT010
-			SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+			DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 		}
 		return;
 	}
@@ -1586,7 +1609,7 @@ namespace dps
 				else
 				{
 					// TODO error OT010
-					SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+					DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 				}
 
 			}
@@ -1609,6 +1632,10 @@ namespace dps
 					}
 
 					DMC_CUR_OP = DMC_REQOSNBR;// HACK update DMC_CUR_OP following OPS change
+					SCP_GST gst;
+					ReadCOMPOOL_ASTRUCT( SCP_CZ2V_GST, ReadCOMPOOL_IS( SCP_TFCMID ), &gst, sizes_GST, pos_GST, cnt_GST, 5 );
+					gst.CZ2B_OPS_DPS[0] = DMC_CUR_OP << 12;
+					WriteCOMPOOL_ASTRUCT( SCP_CZ2V_GST, ReadCOMPOOL_IS( SCP_TFCMID ), &gst, sizes_GST, pos_GST, cnt_GST, 5 );
 				}
 				else
 				{
@@ -1636,7 +1663,7 @@ namespace dps
 		else
 		{
 			// TODO error OT010
-			SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+			DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 		}
 		return;
 	}
@@ -1663,7 +1690,7 @@ namespace dps
 		{
 			// TODO error DU026
 			DMC_PROCTYPE = 0;
-			SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+			DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 		}
 		else
 		{
@@ -1703,7 +1730,7 @@ namespace dps
 					{
 						// TODO error DU007
 						DMC_PROCTYPE = 0;
-						SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+						DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 					}
 					else
 					{
@@ -1715,7 +1742,7 @@ namespace dps
 				{
 					// TODO error DU012
 					DMC_PROCTYPE = 0;
-					SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+					DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 				}
 			}
 		}
@@ -1732,7 +1759,9 @@ namespace dps
 		ReadCOMPOOL_ASTRUCT( SCP_CDAV_OPS, DMC_TVAL_3, &CDAV_OPS, sizes_OPS, pos_OPS, cnt_OPS, 6 );
 		DMC_TVAL = CDAV_OPS.CDAV_OP_SPEC_ST;// loop start value
 
-		DMC_TVAL_2 = DMC_SEQVAL + CDAV_OPS.CDAV_OP_NSPEC + 1;// loop end value
+		// HACK fixed value
+		DMC_TVAL_2 = DMC_TVAL + CDAV_OPS.CDAV_OP_NSPEC - 1;// loop end value
+		//DMC_TVAL_2 = DMC_SEQVAL + CDAV_OPS.CDAV_OP_NSPEC + 1;// loop end value
 
 		for (DMC_TINDX = DMC_TVAL; (DMC_TINDX <= DMC_TVAL_2) && (DMC_AMT_I == -1); DMC_TINDX++)
 		{
@@ -1779,7 +1808,7 @@ namespace dps
 			{
 				DMC_MACT_I = DMC_SZFMACT;
 
-				DMCV_DEU_MACT[ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) - 1] = 0;
+				DMCV_DEU_MACT[DMC_SZFMACT - 1] = 0;
 				DMC_SZFMACT = 0;
 
 				Control_Segment_Scheduler();
@@ -1874,7 +1903,7 @@ namespace dps
 
 			//MACT_Index_Event = 0;
 
-			pGPC->SCHEDULE( DMC_PROG_NAME );// Schedule OPS/SPEC Control Segment
+			SCHEDULE( DMC_PROG_NAME );// Schedule OPS/SPEC Control Segment
 		}
 		return;
 	}
@@ -1922,7 +1951,7 @@ namespace dps
 		DMCV_REQBLK.DMCV_RQMACT_IN[1 + ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) - 1] = DMC_MACT_I;
 		WriteCOMPOOL_STRUCT( SCP_DMCV_REQBLK, &DMCV_REQBLK, sizes_REQBLK, pos_REQBLK, cnt_REQBLK );
 
-		DMC_SPECID[ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) - 1] = 500;// Make Next SPEC Not Waiting To Be Scheduled
+		DMC_SPECID[ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) - 1] = 5000;// Make Next SPEC Not Waiting To Be Scheduled
 		return;
 	}
 
@@ -2021,7 +2050,7 @@ namespace dps
 
 		DMC_WTCT = 0;
 
-		for (unsigned short DMC_UNDX = 1; DMC_UNDX <= 5; DMC_UNDX++)
+		for (DMC_UNDX = 1; DMC_UNDX <= 5; DMC_UNDX++)
 		{
 			DMC_TINDX = DMCV_REQBLK.DMCV_RQMACT_IN[DMC_UNDX - 1];
 
@@ -2148,7 +2177,7 @@ namespace dps
 			}
 			else
 			{
-				pGPC->SCHEDULE( "GPC_RECONFIG" );
+				SCHEDULE( "GPC_RECONFIG" );
 			}
 		}
 		return;
@@ -2173,7 +2202,8 @@ namespace dps
 				else
 				{
 					// TODO error OT001
-					SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+					DMC_PROCTYPE = 0;// HACK added missing state
+					DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 				}
 			}
 			else
@@ -2196,7 +2226,8 @@ namespace dps
 					/*if (ReadCOMPOOL_AIS( SCP_CZ2V_GRT_GPC_SET, DMC_GRTIX, 10 ) == 0x0000)
 					{
 						// TODO error OT003
-						SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+						DMC_PROCTYPE = 0;// HACK added missing state
+						DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 					}
 					else*/
 					{
@@ -2212,14 +2243,16 @@ namespace dps
 						if (Sequence_Run_Bits == 0x0000)
 						{
 							// TODO error OT005
-							SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+							DMC_PROCTYPE = 0;// HACK added missing state
+							DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 						}
 						else*/
 						{
 							/*if ((DMC_TYPE > 1) && (Sequence_Run_Bits != GPC_Set))
 							{
 								// TODO error OT004
-								SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+								DMC_PROCTYPE = 0;// HACK added missing state
+								DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 							}*/
 
 							if ((DMC_AMT_I == 0) /*|| (Sequence_Run_Bits != Redundant_Set_Mask) || ((DMC_TYPE > 1) && (Memory_Source == 0))*/)
@@ -2240,7 +2273,8 @@ namespace dps
 		else
 		{
 			// TODO error OT010
-			SetIllegalEntry( ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );
+			DMC_PROCTYPE = 0;// HACK added missing state
+			DMC_MAC( 3, ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX ) );// ILLEGAL ENTRY
 		}
 		return;
 	}
@@ -2250,7 +2284,7 @@ namespace dps
 		DMC_AMT_I = 0;
 
 		SCP_MF CDAV_MF;
-		ReadCOMPOOL_ASTRUCT( SCP_CDAV_MF, DMC_MFI, &CDAV_MF, sizes_SPEC, pos_SPEC, cnt_SPEC, 3 );
+		ReadCOMPOOL_ASTRUCT( SCP_CDAV_MF, DMC_MFI, &CDAV_MF, sizes_MF, pos_MF, cnt_MF, 3 );
 
 		DMC_TVAL_3 = CDAV_MF.CDAV_MF_FOPS;// start copy for search
 

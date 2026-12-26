@@ -4,12 +4,13 @@
 // GNC1_OPS
 namespace dps
 {
-	void XXXXXXTRAJ_ITEM( int ITEM, SimpleGPCSystem* pGPC )
+	void XXXXXXTRAJ_ITEM( int ITEM, int MODE, int DEU, SimpleGPCSystem* pGPC )
 	{
-		if (ITEM == 6)// TODO not in 101
+		if ((ITEM == 6) && (MODE != 1))
 		{
 			pGPC->WriteCOMPOOL_IS( SCP_CONT_SERC, (pGPC->ReadCOMPOOL_IS( SCP_CONT_SERC ) == 1) ? 0 : 1 );
 		}
+		else pGPC->DMC_MAC( 3, DEU );// ILLEGAL ENTRY
 		return;
 	}
 
@@ -27,7 +28,10 @@ namespace dps
 
 	void GNC1_OPS_Mode_1_Block_1::Input( void )
 	{
-		XXXXXXTRAJ_ITEM( ITEM(), pGPC );
+		if (KEY() == ITEM())
+		{
+			XXXXXXTRAJ_ITEM( ITEM_NO(), D_MODE_NUMBER(), D_DEU_NUMBER(), pGPC );
+		}
 		return;
 	}
 
@@ -80,7 +84,10 @@ namespace dps
 
 	void GNC1_OPS_Mode_2_Block_1::Input( void )
 	{
-		XXXXXXTRAJ_ITEM( ITEM(), pGPC );
+		if (KEY() == ITEM())
+		{
+			XXXXXXTRAJ_ITEM( ITEM_NO(), D_MODE_NUMBER(), D_DEU_NUMBER(), pGPC );
+		}
 		return;
 	}
 
@@ -137,7 +144,10 @@ namespace dps
 
 	void GNC1_OPS_Mode_3_Block_1::Input( void )
 	{
-		XXXXXXTRAJ_ITEM( ITEM(), pGPC );
+		if (KEY() == ITEM())
+		{
+			XXXXXXTRAJ_ITEM( ITEM_NO(), D_MODE_NUMBER(), D_DEU_NUMBER(), pGPC );
+		}
 		return;
 	}
 

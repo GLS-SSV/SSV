@@ -29,6 +29,7 @@ Date         Developer
 2025/07/20   GLS
 2026/09/18   GLS
 2026/12/01   GLS
+2026/12/26   GLS
 ********************************************/
 #include "RSLS.h"
 #include "../DGO_LDB_COORD.h"
@@ -1212,7 +1213,6 @@ namespace dps
 		return;
 
 	step41:
-		oapiWriteLogV( "RSLS: SRBIgnitionTimer=%lf", SRBIgnitionTimer - simT );
 		if (simT >= SRBIgnitionTimer) goto step41a;
 		else return;
 

@@ -40,7 +40,6 @@ namespace dps
 		private:
 			SimpleGPCSystem* pGPC;
 
-			void SetIllegalEntry( const unsigned short deu );
 			unsigned short GetIdx( const unsigned short ops, const unsigned short mode ) const;
 
 
@@ -95,7 +94,7 @@ namespace dps
 			unsigned short DMC_TVAL_2;// Sequence_Test 2
 			unsigned short DMC_TVAL_3;// Sequence_Test 3
 			unsigned short DMC_TVAL_4;// Sequence_Test 4
-			unsigned short DMC_REC_IN_PROGRESS;// Reconfiguration_In_Progress
+			short DMC_REC_IN_PROGRESS;// Reconfiguration_In_Progress
 			unsigned short DMC_TERMI;// Terminator_Index
 			unsigned short DMC_TINDX;// Test_Index
 			unsigned short DMC_SZFMACT;// SPEC_Zero_MACT
@@ -134,7 +133,7 @@ namespace dps
 			2 = DEU 2
 			3 = DEU 3
 			4 = DEU 4*/
-			unsigned short DMCV_DEU_MACT[4];
+			unsigned short DMCV_DEU_MACT[4];// DEU_Request_MACT_Index
 
 
 			void DMC_SEQ_REQ_PROC( unsigned short DMC_TYPE/*Action_Type*/ );// Sequence_Request_Processor (560)
@@ -165,10 +164,10 @@ namespace dps
 			explicit UserInterfaceControl( SimpleGPCSystem* pGPC );
 			virtual ~UserInterfaceControl( void );
 
-			bool OnParseLine( const char* keyword, const char* value );
-			void OnSaveState( FILEHANDLE scn ) const;
+			bool OnParseLine( const char* keyword, const char* value ) override;
+			void OnSaveState( FILEHANDLE scn ) const override;
 
-			void OnPreStep( double simt, double simdt, double mjd ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 	};
 }
 

@@ -34,8 +34,8 @@ namespace dps
 	constexpr short DCIBXC3 = 37;// GPC_ID_X_Coordinate [AU]
 
 
-	CRT_Interface::CRT_Interface( SimpleGPCSystem* pGPC, GeneralDisplays* pSystemDisplays, GeneralDisplays* pUserDisplays ):
-		step(EXEC_RATE_DT), pGPC(pGPC), pSystemDisplays(pSystemDisplays), pUserDisplays(pUserDisplays),
+	CRT_Interface::CRT_Interface( SimpleGPCSystem* pGPC, GeneralDisplays* pSystemDisplays, GeneralDisplays* pUserDisplays ):SimpleGPCSoftware( pGPC, "CRT_Interface" ),
+		step(EXEC_RATE_DT), pSystemDisplays(pSystemDisplays), pUserDisplays(pUserDisplays),
 		fcw_addr{DEU_DISPBUF_BASE_ADDR,DEU_DISPBUF_BASE_ADDR,DEU_DISPBUF_BASE_ADDR,DEU_DISPBUF_BASE_ADDR},
 		mode(0), size(0), flash(0), dash(0), intensity(0), medsorange(0), rot(0.0)
 	{
@@ -47,11 +47,17 @@ namespace dps
 		return;
 	}
 
+	void CRT_Interface::OnPostStep( double simt, double simdt, double mjd )
+	{
+		DCICYC( simdt );
+		return;
+	}
+
 	void CRT_Interface::DMC_NEW_DISPLAY( void )
 	{
-		unsigned short deu = pGPC->ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX );
+		unsigned short deu = ReadCOMPOOL_IS( SCP_DMC_DIT_INDEX );
 		SCP_MAT mat;
-		pGPC->ReadCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, deu, &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
+		ReadCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, deu, &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
 		unsigned short page = mat.CDMV_MAT_DISP_NUMBER[mat.CDMV_MAT_LEVEL - 1];
 
 		mode = 0;
@@ -73,8 +79,6 @@ namespace dps
 		// push EOR FCW
 		fcw_buf[fcw_buf_cnt++] = FCW_EOR;
 
-		SimpleFCOS_IO* IO = dynamic_cast<SimpleFCOS_IO*>(pGPC->pFCOS_IO);
-
 		BUS_ID bus = BUS_DK1;
 		if (deu == 2) bus = BUS_DK2;
 		else if (deu == 3) bus = BUS_DK3;
@@ -83,44 +87,49 @@ namespace dps
 		if (fcw_buf_cnt > 508)
 		{
 			// set up word count
-			pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, 508, 511 );
+			WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, 508, 511 );
 			// set up addr
-			pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, fcw_addr[deu - 1], 511 );
+			WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, fcw_addr[deu - 1], 511 );
 
 			// move buffer to DMC_DEU_BUF
-			for (int i = 0; i < 508; i++) pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
+			for (int i = 0; i < 508; i++) WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
 
 			// output
-			IO->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, 508 + 2/*count+addr*/, bus );
+			GetFCOS_IO()->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, 508 + 2/*count+addr*/, bus );
 
 
 
 			// set up word count
-			pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, fcw_buf_cnt - 508, 511 );
+			WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, fcw_buf_cnt - 508, 511 );
 			// set up addr
-			pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, fcw_addr[deu - 1] + 508, 511 );
+			WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, fcw_addr[deu - 1] + 508, 511 );
 
 			// move buffer to DMC_DEU_BUF
-			for (int i = 0; i < fcw_buf_cnt - 508; i++) pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
+			for (int i = 0; i < fcw_buf_cnt - 508; i++) WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
 
 			// output
-			IO->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, fcw_buf_cnt - 508 + 2/*count+addr*/, bus );
+			GetFCOS_IO()->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, fcw_buf_cnt - 508 + 2/*count+addr*/, bus );
 		}
 		else
 		{
 			// set up word count
-			pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, fcw_buf_cnt, 511 );
+			WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, fcw_buf_cnt, 511 );
 			// set up addr
-			pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, fcw_addr[deu - 1], 511 );
+			WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, fcw_addr[deu - 1], 511 );
 
 			// move buffer to DMC_DEU_BUF
-			for (int i = 0; i < fcw_buf_cnt; i++) pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
+			for (int i = 0; i < fcw_buf_cnt; i++) WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
 
 			// output
-			IO->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, fcw_buf_cnt + 2/*count+addr*/, bus );
+			GetFCOS_IO()->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, fcw_buf_cnt + 2/*count+addr*/, bus );
 		}
 
 		fcw_addr[deu - 1] += fcw_buf_cnt - 1/*EOR*/;
+
+		if (ReadCOMPOOL_IS( SCP_DMC_CLEAR_SPL ) == 1)
+		{
+			GetFCOS_IO()->OutputDEU( DEU_MSGFIELDS_RESET_SCRATCH_PAD_LINE, 0, 0, bus );
+		}
 		return;
 	}
 
@@ -133,8 +142,9 @@ namespace dps
 		for (int deu = 1; deu <= 4; deu++)
 		{
 			SCP_MAT mat;
-			pGPC->ReadCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, deu, &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
+			ReadCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, deu, &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
 			if (mat.CDMV_MAT_LEVEL == 0) continue;
+			if (mat.CDMB_MAT_CRT_STAT & 0x8000) continue;
 
 			//// (dynamic) display data
 			mode = 0;
@@ -156,8 +166,6 @@ namespace dps
 			// push EOR FCW
 			fcw_buf[fcw_buf_cnt++] = FCW_EOR;
 
-			SimpleFCOS_IO* IO = dynamic_cast<SimpleFCOS_IO*>(pGPC->pFCOS_IO);
-
 			BUS_ID bus = BUS_DK1;
 			if (deu == 2) bus = BUS_DK2;
 			else if (deu == 3) bus = BUS_DK3;
@@ -166,95 +174,45 @@ namespace dps
 			if (fcw_buf_cnt > 508)
 			{
 				// set up word count
-				pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, 508, 511 );
+				WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, 508, 511 );
 				// set up addr
-				pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, fcw_addr[deu - 1], 511 );
+				WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, fcw_addr[deu - 1], 511 );
 
 				// move buffer to DMC_DEU_BUF
-				for (int i = 0; i < 508; i++) pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
+				for (int i = 0; i < 508; i++) WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
 
 				// output
-				IO->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, 508 + 2/*count+addr*/, bus );
+				GetFCOS_IO()->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, 508 + 2/*count+addr*/, bus );
 
 
 
 				// set up word count
-				pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, fcw_buf_cnt - 508, 511 );
+				WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, fcw_buf_cnt - 508, 511 );
 				// set up addr
-				pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, fcw_addr[deu - 1] + 508, 511 );
+				WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, fcw_addr[deu - 1] + 508, 511 );
 
 				// move buffer to DMC_DEU_BUF
-				for (int i = 0; i < fcw_buf_cnt - 508; i++) pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
+				for (int i = 0; i < fcw_buf_cnt - 508; i++) WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
 
 				// output
-				IO->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, fcw_buf_cnt - 508 + 2/*count+addr*/, bus );
+				GetFCOS_IO()->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, fcw_buf_cnt - 508 + 2/*count+addr*/, bus );
 			}
 			else
 			{
 				// set up word count
-				pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, fcw_buf_cnt, 511 );
+				WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, fcw_buf_cnt, 511 );
 				// set up addr
-				pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, fcw_addr[deu - 1], 511 );
+				WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, fcw_addr[deu - 1], 511 );
 
 				// move buffer to DMC_DEU_BUF
-				for (int i = 0; i < fcw_buf_cnt; i++) pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
+				for (int i = 0; i < fcw_buf_cnt; i++) WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
 
 				// output
-				IO->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, fcw_buf_cnt + 2/*count+addr*/, bus );
+				GetFCOS_IO()->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, fcw_buf_cnt + 2/*count+addr*/, bus );
 			}
-
-
-			//// fault message
-			mode = 0;
-			size = 0;
-			flash = 0;
-			dash = 0;
-			intensity = 0;
-			medsorange = 0;
-			rot = 0.0;
-
-			fcw_buf_cnt = 0;
-
-			unsigned int illegalentryfault = pGPC->ReadCOMPOOL_IS( SCP_ILLEGAL_ENTRY_FAULT );
-			if (illegalentryfault & (1 << (deu - 1)))
-			{
-				TextGrid( 1, 25, "ILLEGAL ENTRY", DEUATT_MEDSORANGE | DEUATT_FLASHING );
-			}
-			else
-			{
-				unsigned int state = pGPC->ReadCOMPOOL_IS( SCP_FAULT_MSG_LINE_STATE );
-				if (state != 0)
-				{
-					// assemble msg
-					char tmp[64];
-					char msg[64];
-					memset( tmp, 0, 64 );
-					pGPC->ReadCOMPOOL_C( SCP_FAULT_MSG_LINE, tmp, 43 );
-
-					unsigned short ind = pGPC->ReadCOMPOOL_IS( SCP_FAULT_MSG_BUF_IND );
-					if (ind != 0) sprintf_s( msg, 64, "%.30s      %s(%2hu)", tmp, tmp + 35, ind );
-					else sprintf_s( msg, 64, "%.30s      %s", tmp, tmp + 35 );
-
-					TextGrid( 1, 25, msg, DEUATT_MEDSORANGE | ((state == 1) ? DEUATT_FLASHING : DEUATT_NORMAL) );
-
-					
-				}
-			}
-
-			// push EOR FCW
-			fcw_buf[fcw_buf_cnt++] = FCW_EOR;
-
-			// set up word count
-			pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, fcw_buf_cnt, 511 );
-			// set up addr
-			pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, DEU_MSGBUF_BASE_ADDR, 511 );
-
-			// move buffer to DMC_DEU_BUF
-			for (int i = 0; i < fcw_buf_cnt; i++) pGPC->WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, i + 3, fcw_buf[i], 511 );
-
-			// output
-			IO->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, fcw_buf_cnt + 2/*count+addr*/, bus );
 		}
+
+		Message_Line_Processing();
 
 		step = 0.0;
 		return;
@@ -264,20 +222,70 @@ namespace dps
 	{
 		char cbuf[16];
 		SCP_MAT mat;
-		pGPC->ReadCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, deu, &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
+		ReadCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, deu, &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
 
 		sprintf_s( cbuf, 16, "%04d", mat.CDMV_MAT_DISP_NUMBER[0] );
 
-		if (mat.CDMV_MAT_DISP_NUMBER[1] > 0) sprintf_s( cbuf + strlen( cbuf ), 16 - strlen( cbuf ), "/%03d", mat.CDMV_MAT_DISP_NUMBER[1] );
+		if (mat.CDMV_MAT_DISP_NUMBER[1] > 0) sprintf_s( cbuf + strlen( cbuf ), 16 - strlen( cbuf ), "/%03d", mat.CDMV_MAT_DISP_NUMBER[1] / 10 );
 		else strcat_s( cbuf, "/   "  );
 
-		if (mat.CDMV_MAT_DISP_NUMBER[2] > 0) sprintf_s( cbuf + strlen( cbuf ), 16 - strlen( cbuf ), "/%03d", mat.CDMV_MAT_DISP_NUMBER[2] );
+		if (mat.CDMV_MAT_DISP_NUMBER[2] > 0) sprintf_s( cbuf + strlen( cbuf ), 16 - strlen( cbuf ), "/%03d", mat.CDMV_MAT_DISP_NUMBER[2] / 10 );
 		else strcat_s( cbuf, "/"  );
 
 		TextGrid( DCIBXC1, DCIBYC1, cbuf );
 
-		sprintf_s( cbuf, 16, "%d", pGPC->ReadCOMPOOL_IS( SCP_TFCMID ) );
+		sprintf_s( cbuf, 16, "%d", ReadCOMPOOL_IS( SCP_TFCMID ) );
 		TextGrid( DCIBXC3, DCIBYC1, cbuf );
+		return;
+	}
+
+	void CRT_Interface::Message_Line_Processing( void )
+	{
+		for (int deu = 1; deu <= 4; deu++)
+		{
+			SCP_MAT mat;
+			ReadCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, deu, &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
+
+			BUS_ID bus = BUS_DK1;
+			if (deu == 2) bus = BUS_DK2;
+			else if (deu == 3) bus = BUS_DK3;
+			else if (deu == 4) bus = BUS_DK4;
+
+			if (mat.CDMB_MAT_CRT_STAT & 0x0040)
+			{
+				// TODO
+
+				// HACK bypass CDMV_MAT_TIME and save everything in CDMV_MAT_MSG_LINE_BUF of DMT_STACK_CT at end
+				/*if (mat.CDMB_MAT_CRT_STAT & 0x0020)
+				{
+					//mat.CDMV_MAT_TIME
+
+					mat.CDMB_MAT_CRT_STAT &= ~0x0020;
+
+					WriteCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, deu, &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
+				}*/
+
+				// set up addr
+				WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 2, DEU_MSGBUF_BASE_ADDR, 511 );
+
+				// move buffer to DMC_DEU_BUF
+				int count = 0;
+				for (; mat.CDMV_MAT_MSG_LINE_BUF[count] != FCW_EOR; count++) WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, count + 3, mat.CDMV_MAT_MSG_LINE_BUF[count], 511 );
+				WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, count + 3, FCW_EOR, 511 );
+				count++;
+
+				// set up word count
+				WriteCOMPOOL_AIS( SCP_DMC_DEU_BUF, 1, count, 511 );
+
+				// output
+				GetFCOS_IO()->OutputDEU( DEU_MSGFIELDS_DISPLAY_FILL, SCP_DMC_DEU_BUF, count + 2/*count+addr*/, bus );
+
+
+				mat.CDMB_MAT_CRT_STAT &= ~0x0040;
+
+				WriteCOMPOOL_ASTRUCT( SCP_CDMV_MAT_TABLE, deu, &mat, sizes_MAT, pos_MAT, cnt_MAT, 4 );
+			}
+		}
 		return;
 	}
 
@@ -286,7 +294,9 @@ namespace dps
 		size_t len = strlen( text );
 		if (len < 1)
 		{
-			oapiWriteLogV( "(SSV_OV) [ERROR] TextGrid empty (%d,%d)", x, y );
+#if _DEBUG
+			oapiWriteLogV( "(SSV_OV) [DEBUG] TextGrid empty (%d,%d)", x, y );
+#endif// _DEBUG
 			return;
 		}
 
@@ -391,7 +401,9 @@ namespace dps
 		size_t len = strlen( text );
 		if (len < 1)
 		{
-			oapiWriteLogV( "(SSV_OV) [ERROR] Text empty (%d,%d)", x, y );
+#if _DEBUG
+			oapiWriteLogV( "(SSV_OV) [DEBUG] Text empty (%d,%d)", x, y );
+#endif// _DEBUG
 			return;
 		}
 
@@ -537,9 +549,9 @@ namespace dps
 		// sign
 		if (num != 0.0)
 		{
-			char sign;
+			char sign = ' ';
 			if (num > 0.0) sign = plus;
-			else /*if (num < 0.0)*/ sign = minus;
+			else if (num < 0.0) sign = minus;
 
 			sprintf_s( cbuf, 64, "%c", sign );
 			TextGrid( x, y, cbuf, attributes );

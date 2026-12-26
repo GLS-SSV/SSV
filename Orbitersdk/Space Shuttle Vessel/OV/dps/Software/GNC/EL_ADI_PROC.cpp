@@ -160,8 +160,6 @@ namespace dps
 		unsigned short LADI_C12 = 1;
 		unsigned short LADI_C13 = 1;
 		unsigned short LADI_C14 = 1;
-		unsigned short LADIWORD1 = (LADI_C2 << 15) | (LADI_C3 << 14) | (LADI_C4 << 13) | (LADI_C5 << 12) | (LADI_C6 << 11) | (LADI_C7 << 10) |
-			(LADI_C8 << 9) | (LADI_C9 << 8) | (LADI_C10 << 7) | (LADI_C11 << 6) | (LADI_C12 << 5) | (LADI_C13 << 4) | (LADI_C14 << 3);
 
 		// Right ADI Control Word (RADIWORD1) 160 ms
 		unsigned short RADI_C2 = 1;
@@ -177,8 +175,7 @@ namespace dps
 		unsigned short RADI_C12 = 1;
 		unsigned short RADI_C13 = 1;
 		unsigned short RADI_C14 = 1;
-		unsigned short RADIWORD1 = (RADI_C2 << 15) | (RADI_C3 << 14) | (RADI_C4 << 13) | (RADI_C5 << 12) | (RADI_C6 << 11) | (RADI_C7 << 10) |
-			(RADI_C8 << 9) | (RADI_C9 << 8) | (RADI_C10 << 7) | (RADI_C11 << 6) | (RADI_C12 << 5) | (RADI_C13 << 4) | (RADI_C14 << 3);
+
 
 		// Left ADI Test Word (LADIWORD2)
 		unsigned short LADIWORD2 = 0b0111111111111000;
@@ -517,7 +514,7 @@ namespace dps
 					else
 					{
 						LADIRR = 0;
-						MEDS_LADIRR_SCALE = 0;// off
+						LADI_C9 = 0;// stow left roll rate needle
 					}
 				}
 			}
@@ -552,7 +549,7 @@ namespace dps
 					else
 					{
 						RADIRR = 0;
-						MEDS_RADIRR_SCALE = 0;// off
+						RADI_C9 = 0;// stow right roll rate needle
 					}
 				}
 			}
@@ -600,7 +597,7 @@ namespace dps
 					if (STOW_MED == true)
 					{
 						LADIPR = 0;
-						MEDS_LADIPR_SCALE = 0;// stow
+						LADI_C10 = 0;// stow left pitch rate needle
 					}
 					else// if (DISPLAY_RATE_MED == true)
 					{
@@ -653,7 +650,7 @@ namespace dps
 					if (STOW_MED == true)
 					{
 						RADIPR = 0;
-						MEDS_RADIPR_SCALE = 0;// stow
+						RADI_C10 = 0;// stow right pitch rate needle
 					}
 					else// if (DISPLAY_RATE_MED == true)
 					{
@@ -704,7 +701,7 @@ namespace dps
 					if (STOW_MED == true)
 					{
 						LADIYR = 0;
-						MEDS_LADIYR_SCALE = 0;// stow
+						LADI_C11 = 0;// stow left yaw rate needle
 					}
 					else// if (DISPLAY_RATE_MED == true)
 					{
@@ -755,7 +752,7 @@ namespace dps
 					if (STOW_MED == true)
 					{
 						RADIYR = 0;
-						MEDS_RADIYR_SCALE = 0;// stow
+						RADI_C11 = 0;// stow right yaw rate needle
 					}
 					else// if (DISPLAY_RATE_MED == true)
 					{
@@ -1157,6 +1154,10 @@ namespace dps
 			HUD_HEADING = static_cast<unsigned short>(PSI_HSIMV * DEG * 50);
 		}
 
+		unsigned short LADIWORD1 = (LADI_C2 << 15) | (LADI_C3 << 14) | (LADI_C4 << 13) | (LADI_C5 << 12) | (LADI_C6 << 11) | (LADI_C7 << 10) |
+			(LADI_C8 << 9) | (LADI_C9 << 8) | (LADI_C10 << 7) | (LADI_C11 << 6) | (LADI_C12 << 5) | (LADI_C13 << 4) | (LADI_C14 << 3);
+		unsigned short RADIWORD1 = (RADI_C2 << 15) | (RADI_C3 << 14) | (RADI_C4 << 13) | (RADI_C5 << 12) | (RADI_C6 << 11) | (RADI_C7 << 10) |
+			(RADI_C8 << 9) | (RADI_C9 << 8) | (RADI_C10 << 7) | (RADI_C11 << 6) | (RADI_C12 << 5) | (RADI_C13 << 4) | (RADI_C14 << 3);
 
 		// output
 		// Word 1 ADI Contl Word

@@ -32,6 +32,7 @@ Date         Developer
 2021/12/29   GLS
 2022/09/29   GLS
 2022/12/23   GLS
+2026/12/26   GLS
 ********************************************/
 /****************************************************************************
   This file is part of Space Shuttle Ultra
@@ -70,41 +71,14 @@ namespace dps
 	class Entry_UPP:public SimpleGPCSoftware
 	{
 		private:
-			OBJHANDLE hEarth;
-
-#if 1// for OSFS2016 only, r87 fixes issue
-			bool firststep;
-			float QBAR_0;
-			float XLFAC_0;
-			float DRAG_0;
-			float LOD_0;
-			float ALPHA_0;
-			float COSALF_0;
-			float SINALF_0;
-			float BETA_0;
-			float PHI_0;
-			float COSPHI_0;
-			float SINPHI_0;
-			float NY_0;
-			float NZ_0;
-#endif// for OSFS2016 only, r87 fixes issue
+			void ENTRY_MID_TARGET( void );
+			void ENT_RNG_BEAR( const VECTOR3& R_LS_EF, const MATRIX3& M_EFTORW, const float AZIMUTH_RW, const float P, float& RADIUS_NEP, float& PSHA, const float SIGNY, float& RNG_TO_RW_THRESH, float& DELAZ ) const;
 
 		public:
 			explicit Entry_UPP( SimpleGPCSystem* _gpc );
 			virtual ~Entry_UPP( void );
 
-			void Realize( void ) override;
-
-#if 1// for OSFS2016 only, r87 fixes issue
-			bool OnParseLine( const char* keyword, const char* value ) override;
-			void OnSaveState( FILEHANDLE scn ) const override;
-#endif// for OSFS2016 only, r87 fixes issue
-
-			void OnPreStep( double simt, double simdt, double mjd ) override;
-
-			VECTOR3 GetRunwayRelPos( const VECTOR3& pos ) const;
-
-			bool OnMajorModeChange( unsigned int newMajorMode ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 	};
 
 }

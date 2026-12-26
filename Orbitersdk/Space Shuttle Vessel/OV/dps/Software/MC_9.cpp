@@ -4,6 +4,13 @@
 
 #include "MC_9.h"
 #include "GNC/GPS_STATUS_SPEC.h"
+#include "GNC/GTS_DISPLAY_SPEC.h"
+#include "GNC/SENSOR_SELF_TEST_SPEC.h"
+#include "GNC/RCS_RGA_ADTA_TEST_SPEC.h"
+#include "GNC/GND_IMU_CNTL_MON_SPEC.h"
+#include "GNC/TCS_CONTROL_SPEC.h"
+#include "GNC/GPC_BTU_IF_SPEC.h"
+#include "GNC/ACTUATOR_CONTROL_SPEC.h"
 #include "DGO_LDB_COORD.h"
 #include "GNC/GNC9_OPS.h"
 #include "GNC/MSC.h"
@@ -14,6 +21,7 @@
 #include "GNC/GNC_HFE.h"
 #include "GNC/GAX.h"
 #include "GNC/MEDSFCGNCXFER.h"
+#include "GNC/DDC.h"
 #include "GNC/GNCUtilities.h"
 
 
@@ -94,7 +102,7 @@ namespace dps
 			CDAV_SPEC.CDAV_SP_ID = 112;
 			CDAV_SPEC.CDAV_SP_BLOCKS = 1;
 			pGPC->WriteCOMPOOL_ASTRUCT( SCP_CDAV_SPEC, 7, &CDAV_SPEC, sizes_SPEC, pos_SPEC, cnt_SPEC, 12 );
-			strcpy( CDAV_SPNAME.CDAV_SP_SPECNM, "GPC_BUT_IF_SPEC" );
+			strcpy( CDAV_SPNAME.CDAV_SP_SPECNM, "GPC_BTU_IF_SPEC" );
 			pGPC->WriteCOMPOOL_ASTRUCT( SCP_CDAV_SPNAME, 7, &CDAV_SPNAME, sizes_SPNAME, pos_SPNAME, cnt_SPNAME, 12 );
 			// ACTUATOR CONTROL
 			CDAV_SPEC.CDAV_SP_ID = 113;
@@ -121,17 +129,17 @@ namespace dps
 		vDFB.push_back( 990 );
 
 		vDFB.push_back( 9011 );
-		vDFB.push_back( 55 );
-		vDFB.push_back( 62 );
-		vDFB.push_back( 100 );
-		vDFB.push_back( 101 );
-		vDFB.push_back( 102 );
-		vDFB.push_back( 104 );
-		vDFB.push_back( 105 );
-		vDFB.push_back( 106 );
-		vDFB.push_back( 110 );
-		vDFB.push_back( 112 );
-		vDFB.push_back( 113 );
+		vDFB.push_back( 550 );
+		vDFB.push_back( 620 );
+		vDFB.push_back( 1000 );
+		vDFB.push_back( 1010 );
+		vDFB.push_back( 1020 );
+		vDFB.push_back( 1040 );
+		vDFB.push_back( 1050 );
+		vDFB.push_back( 1060 );
+		vDFB.push_back( 1100 );
+		vDFB.push_back( 1120 );
+		vDFB.push_back( 1130 );
 		return;
 	}
 
@@ -149,31 +157,31 @@ namespace dps
 		}
 		else if (!strcmp( name.c_str(), "GTS_DISPLAY_SPEC" ))
 		{
-			//vPROGRAM.push_back( new GTS_DISPLAY_SPEC( pGPC ) );
+			vPROGRAM.push_back( new GTS_DISPLAY_SPEC( pGPC ) );
 		}
 		else if (!strcmp( name.c_str(), "SENSOR_SELF_TEST_SPEC" ))
 		{
-			//vPROGRAM.push_back( new SENSOR_SELF_TEST_SPEC( pGPC ) );
+			vPROGRAM.push_back( new SENSOR_SELF_TEST_SPEC( pGPC ) );
 		}
 		else if (!strcmp( name.c_str(), "RCS_RGA_ADTA_TEST_SPEC" ))
 		{
-			//vPROGRAM.push_back( new RCS_RGA_ADTA_TEST_SPEC( pGPC ) );
+			vPROGRAM.push_back( new RCS_RGA_ADTA_TEST_SPEC( pGPC ) );
 		}
 		else if (!strcmp( name.c_str(), "GND_IMU_CNTL_MON_SPEC" ))
 		{
-			//vPROGRAM.push_back( new GND_IMU_CNTL_MON_SPEC( pGPC ) );
+			vPROGRAM.push_back( new GND_IMU_CNTL_MON_SPEC( pGPC ) );
 		}
 		else if (!strcmp( name.c_str(), "TCS_CONTROL_SPEC" ))
 		{
-			//vPROGRAM.push_back( new TCS_CONTROL_SPEC( pGPC ) );
+			vPROGRAM.push_back( new TCS_CONTROL_SPEC( pGPC ) );
 		}
-		else if (!strcmp( name.c_str(), "GPC_BUT_IF_SPEC" ))
+		else if (!strcmp( name.c_str(), "GPC_BTU_IF_SPEC" ))
 		{
-			//vPROGRAM.push_back( new GPC_BUT_IF_SPEC( pGPC ) );
+			vPROGRAM.push_back( new GPC_BTU_IF_SPEC( pGPC ) );
 		}
 		else if (!strcmp( name.c_str(), "ACTUATOR_CONTROL_SPEC" ))
 		{
-			//vPROGRAM.push_back( new ACTUATOR_CONTROL_SPEC( pGPC ) );
+			vPROGRAM.push_back( new ACTUATOR_CONTROL_SPEC( pGPC ) );
 		}
 		// processes
 		else if (!strcmp( name.c_str(), "GNC_HFE" ))
@@ -207,6 +215,10 @@ namespace dps
 		else if (!strcmp( name.c_str(), "MEDSFCGNCXFER" ))
 		{
 			vPROGRAM.push_back( new MEDSFCGNCXFER( pGPC ) );
+		}
+		else if (!strcmp( name.c_str(), "DDC" ))
+		{
+			vPROGRAM.push_back( new DDC( pGPC ) );
 		}
 		else return false;
 

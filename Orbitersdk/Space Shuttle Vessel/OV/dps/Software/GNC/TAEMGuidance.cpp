@@ -21,6 +21,7 @@ Date         Developer
 2025/07/20   GLS
 2025/01/14   GLS
 2026/09/18   GLS
+2026/12/26   GLS
 ********************************************/
 #include "TAEMGuidance.h"
 #include <MathSSV.h>
@@ -173,7 +174,7 @@ namespace dps
 		return;
 	}
 
-	void TAEMGuidance::OnPreStep( double simt, double simdt, double mjd )
+	void TAEMGuidance::OnPostStep( double simt, double simdt, double mjd )
 	{
 		if (ReadCOMPOOL_IS( SCP_TG_END ) == 1) return;
 
@@ -298,7 +299,7 @@ namespace dps
 		XMEP = static_cast<float>(ReadCOMPOOL_ASS( SCP_XA, IGI, 2 ) + (ReadCOMPOOL_ASS( SCP_HMEP, IGS, 2 ) / ReadCOMPOOL_ASS( SCP_TGGS, IGS, 2 )) );
 
 		WriteCOMPOOL_SS( SCP_XHAC, XFTC );
-		if (ReadCOMPOOL_IS( SCP_ENT_PT_SW ) == 1) WriteCOMPOOL_SS( SCP_XHAC, XMEP );
+		if (ReadCOMPOOL_IS( SCP_ENT_PT_SW ) == 0) WriteCOMPOOL_SS( SCP_XHAC, XMEP );
 
 		RPRED3 = -ReadCOMPOOL_SS( SCP_XHAC ) + ReadCOMPOOL_SS( SCP_DR3 );
 

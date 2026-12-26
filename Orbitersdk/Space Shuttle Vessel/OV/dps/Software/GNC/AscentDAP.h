@@ -51,6 +51,7 @@ Date         Developer
 2026/01/06   indy91
 2026/01/24   indy91
 2026/09/18   GLS
+2026/12/26   GLS
 ********************************************/
 #ifndef _dps_ASCENTDAP_H_
 #define _dps_ASCENTDAP_H_
@@ -274,7 +275,7 @@ public:
 	explicit AscentDAP(SimpleGPCSystem* _gpc);
 	virtual ~AscentDAP();
 
-	void OnPreStep(double simt, double simdt, double mjd) override;
+	void OnPostStep(double simt, double simdt, double mjd) override;
 
 	bool OnParseLine(const char* keyword, const char* value) override;
 	void OnSaveState(FILEHANDLE scn) const override;
@@ -399,6 +400,8 @@ private:
 	AscentGuidance guid;
 
 	bool STOW_SB;
+	float NFADE_DSBCLOSE;
+	float BF_DSBPC;
 
 	void AEROSURFACE_CONTROL( void );
 	void BODY_FLAP_CONTROL( void );

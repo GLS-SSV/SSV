@@ -40,10 +40,12 @@ Date         Developer
 2026/01/22   indy91
 2026/01/24   indy91
 2026/09/18   GLS
+2026/12/26   GLS
 ********************************************/
 #include "AscentDAP.h"
 #include "../../../Atlantis.h"
 #include <MathSSV.h>
+#include <FADER.h>
 #include "../../../mission/Mission.h"
 #include <EngConst.h>
 #include "GNCUtilities.h"
@@ -853,6 +855,8 @@ AscentDAP::AscentDAP(SimpleGPCSystem* _gpc)
 	NOMTM = 59.0;
 
 	STOW_SB = false;
+	NFADE_DSBCLOSE = 0;
+	BF_DSBPC = 0.0f;
 
 	{
 		DiscreteBundle* pBundle = BundleManager()->CreateBundle("LOMS", 4);
@@ -869,7 +873,7 @@ AscentDAP::~AscentDAP()
 {
 }
 
-void AscentDAP::OnPreStep( double simt, double simdt, double mjd )
+void AscentDAP::OnPostStep( double simt, double simdt, double mjd )
 {
 	if (ReadCOMPOOL_IS( SCP_MECO_CMD ) == 0)
 	{
@@ -982,13 +986,12 @@ void AscentDAP::OnPreStep( double simt, double simdt, double mjd )
 		WriteCOMPOOL_SS( SCP_DZC2, DZC2 );
 		WriteCOMPOOL_SS( SCP_DYC3, DYC3 );
 		WriteCOMPOOL_SS( SCP_DZC3, DZC3 );
+
+		// use hEarth as switch to init autopilot
+		if ((hEarth == NULL) && (ReadCOMPOOL_IS( SCP_NAV_INIT_FLAG ) == 1)) InitializeAutopilot();
 	}
 	else if (ReadCOMPOOL_IS( SCP_MM_CODE_102 ) == 1)
 	{
-		// use hEarth as switch to init autopilot
-		if (hEarth == NULL) InitializeAutopilot();
-
-
 		FirstStageGuidance( simdt );
 		if (ReadCOMPOOL_IS( SCP_AUTO ) == 1) degReqdRates = degReqdRatesGuidance;// AUTO
 		else
@@ -1120,8 +1123,16 @@ void AscentDAP::OnPreStep( double simt, double simdt, double mjd )
 	}
 
 
-	if ((ReadCOMPOOL_IS( SCP_RS_AUTO_SEQ_START ) == 1) && (ReadCOMPOOL_IS( SCP_RECYCLE_COUNT ) == 0)) STOW_SB = true;
-	else STOW_SB = false;
+	if ((ReadCOMPOOL_IS( SCP_RS_AUTO_SEQ_START ) == 1) && (ReadCOMPOOL_IS( SCP_RECYCLE_COUNT ) == 0))
+	{
+		if (STOW_SB == false) NFADE_DSBCLOSE = ReadCOMPOOL_SS( SCP_NFADE_DSBCLOSE_NOM );
+		STOW_SB = true;
+	}
+	else
+	{
+		if (STOW_SB == true) NFADE_DSBCLOSE = ReadCOMPOOL_SS( SCP_NFADE_DSBCLOSE_NOM );
+		STOW_SB = false;
+	}
 
 	AEROSURFACE_CONTROL();
 
@@ -1287,7 +1298,8 @@ void AscentDAP::InitializeAutopilot()
 	double PRED_GMT_LO;
 
 	// Get GMT of liftoff. TBD: Is PRED_GMT_LO set in RSLS?
-	PRED_GMT_LO = ReadClock();
+	// HACK PRED_GMT_LO is in MJD, so for now add NAV_INIT_T to current time, to get T0
+	PRED_GMT_LO = ReadClock() + ReadCOMPOOL_SS( SCP_NAV_INIT_T );
 
 	// Is an IY vector available from the mission data?
 	if (length(IYD) != 0.0)
@@ -1604,10 +1616,6 @@ void AscentDAP::FirstStageThrottle( double dt )
 		{
 			MEFail[i] = true;
 			NSSME--;
-			// record EO VI
-			VECTOR3 v3vi;
-			STS()->GetRelativeVel( STS()->GetSurfaceRef(), v3vi );
-			double vi = length( v3vi ) * MPS2FPS;
 
 			AGT_done = true;// don't do AGT
 			J = 5;// bypass throttle table
@@ -1664,10 +1672,6 @@ void AscentDAP::SecondStageThrottle( double dt )
 		{
 			MEFail[i] = true;
 			NSSME--;
-			// record EO VI
-			VECTOR3 v3vi;
-			STS()->GetRelativeVel( STS()->GetSurfaceRef(), v3vi );
-			double vi = length( v3vi ) * MPS2FPS;
 
 			glimiting = false;// reset g-limiting
 			dt_thrt_glim = -2;// HACK delay g-limiting action by 2sec (if it re-triggers) to account for failed engine tailoff thrust
@@ -1906,7 +1910,7 @@ void AscentDAP::AEROSURFACE_CONTROL( void )
 
 void AscentDAP::BODY_FLAP_CONTROL( void )
 {
-	float DBFE = ReadCOMPOOL_SS( SCP_AERO_SLEW_CMD ) * ReadCOMPOOL_SS( SCP_SF_BF_SLEW_NOM ) - ReadCOMPOOL_SS( SCP_DBFOFB );
+	float DBFE = (ReadCOMPOOL_SS( SCP_AERO_SLEW_CMD ) * ReadCOMPOOL_SS( SCP_SF_BF_SLEW_NOM )) - ReadCOMPOOL_SS( SCP_DBFOFB );
 
 	float DBFRC = ReadCOMPOOL_SS( SCP_DBFRC );
 
@@ -1919,10 +1923,12 @@ void AscentDAP::BODY_FLAP_CONTROL( void )
 
 void AscentDAP::RUD_SB_CMD( void )
 {
-	float DSBPC = 0.0f;
-	if (STOW_SB == false) DSBPC = (ReadCOMPOOL_SS( SCP_AERO_SLEW_CMD ) * ReadCOMPOOL_SS( SCP_SF_SB_SLEW_NOM )) + ReadCOMPOOL_SS( SCP_DSB_BIAS_SLEW );
-	else DSBPC = ReadCOMPOOL_SS( SCP_DSB_CLOSED );
-	// TODO NFADE_DSBCLOSE
+	float DSBPCpreFADER = 0.0f;
+	float DSBPC = ReadCOMPOOL_SS( SCP_DSBPC );
+	if (STOW_SB == false) DSBPCpreFADER = (ReadCOMPOOL_SS( SCP_AERO_SLEW_CMD ) * ReadCOMPOOL_SS( SCP_SF_SB_SLEW_NOM )) + ReadCOMPOOL_SS( SCP_DSB_BIAS_SLEW );
+	else DSBPCpreFADER = ReadCOMPOOL_SS( SCP_DSB_CLOSED );
+
+	FADER( DSBPCpreFADER, DSBPC, NFADE_DSBCLOSE, BF_DSBPC, static_cast<float>(oapiGetSimStep() / 0.04/*25Hz*/) );
 	WriteCOMPOOL_SS( SCP_DSBPC, DSBPC );
 
 	float DRPC = ReadCOMPOOL_SS( SCP_AERO_SLEW_CMD ) * ReadCOMPOOL_SS( SCP_SF_RUD_SLEW_NOM );
@@ -1933,8 +1939,6 @@ void AscentDAP::RUD_SB_CMD( void )
 void AscentDAP::ELEVON_LOAD_RELIEF( void )
 {
 	// TODO
-
-	//FADER* FADE_ELEVON_IN = new FADER( NFADE_ELEVON_IN );
 	return;
 }
 
@@ -1946,12 +1950,6 @@ void AscentDAP::ELEVON_SLAVING( void )
 
 	// TODO FADE_ELEVON_IN
 	// TODO FADE_ELEVON_OUT
-
-	/*DLIBPC = FADE_ELEVON_IN->Fade( dt );
-	DRIBPC = DLIBPC;
-
-	DLOBPC = FADE_ELEVON_OUT->Fade( dt );
-	DROBPC = DLOBPC;*/
 
 	WriteCOMPOOL_SS( SCP_DLIBPC, pos );
 	WriteCOMPOOL_SS( SCP_DRIBPC, pos );

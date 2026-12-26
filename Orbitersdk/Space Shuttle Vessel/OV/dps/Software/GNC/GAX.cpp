@@ -4,32 +4,6 @@
 
 constexpr double EXEC_DT = 0.96;// [s]
 
-// major field = 3 + 1(space) + 10 + 1(space)
-// minor field = 4
-const char* CRTMSG_MAJOR_MPS_CMD_X =	"    MPS CMD   ";
-const char* CRTMSG_MAJOR_MPS_DATA_X =	"    MPS DATA  ";
-const char* CRTMSG_MAJOR_MPS_ELEC_X =	"    MPS ELEC  ";
-const char* CRTMSG_MAJOR_MPS_HYD_X =	"    MPS HYD   ";
-const char* CRTMSG_OTT_ST_IN =		"    OTT ST IN      ";
-const char* CRTMSG_ROLL_REF =		"    ROLL REF       ";
-const char* CRTMSG_MAJOR_SSME_FAIL_X =	"    SSME FAIL ";
-const char* CRTMSG_SW_TO_MEP =		"    SW TO MEP      ";
-const char* CRTMSG_ET_SEP_INH =		"    ET SEP-INH     ";
-const char* CRTMSG_DAP_DNMODE_RHC =	"    DAP DNMODE RHC ";
-const char* CRTMSG_FCS_SAT_POS =	"    FCS SAT    POS ";
-const char* CRTMSG_SPD_BRK =		"    SPD BRK        ";
-const char* CRTMSG_TGT_DELTA_T =	"    TGT \xFFT         ";
-const char* CRTMSG_TGT_EL_ANG =		"    TGT EL ANG     ";
-const char* CRTMSG_TGT_ITER =		"    TGT ITER       ";
-const char* CRTMSG_L_OMS_GMBL =		"    L OMS      GMBL";
-const char* CRTMSG_R_OMS_GMBL =		"    R OMS      GMBL";
-const char* CRTMSG_PROBES =		"    PROBES         ";
-const char* CRTMSG_HIGH_G =		"    HIGH G         ";
-
-const char* CRTMSG_MINOR_MPS[3] = {	"   C",
-					"   L",
-					"   R"};
-
 constexpr char CHAR_MISSING = 0x4D;// M
 constexpr char CHAR_UPARROW = 0x1C;// up arrow
 constexpr char CHAR_DOWNARROW = 0x1D;// down arrow
@@ -62,13 +36,7 @@ namespace dps
 			if (!bET_SEP_INH)
 			{
 				bET_SEP_INH = true;
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_ET_SEP_INH, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 92, 0 );// ET SEP–INH
 			}
 		}
 		else bET_SEP_INH = false;
@@ -84,15 +52,7 @@ namespace dps
 				if (!bMPS_CMD[i])
 				{
 					bMPS_CMD[i] = true;
-					unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-					if (j < 5)
-					{
-						char cbuf[32];
-						sprintf_s( cbuf, "%s %s", CRTMSG_MAJOR_MPS_CMD_X, CRTMSG_MINOR_MPS[i] );
-						WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, cbuf, 5, 19 );
-						WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-						WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-					}
+					DMC_MAC( 28 + i, 0 );// MPS CMD C/L/R
 				}
 			}
 		}
@@ -108,15 +68,7 @@ namespace dps
 				if (!bMPS_DATA[i])
 				{
 					bMPS_DATA[i] = true;
-					unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-					if (j < 5)
-					{
-						char cbuf[32];
-						sprintf_s( cbuf, "%s %s", CRTMSG_MAJOR_MPS_DATA_X, CRTMSG_MINOR_MPS[i] );
-						WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, cbuf, 5, 19 );
-						WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-						WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-					}
+					DMC_MAC( 35 + i, 0 );// MPS DATA C/L/R
 				}
 			}
 		}
@@ -132,15 +84,7 @@ namespace dps
 				if (!bMPS_ELEC[i])
 				{
 					bMPS_ELEC[i] = true;
-					unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-					if (j < 5)
-					{
-						char cbuf[32];
-						sprintf_s( cbuf, "%s %s", CRTMSG_MAJOR_MPS_ELEC_X, CRTMSG_MINOR_MPS[i] );
-						WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, cbuf, 5, 19 );
-						WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-						WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-					}
+					DMC_MAC( 51 + i, 0 );// MPS ELEC C/L/R
 				}
 			}
 		}
@@ -156,15 +100,7 @@ namespace dps
 				if (!bMPS_HYD[i])
 				{
 					bMPS_HYD[i] = true;
-					unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-					if (j < 5)
-					{
-						char cbuf[32];
-						sprintf_s( cbuf, "%s %s", CRTMSG_MAJOR_MPS_HYD_X, CRTMSG_MINOR_MPS[i] );
-						WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, cbuf, 5, 19 );
-						WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-						WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-					}
+					DMC_MAC( 54 + i, 0 );// MPS HYD C/L/R
 				}
 			}
 		}
@@ -178,13 +114,7 @@ namespace dps
 			if (!bOTT_ST_IN)
 			{
 				bOTT_ST_IN = true;
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_OTT_ST_IN, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 94, 0 );// OTT ST IN
 			}
 		}
 		else bOTT_ST_IN = false;
@@ -198,13 +128,7 @@ namespace dps
 			if (!bROLL_REF)
 			{
 				bROLL_REF = true;
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_ROLL_REF, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 96, 0 );// ROLL REF
 			}
 		}
 		else bROLL_REF = false;
@@ -235,15 +159,7 @@ namespace dps
 				if (!bSSME_FAIL[i])
 				{
 					bSSME_FAIL[i] = true;
-					unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-					if (j < 5)
-					{
-						char cbuf[32];
-						sprintf_s( cbuf, "%s %s", CRTMSG_MAJOR_SSME_FAIL_X, CRTMSG_MINOR_MPS[i] );
-						WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, cbuf, 5, 19 );
-						WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 2, 5 );
-						WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-					}
+					DMC_MAC( 57 + i, 0 );// SSME FAIL C/L/R
 				}
 			}
 		}
@@ -257,13 +173,7 @@ namespace dps
 			if (!bSW_TO_MEP)
 			{
 				bSW_TO_MEP = true;
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_SW_TO_MEP, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 93, 0 );// SW TO MEP
 			}
 		}
 		else bSW_TO_MEP = false;
@@ -277,13 +187,7 @@ namespace dps
 			if (!bDAP_DNMODE_RHC)
 			{
 				bDAP_DNMODE_RHC = true;
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_DAP_DNMODE_RHC, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 99, 0 );// DAP DNMODE RHC
 			}
 		}
 		else bDAP_DNMODE_RHC = false;
@@ -357,13 +261,7 @@ namespace dps
 				if (!bFCS_SAT_POS)
 				{
 					bFCS_SAT_POS = true;
-					unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-					if (j < 5)
-					{
-						WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_FCS_SAT_POS, 5, 19 );
-						WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 2, 5 );
-						WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-					}
+					DMC_MAC( 15, 0 );// FCS SAT POS
 				}
 			}
 			else bFCS_SAT_POS = false;
@@ -378,13 +276,7 @@ namespace dps
 			if (!bSPD_BRK)
 			{
 				bSPD_BRK = true;
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_SPD_BRK, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 90, 0 );// SPD BRK
 			}
 		}
 		else bSPD_BRK = false;
@@ -398,13 +290,7 @@ namespace dps
 			if (!bTGT_DELTA_T)
 			{
 				bTGT_DELTA_T = true;
-				unsigned int j = ReadCOMPOOL_IS(SCP_FAULT_IN_IDX);
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC(SCP_FAULT_IN_MSG, j, CRTMSG_TGT_DELTA_T, 5, 19);
-					WriteCOMPOOL_AIS(SCP_FAULT_IN_CWCLASS, j, 3, 5);
-					WriteCOMPOOL_IS(SCP_FAULT_IN_IDX, ++j);
-				}
+				DMC_MAC( 17, 0 );// TGT dT
 			}
 		}
 		else bTGT_DELTA_T = false;
@@ -418,13 +304,7 @@ namespace dps
 			if (!bTGT_EL_ANG)
 			{
 				bTGT_EL_ANG = true;
-				unsigned int j = ReadCOMPOOL_IS(SCP_FAULT_IN_IDX);
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC(SCP_FAULT_IN_MSG, j, CRTMSG_TGT_EL_ANG, 5, 19);
-					WriteCOMPOOL_AIS(SCP_FAULT_IN_CWCLASS, j, 3, 5);
-					WriteCOMPOOL_IS(SCP_FAULT_IN_IDX, ++j);
-				}
+				DMC_MAC( 33, 0 );// TGT EL ANG
 			}
 		}
 		else bTGT_EL_ANG = false;
@@ -438,13 +318,7 @@ namespace dps
 			if (!bTGT_ITER)
 			{
 				bTGT_ITER = true;
-				unsigned int j = ReadCOMPOOL_IS(SCP_FAULT_IN_IDX);
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC(SCP_FAULT_IN_MSG, j, CRTMSG_TGT_ITER, 5, 19);
-					WriteCOMPOOL_AIS(SCP_FAULT_IN_CWCLASS, j, 3, 5);
-					WriteCOMPOOL_IS(SCP_FAULT_IN_IDX, ++j);
-				}
+				DMC_MAC( 34, 0 );// TGT ITER
 			}
 		}
 		else bTGT_ITER = false;
@@ -459,13 +333,7 @@ namespace dps
 			if (!bL_OMS_GMBL)
 			{
 				bL_OMS_GMBL = true;
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_L_OMS_GMBL, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 2, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 38, 0 );// L OMS GMBL
 			}
 		}
 		else bL_OMS_GMBL = false;
@@ -480,13 +348,7 @@ namespace dps
 			if (!bR_OMS_GMBL)
 			{
 				bR_OMS_GMBL = true;
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_R_OMS_GMBL, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 2, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 44, 0 );// // R OMS GMBL
 			}
 		}
 		else bR_OMS_GMBL = false;
@@ -500,13 +362,7 @@ namespace dps
 			if (!bPROBES)
 			{
 				bPROBES = true;
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_PROBES, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 95, 0 );// PROBES
 			}
 		}
 		else bPROBES = false;
@@ -520,13 +376,7 @@ namespace dps
 			if (!bHIGH_G)
 			{
 				bHIGH_G = true;
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_HIGH_G, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 60, 0 );// HIGH–G
 			}
 		}
 		else bHIGH_G = false;
@@ -825,11 +675,6 @@ namespace dps
 		}
 
 		CONTROLLER_SENSOR_STATUS();
-
-		if (bFCS_SAT_POS) WriteCOMPOOL_IS( SCP_FF3_IOM5_CH1_DATA, ReadCOMPOOL_IS( SCP_FF3_IOM5_CH1_DATA ) | 0x0400 );
-		else WriteCOMPOOL_IS( SCP_FF3_IOM5_CH1_DATA, ReadCOMPOOL_IS( SCP_FF3_IOM5_CH1_DATA ) & ~0x0400 );
-		if (bL_OMS_GMBL || bR_OMS_GMBL) WriteCOMPOOL_IS( SCP_FF3_IOM5_CH1_DATA, ReadCOMPOOL_IS( SCP_FF3_IOM5_CH1_DATA ) | 0x4000 );
-		else WriteCOMPOOL_IS( SCP_FF3_IOM5_CH1_DATA, ReadCOMPOOL_IS( SCP_FF3_IOM5_CH1_DATA ) & ~0x4000 );
 		return;
 	}
 

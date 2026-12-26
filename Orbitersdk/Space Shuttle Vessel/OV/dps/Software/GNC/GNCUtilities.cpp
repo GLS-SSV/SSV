@@ -67,6 +67,15 @@ namespace dps
 
 	void MAT_TO_QUAT(MATRIX3 M, double &QS, VECTOR3 &QV)
 	{
+		VECTOR4 v = MAT_TO_QUAT( M );
+		QS = v.w;
+		QV = _V( v.x, v.y, v.z );
+
+		return;
+	}
+
+	VECTOR4 MAT_TO_QUAT( const MATRIX3& M )
+	{
 		double q[4], T, M2[3][3];
 		int i, j, k, n;
 
@@ -124,11 +133,24 @@ namespace dps
 		}
 		T = sign(q[0]) / 2.0;
 
-		QS = T * q[0];
-		QV = _V(q[1], q[2], q[3])*T;
+		VECTOR4 ret;
+		ret.w = q[0] * T;
+		ret.x = q[1] * T;
+		ret.y = q[2] * T;
+		ret.z = q[3] * T;
+		return ret;
 	}
 
 	void RV_TO_QLVLH(VECTOR3 XR, VECTOR3 XV, double &QS, VECTOR3 &QV)
+	{
+		VECTOR4 v = RV_TO_QLVLH( XR, XV );
+
+		QS = v.w;
+		QV = _V( v.x, v.y, v.z );
+		return;
+	}
+
+	VECTOR4 RV_TO_QLVLH( const VECTOR3& XR, const VECTOR3& XV )
 	{
 		MATRIX3 XM;
 		VECTOR3 XX, XY, XZ;
@@ -137,7 +159,7 @@ namespace dps
 		XY = unit(crossp(XV, XR));
 		XX = unit(crossp(XY, XZ));
 		XM = Transpose(MATRIX(XX, XY, XZ));
-		MAT_TO_QUAT(XM, QS, QV);
+		return MAT_TO_QUAT( XM );
 	}
 
 	VECTOR3 QUAT_XFORM(double QBAS, VECTOR3 QBAV, VECTOR3 W_A)
@@ -150,6 +172,18 @@ namespace dps
 	{
 		Q3S = Q1S * Q2S - dotp(Q1V, Q2V);
 		Q3V = Q2V * Q1S + Q1V * Q2S + crossp(Q1V, Q2V);
+	}
+
+	VECTOR4 QUAT_MULT( const VECTOR4& Q1, const VECTOR4& Q2 )
+	{
+		VECTOR4 ret;
+		ret.w = Q1.w * Q2.w - dotp( _V( Q1.x, Q1.y, Q1.z ), _V( Q2.x, Q2.y, Q2.z ) );
+		VECTOR3 v = _V( Q2.x, Q2.y, Q2.z ) * Q1.w + _V( Q1.x, Q1.y, Q1.z ) * Q2.w + crossp( _V( Q1.x, Q1.y, Q1.z ), _V( Q2.x, Q2.y, Q2.z ) );
+
+		ret.x = v.x;
+		ret.y = v.y;
+		ret.z = v.z;
+		return ret;
 	}
 
 	void QUAT_TO_ADI_ANG(double XQS, VECTOR3 XQV, double &XPITCHSINE, double &XPITCHCOS, double &XYAWSINE, double &XYAWCOS, double &XROLLSINE, double &XROLLCOS, bool &XFLAG)
@@ -170,6 +204,41 @@ namespace dps
 			XPITCHSINE = -2.0*XYAWSEC*(XQV.x*XQV.z + XQS * XQV.y);
 			XPITCHCOS = XYAWSEC * (1.0 - 2.0*(pow(XQV.y, 2) + pow(XQV.z, 2)));
 		}
+	}
+
+	void QUAT_TO_EULER( const VECTOR4& XQ, double& XPSI, double& XTHETA, double& XPHI, double& XSINTH, double& XCOSTH, double& XSINPHI, double& XCOSPHI )
+	{
+		XSINTH = -2 * (XQ.x * XQ.z + XQ.w * XQ.y);
+		if (fabs( XSINTH ) > 1)
+		{
+			XSINTH = sign( XSINTH );
+		}
+		XCOSTH = sqrt( 1 - pow( XSINTH, 2 ) );
+		XTHETA = DEG * asin( XSINTH );
+
+		if (XCOSTH >= 2e-11)
+		{
+			double DUMMY1 = 2 * (XQ.y * XQ.z - XQ.w * XQ.x);
+			double DUMMY2 = 1 - 2 * (pow( XQ.x, 2 ) + pow( XQ.y, 2 ));
+			XPSI = DEG * atan2( 2 * (XQ.x * XQ.y - XQ.w * XQ.z), (1 - 2 * (pow( XQ.y, 2 ) + pow( XQ.z, 2 ) )) );
+			XPHI = DEG * atan2( DUMMY1, DUMMY2 );
+			XSINPHI = DUMMY1 / XCOSTH;
+			XCOSPHI = DUMMY2 / XCOSTH;
+		}
+
+		if (fabs( XCOSPHI ) < 2e-16)
+		{
+			XCOSPHI = sign( XCOSPHI ) * 2e-16;
+		}
+
+		if (XCOSTH < 2e-11)
+		{
+			XPHI = 0;
+			XSINPHI = 0;
+			XCOSPHI = 1;
+			XPSI = DEG * atan2( -2 * (XQ.x * XQ.y + XQ.w * XQ.z), (1 - 2 * (pow( XQ.x, 2 ) + pow( XQ.z, 2 ) )) );
+		}
+		return;
 	}
 
 	float DEADBAND( const float INPUT, const float DB )
@@ -204,6 +273,49 @@ namespace dps
 		if (AI <= LO) OUTPUT = false;
 		else if (AI >= HI) OUTPUT = true;
 
+		return;
+	}
+
+	// original version (fixed step)
+	/*void FADER( const float X, float& XF, short& NFADE_X, float& BR_XF )
+	{
+		if (NFADE_X == 0)
+		{
+			XF = X;
+		}
+		else
+		{
+			if (NFADE_X > 0)
+			{
+				BR_XF = (X - XF) / NFADE_X;
+				NFADE_X = -NFADE_X;
+			}
+
+			NFADE_X = NFADE_X + 1;
+			XF = (NFADE_X * BR_XF) + X;
+		}
+		return;
+	}*/
+
+	void FADER( const float X, float& XF, float& NFADE_X, float& BR_XF, const float dNFADE )
+	{
+		if (NFADE_X == 0)
+		{
+			XF = X;
+		}
+		else
+		{
+			if (NFADE_X > 0)
+			{
+				BR_XF = (X - XF) / NFADE_X;
+				NFADE_X = -NFADE_X;
+			}
+
+			// HACK variable increment with time
+			NFADE_X = NFADE_X + dNFADE;
+			if (NFADE_X > 0.0f) NFADE_X = 0.0f;
+			XF = (NFADE_X * BR_XF) + X;
+		}
 		return;
 	}
 

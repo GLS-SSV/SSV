@@ -9,7 +9,7 @@ namespace dps
 
 
 	AVVI_PROC::AVVI_PROC( SimpleGPCSystem *_gpc ):SimpleGPCSoftware( _gpc, "AVVI_PROC" ),
-		LAST_ALT(0.0), LAST_H_DOT(0.0)
+		first_pass(true), LAST_ALT(0.0f), LAST_H_DOT(0.0f)
 	{
 		return;
 	}
@@ -124,8 +124,6 @@ namespace dps
 			LAVVI_C6 = 1;
 			RAVVI_C6 = 1;
 		}
-		unsigned short LAVVI1 = (LAVVI_C2 << 15) | (LAVVI_C3 << 14) | (LAVVI_C4 << 13) | (LAVVI_C5 << 12) | (LAVVI_C6 << 11);
-		unsigned short RAVVI1 = (RAVVI_C2 << 15) | (RAVVI_C3 << 14) | (RAVVI_C4 << 13) | (RAVVI_C5 << 12) | (RAVVI_C6 << 11);
 
 		// Left AVVI_Test Word (LAVVI2)
 		unsigned short LAVVI2 = 0b1010101010101001;
@@ -313,7 +311,16 @@ namespace dps
 				RRAOUT = 16 * static_cast<unsigned short>(1000 + ((LRA - 500) / 10.0));// (LSB = 10ft)
 			}
 		}
-		// TODO RA needle park
+		// RA needle park
+		if (first_pass)
+		{
+			LRAOUT = 29600;// 9kft
+			RRAOUT = 29600;
+			LAVVI_C5 = 1;
+			RAVVI_C5 = 1;
+
+			first_pass = false;
+		}
 
 		// Left/Right AVVI Vertical Acceleration (LVACOUT/RVACOUT) 160 ms
 		if ((MM_CODE_304 == 1) || (MM_CODE_305 == 1) || (MM_CODE_602 == 1) || (MM_CODE_603 == 1))
@@ -322,6 +329,10 @@ namespace dps
 			LVACOUT = 128 * static_cast<unsigned short>(LVA / 0.05);// (LSB = 0.05 fps2)
 			RVACOUT = LVACOUT;
 		}
+
+
+		unsigned short LAVVI1 = (LAVVI_C2 << 15) | (LAVVI_C3 << 14) | (LAVVI_C4 << 13) | (LAVVI_C5 << 12) | (LAVVI_C6 << 11);
+		unsigned short RAVVI1 = (RAVVI_C2 << 15) | (RAVVI_C3 << 14) | (RAVVI_C4 << 13) | (RAVVI_C5 << 12) | (RAVVI_C6 << 11);
 
 
 		// output
@@ -363,6 +374,7 @@ namespace dps
 
 	void AVVI_PROC::OnSaveState( FILEHANDLE scn ) const
 	{
+		oapiWriteScenario_int( scn, "first_pass", first_pass );
 		oapiWriteScenario_float( scn, "LAST_ALT", LAST_ALT );
 		oapiWriteScenario_float( scn, "LAST_H_DOT", LAST_H_DOT );
 		return;

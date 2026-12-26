@@ -42,6 +42,8 @@ namespace dps
 			unsigned short LAST_MEDS_XTRK;
 			unsigned short LAST_XTRK_DEV;
 			unsigned short LAST_TGT_INCL;
+			unsigned short TAL_DECLARED_IN_103;
+			unsigned short ATO_DECLARED_IN_103;
 
 		public:
 			explicit MEDSFCGNCXFER( SimpleGPCSystem* _gpc );

@@ -118,6 +118,7 @@ namespace dps
 		pGPC->WriteCOMPOOL_IS( SCP_MM_CODE_602, 0 );
 
 		pGPC->CANCEL( "OMS_TVC_Command_SOP" );
+		pGPC->CANCEL( "MPS_ATVC_CMD_SOP" );// HACK should cancel itself
 		return;
 	}
 
@@ -218,7 +219,6 @@ namespace dps
 		CANCEL( "ASC_SITE_LOOKUP" );
 		CANCEL( "ATT_PROC" );
 		CANCEL( "HYD_SYS_SOP" );
-		CANCEL( "MPS_ATVC_CMD_SOP" );
 		CANCEL( "SBTC_SOP" );
 		CANCEL( "Switch_RM" );
 		CANCEL( "Aero_Act_SOP" );

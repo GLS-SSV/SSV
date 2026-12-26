@@ -37,6 +37,7 @@ namespace dps
 			OPS000_Mode_0_Block_1( SimpleGPCSystem* pGPC, ControlSegment* pCS );
 
 			void Init( void ) override;
+			void Input( void ) override;
 			void CleanUp( void ) override;
 	};
 

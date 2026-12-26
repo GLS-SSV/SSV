@@ -1,4 +1,5 @@
 #include "GNC3_OPS.h"
+#include "..\Annunciation_Support.h"
 
 
 // GNC3_OPS
@@ -166,14 +167,20 @@ namespace dps
 					{
 						pGPC->WriteCOMPOOL_IS( SCP_BIAS_ITEM, ITEM_I() );
 					}
-					else return;
+					else
+					{
+						pGPC->DMC_MAC( 3, D_DEU_NUMBER() );// ILLEGAL ENTRY
+					}
 					break;
 				case 2:
-					pGPC->WriteCOMPOOL_SS( SCP_DLRDOT, 0.0 );
+					pGPC->WriteCOMPOOL_SS( SCP_DLRDOT, 0.0f );
 					break;
 				/*case 3:
 					break;*/
+				/*case 4:
+					break;*/
 				default:
+					pGPC->DMC_MAC( 3, D_DEU_NUMBER() );// ILLEGAL ENTRY
 					return;
 			}
 		}
@@ -205,7 +212,6 @@ namespace dps
 		pGPC->SCHEDULE( "EntryGuidance" );
 		pGPC->SCHEDULE( "TWO_AX_RHC_SOP" );
 		pGPC->SCHEDULE( "AerojetDAP" );
-		pGPC->SCHEDULE( "MPS_ATVC_CMD_SOP" );
 		pGPC->SCHEDULE( "RPTA_SOP" );
 		pGPC->SCHEDULE( "SBTC_SOP" );
 		pGPC->SCHEDULE( "BF_Slew_SOP" );
@@ -229,6 +235,7 @@ namespace dps
 		pGPC->CANCEL( "ENT_DIP" );
 		pGPC->CANCEL( "OMS_RM" );
 		pGPC->CANCEL( "OMS_TVC_Command_SOP" );
+		pGPC->CANCEL( "MPS_ATVC_CMD_SOP" );
 		return;
 	}
 
@@ -246,7 +253,10 @@ namespace dps
 
 	void GNC3_OPS_Mode_5_Block_1::Input( void )
 	{
-		// TODO
+		if (KEY() == ITEM())
+		{
+			pGPC->DMC_MAC( 3, D_DEU_NUMBER() );// ILLEGAL ENTRY
+		}
 		return;
 	}
 
@@ -352,6 +362,7 @@ namespace dps
 		SCHEDULE( "RCS_ACT_LT" );
 		SCHEDULE( "SPI_PROC" );
 		SCHEDULE( "MEDSFCGNCXFER" );
+		SCHEDULE( "MPS_ATVC_CMD_SOP" );
 		return;
 	}
 
@@ -371,7 +382,6 @@ namespace dps
 		CANCEL( "ENT_SITE_LOOKUP" );
 		CANCEL( "ATT_PROC" );
 		CANCEL( "HYD_SYS_SOP" );
-		CANCEL( "MPS_ATVC_CMD_SOP" );
 		CANCEL( "VentCntlSeq" );
 		CANCEL( "GAX" );
 		CANCEL( "AMI_PROC" );

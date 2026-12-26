@@ -25,7 +25,7 @@ namespace dps
 		return;
 	}
 
-	void ASG_CYCLIC_UPDATE::OnPreStep( double simt, double simdt, double mjd )
+	void ASG_CYCLIC_UPDATE::OnPostStep( double simt, double simdt, double mjd )
 	{
 		if (timer1ena)
 		{
@@ -35,14 +35,7 @@ namespace dps
 
 			if ((mt >= alarmt) && (timer1before == true))
 			{
-				const char* CRTMSG_TIMETONE = "    TIME       TONE";
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_TIMETONE, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 14, 0 );// TIME TONE
 
 				timer1ena = false;
 				timer1before = false;
@@ -57,14 +50,7 @@ namespace dps
 
 			if ((mt >= alarmt) && (timer2before == true))
 			{
-				const char* CRTMSG_TIMETONE = "    TIME       TONE";
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_TIMETONE, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 14, 0 );// TIME TONE
 
 				timer2ena = false;
 				timer2before = false;

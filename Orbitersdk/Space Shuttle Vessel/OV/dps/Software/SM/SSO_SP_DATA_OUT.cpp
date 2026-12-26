@@ -26,12 +26,6 @@ ensure a timely stop of door or latch motion if the crew sees something
 going wrong by having to run SSO at a faster rate than 0.52 Hz.
 */
 
-	// major field = 3 + 1(space) + 10 + 1(space)
-	// minor field = 4
-	const char* CRTMSG_PBDSEQFAIL = "    PBD SEQ FAIL   ";
-	const char* CRTMSG_PBDCONFIG = "    PBD CONFIG     ";
-
-
 	// SSB applicable bit masks
 	constexpr unsigned short SBB_ABM_PF01_OUTPUT_1 = 0xFF80;
 	constexpr unsigned short SBB_ABM_PF01_OUTPUT_2 = 0xFFC0;
@@ -148,23 +142,11 @@ going wrong by having to run SSO at a faster rate than 0.52 Hz.
 		{
 			if (((CSSB_CUR_ANN & 0x0040) != 0) && ((CSSB_PREV_ANN & 0x0040) == 0))
 			{
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_PBDSEQFAIL, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 101, 0 );// PBD SEQ FAIL
 			}
 			if (((CSSB_CUR_ANN & 0x0080) != 0) && ((CSSB_PREV_ANN & 0x0080) == 0))
 			{
-				unsigned int j = ReadCOMPOOL_IS( SCP_FAULT_IN_IDX );
-				if (j < 5)
-				{
-					WriteCOMPOOL_AC( SCP_FAULT_IN_MSG, j, CRTMSG_PBDCONFIG, 5, 19 );
-					WriteCOMPOOL_AIS( SCP_FAULT_IN_CWCLASS, j, 3, 5 );
-					WriteCOMPOOL_IS( SCP_FAULT_IN_IDX, ++j );
-				}
+				DMC_MAC( 100, 0 );// PBD CONFIG
 			}
 
 			WriteCOMPOOL_IS( SCP_CSSB_PREV_ANN, CSSB_CUR_ANN );

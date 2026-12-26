@@ -35,6 +35,7 @@ namespace dps
 	class AVVI_PROC:public SimpleGPCSoftware
 	{
 		private:
+			bool first_pass;
 			float LAST_ALT;
 			float LAST_H_DOT;
 

@@ -5,7 +5,8 @@
 namespace dps
 {
 	MEDSFCGNCXFER::MEDSFCGNCXFER( SimpleGPCSystem *_gpc ):SimpleGPCSoftware( _gpc, "MEDSFCGNCXFER" ),
-		LAST_ROLL_SW(0), LAST_CDI_SCALE(0), LAST_D_AZ(0), LAST_D_INCL(0), LAST_MEDS_XTRK(0), LAST_XTRK_DEV(0), LAST_TGT_INCL(0)
+		LAST_ROLL_SW(0), LAST_CDI_SCALE(0), LAST_D_AZ(0), LAST_D_INCL(0), LAST_MEDS_XTRK(0), LAST_XTRK_DEV(0), LAST_TGT_INCL(0),
+		TAL_DECLARED_IN_103(0), ATO_DECLARED_IN_103(0)
 	{
 		return;
 	}
@@ -439,7 +440,7 @@ namespace dps
 		//// HSI Runway Range Label Processing
 		if (((TAL_ABORT_DECLARED == 1) && ((MEDS_MM == 103) || (MEDS_MM == 104))) || ((MEDS_MM == 601) || (MEDS_MM == 602) || (MEDS_MM == 603) || (MEDS_MM == 304) || (MEDS_MM == 305)))
 		{
-			char rw[5];
+			char rw[5] = {};
 			ReadCOMPOOL_C( SCP_SEL_SITE_ID, rw, 5 );
 
 			MEDS_P_RANGE_LABEL_CHAR1 = rw[0];
@@ -522,8 +523,6 @@ namespace dps
 
 
 		//// validity bit determination
-		unsigned short TAL_DECLARED_IN_103 = 0;
-		unsigned short ATO_DECLARED_IN_103 = 0;
 		// Major Mode Validity
 		switch (MEDS_MM)
 		{
@@ -1149,6 +1148,16 @@ namespace dps
 			sscanf_s( value, "%hu", &LAST_TGT_INCL );
 			return true;
 		}
+		else if (!_strnicmp( keyword, "TAL_DECLARED_IN_103", 20 ))
+		{
+			sscanf_s( value, "%hu", &TAL_DECLARED_IN_103 );
+			return true;
+		}
+		else if (!_strnicmp( keyword, "ATO_DECLARED_IN_103", 20 ))
+		{
+			sscanf_s( value, "%hu", &ATO_DECLARED_IN_103 );
+			return true;
+		}
 		else return false;
 	}
 
@@ -1161,6 +1170,8 @@ namespace dps
 		oapiWriteScenario_int( scn, "LAST_MEDS_XTRK", LAST_MEDS_XTRK );
 		oapiWriteScenario_int( scn, "LAST_XTRK_DEV", LAST_XTRK_DEV );
 		oapiWriteScenario_int( scn, "LAST_TGT_INCL", LAST_TGT_INCL );
+		oapiWriteScenario_int( scn, "TAL_DECLARED_IN_103", TAL_DECLARED_IN_103 );
+		oapiWriteScenario_int( scn, "ATO_DECLARED_IN_103", ATO_DECLARED_IN_103 );
 		return;
 	}
 }

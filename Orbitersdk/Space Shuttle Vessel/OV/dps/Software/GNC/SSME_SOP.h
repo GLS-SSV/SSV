@@ -44,6 +44,7 @@ Date         Developer
 2022/12/23   GLS
 2025/07/20   GLS
 2026/09/18   GLS
+2026/12/26   GLS
 ********************************************/
 /****************************************************************************
   This file is part of Space Shuttle Ultra
@@ -117,10 +118,6 @@ namespace dps
 			bool DCUSwitchVDTCommand[3];
 
 			unsigned short LastCommand[3];
-
-			bool ShutdownEnableCommandIssued[3];
-
-			unsigned short CommandedThrottle;
 
 			double last_priTREF[3];
 			double last_secTREF[3];

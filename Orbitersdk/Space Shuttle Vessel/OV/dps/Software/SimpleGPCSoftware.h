@@ -51,6 +51,7 @@ Date         Developer
 2025/07/20   GLS
 2025/01/14   GLS
 2026/09/18   GLS
+2026/12/26   GLS
 ********************************************/
 #ifndef _SIMPLEGPCSOFTWARE_H_
 #define _SIMPLEGPCSOFTWARE_H_
@@ -488,6 +489,12 @@ protected:
 	inline double ReadClock()
 	{
 		return pGPC->ReadClock();
+	}
+
+	inline void DMC_MAC( const unsigned short DMA_I, const unsigned short DMA_D )
+	{
+		pGPC->DMC_MAC( DMA_I, DMA_D );
+		return;
 	}
 };
 

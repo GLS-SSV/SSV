@@ -218,7 +218,6 @@
     <ClCompile Include="dps\Software\GNC\ADTA_RM.cpp" />
     <ClCompile Include="dps\Software\GNC\ADTA_SOP.cpp" />
     <ClCompile Include="dps\Software\GNC\AMI_PROC.cpp" />
-    <ClCompile Include="dps\Software\GNC\AnnunciationSupport.cpp" />
     <ClCompile Include="dps\Software\GNC\ASCENT_UPP.cpp" />
     <ClCompile Include="dps\Software\GNC\ASC_ADI_PROC.cpp" />
     <ClCompile Include="dps\Software\GNC\ASC_SITE_LOOKUP.cpp" />
@@ -267,7 +266,6 @@
     <ClCompile Include="dps\Software\SM\SSD_SP_DATA_ACQ.cpp" />
     <ClCompile Include="dps\Software\SM\SSO_SP_DATA_OUT.cpp" />
     <ClCompile Include="dps\Software\SM\SSP_EXEC.cpp" />
-    <ClCompile Include="dps\Software\SM\SystemsServicesAnnunciation.cpp" />
     <ClCompile Include="eva_docking\APDS_Avionics.cpp" />
     <ClCompile Include="dps\Software\UserInterfaceControl.cpp" />
     <ClCompile Include="ExternalLight.cpp" />
@@ -559,7 +557,6 @@
     <ClInclude Include="dps\Software\GNC\ADTA_RM.h" />
     <ClInclude Include="dps\Software\GNC\ADTA_SOP.h" />
     <ClInclude Include="dps\Software\GNC\AMI_PROC.h" />
-    <ClInclude Include="dps\Software\GNC\AnnunciationSupport.h" />
     <ClInclude Include="dps\Software\GNC\ASCENT_UPP.h" />
     <ClInclude Include="dps\Software\GNC\ASC_ADI_PROC.h" />
     <ClInclude Include="dps\Software\GNC\ASC_SITE_LOOKUP.h" />
@@ -608,7 +605,6 @@
     <ClInclude Include="dps\Software\SM\SSD_SP_DATA_ACQ.h" />
     <ClInclude Include="dps\Software\SM\SSO_SP_DATA_OUT.h" />
     <ClInclude Include="dps\Software\SM\SSP_EXEC.h" />
-    <ClInclude Include="dps\Software\SM\SystemsServicesAnnunciation.h" />
     <ClInclude Include="eva_docking\APDS_Avionics.h" />
     <ClInclude Include="dps\Software\UserInterfaceControl.h" />
     <ClInclude Include="ExternalLight.h" />

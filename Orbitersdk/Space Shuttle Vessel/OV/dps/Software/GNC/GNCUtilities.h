@@ -66,20 +66,27 @@ namespace dps
 	VECTOR3 GEODETIC_TO_EF(double LAT_GEOD, double LON, double ALT);
 	//Conversion of a matrix to a Quaternion
 	void MAT_TO_QUAT(MATRIX3 M, double &QS, VECTOR3 &QV);
+	VECTOR4 MAT_TO_QUAT( const MATRIX3& M );
 	//Return quaternion from local orbital to M50 frame given position and velocity vectors
 	void RV_TO_QLVLH(VECTOR3 XR, VECTOR3 XV, double &QS, VECTOR3 &QV);
+	VECTOR4 RV_TO_QLVLH( const VECTOR3& XR, const VECTOR3& XV );
 	//Perform coordinate transformation using quaternion
 	VECTOR3 QUAT_XFORM(double QBAS, VECTOR3 QBAV, VECTOR3 W_A);
 	//Product of two quaternions
 	void QUAT_MULT(double Q1S, VECTOR3 Q1V, double Q2S, VECTOR3 Q2V, double &Q3S, VECTOR3 &Q3V);
+	VECTOR4 QUAT_MULT( const VECTOR4& Q1, const VECTOR4& Q2 );
 	//Extract ADI angles from quaternion
 	void QUAT_TO_ADI_ANG(double XQS, VECTOR3 XQV, double &XPITCHSINE, double &XPITCHCOS, double &XYAWSINE, double &XYAWCOS, double &XROLLSINE, double &XROLLCOS, bool &XFLAG);
+
+	void QUAT_TO_EULER( const VECTOR4& XQ, double& XPSI, double& XTHETA, double& XPHI, double& XSINTH, double& XCOSTH, double& XSINPHI, double& XCOSPHI );
 
 
 	// common modules
 	float DEADBAND( const float INPUT, const float DB );
 	void HYSTER_1( short& OUTPUT, const float INPUT, const float HI, const float LO );
 	void HYSTER_2( bool& OUTPUT, const float INPUT, const float HI, const float LO );
+	//void FADER( const float X, float& XF, short& NFADE_X, float& BR_XF );
+	void FADER( const float X, float& XF, float& NFADE_X, float& BR_XF, const float dNFADE );
 
 
 	class GNCUtilities : public SimpleGPCSoftware

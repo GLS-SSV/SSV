@@ -195,26 +195,59 @@ namespace dps
 
 				if (DMMV_BYPASS == 0)
 				{
-					DMMV_NEW_FRZ = (WD_1 & 0x0010) >> 4;
+					unsigned short mask = 1 << (deu - 1);
+					DMMV_NEW_FRZ = (DMMV_NEW_FRZ & ~mask) | ((WD_1 & 0x0010) >> 4) << (deu - 1);
 
-					if (DMMV_NEW_FRZ != DMMV_OLD_FRZ)
+					if ((DMMV_NEW_FRZ & mask) != (DMMV_OLD_FRZ & mask))
 					{
-						// TODO 405.6
+						SCP_DIT dit;
+						ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_DIT, deu, &dit, sizes_DIT, pos_DIT, cnt_DIT, 4 );
+
+						dit.CZ1V_D_DIT_KYBD_MSG[0] = 0x12;// DEU_GPC_KEY_CODE_SPEC
+						dit.CZ1V_D_DIT_KYBD_MSG[1] = (DMMV_NEW_FRZ & mask) ? 1 : 0;
+						dit.CZ1V_D_NUMOFKEYS = 2;
+
+						WriteCOMPOOL_ASTRUCT( SCP_CZ1V_D_DIT, deu, &dit, sizes_DIT, pos_DIT, cnt_DIT, 4 );
+
+						WriteCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY, ReadCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY ) | (0x1000 >> (deu - 1)) );
+						WriteCOMPOOL_IS( SCP_CZ1E_D_MCDS_EVENT, 1 );
+
+						DMMV_OLD_FRZ = (DMMV_OLD_FRZ & ~mask) | (DMMV_NEW_FRZ & mask);
+
+						oapiWriteLogV( "(SSV_OV) [INFO] DK %d -> GPC %d: freeze: %d", deu, ReadCOMPOOL_IS( SCP_TFCMID ), dit.CZ1V_D_DIT_KYBD_MSG[1] );
 					}
 
 					if ((WD_1 & 0x0008) == 0)// keyboard message not present
 					{
 						if (WD_1 & 0x0020)// ACK request
 						{
-							WriteCOMPOOL_IS( SCP_ACK_KEY, 1 );
+							SCP_DIT dit;
+							ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_DIT, deu, &dit, sizes_DIT, pos_DIT, cnt_DIT, 4 );
+
+							dit.CZ1V_D_DIT_KYBD_MSG[0] = 0x1C;// DEU_GPC_KEY_CODE_ACK
+							dit.CZ1V_D_NUMOFKEYS = 1;
+
+							WriteCOMPOOL_ASTRUCT( SCP_CZ1V_D_DIT, deu, &dit, sizes_DIT, pos_DIT, cnt_DIT, 4 );
+
+							WriteCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY, ReadCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY ) | (0x1000 >> (deu - 1)) );
+							WriteCOMPOOL_IS( SCP_CZ1E_D_MCDS_EVENT, 1 );
+
+							oapiWriteLogV( "(SSV_OV) [INFO] DK %d -> GPC %d: A", deu, ReadCOMPOOL_IS( SCP_TFCMID ) );
 						}
 						else if (WD_1 & 0x0800)// MSG RESET request
 						{
-							WriteCOMPOOL_IS( SCP_MSGRESET_KEY, 1 );
-							// reset illegal entry
-							unsigned int illegalentryfault = ReadCOMPOOL_IS( SCP_ILLEGAL_ENTRY_FAULT );
-							illegalentryfault &= ~(1 << (deu - 1));
-							WriteCOMPOOL_IS( SCP_ILLEGAL_ENTRY_FAULT, illegalentryfault );
+							SCP_DIT dit;
+							ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_DIT, deu, &dit, sizes_DIT, pos_DIT, cnt_DIT, 4 );
+
+							dit.CZ1V_D_DIT_KYBD_MSG[0] = 0x1D;// DEU_GPC_KEY_CODE_MSGRESET
+							dit.CZ1V_D_NUMOFKEYS = 1;
+
+							WriteCOMPOOL_ASTRUCT( SCP_CZ1V_D_DIT, deu, &dit, sizes_DIT, pos_DIT, cnt_DIT, 4 );
+
+							WriteCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY, ReadCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY ) | (0x1000 >> (deu - 1)) );
+							WriteCOMPOOL_IS( SCP_CZ1E_D_MCDS_EVENT, 1 );
+
+							oapiWriteLogV( "(SSV_OV) [INFO] DK %d -> GPC %d: MR", deu, ReadCOMPOOL_IS( SCP_TFCMID ) );
 						}
 
 						// TODO DEU poll flag = 1
@@ -244,17 +277,35 @@ namespace dps
 			// DEU Equivalent
 			if (((WD_1 >> 5) & 1) == 1)// ACK request
 			{
-				WriteCOMPOOL_IS( SCP_ACK_KEY, 1 );
+				SCP_DIT dit;
+				ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_DIT, deu, &dit, sizes_DIT, pos_DIT, cnt_DIT, 4 );
+
+				dit.CZ1V_D_DIT_KYBD_MSG[0] = 0x1C;// DEU_GPC_KEY_CODE_ACK
+				dit.CZ1V_D_NUMOFKEYS = 1;
+
+				WriteCOMPOOL_ASTRUCT( SCP_CZ1V_D_DIT, deu, &dit, sizes_DIT, pos_DIT, cnt_DIT, 4 );
+
+				WriteCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY, ReadCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY ) | (0x1000 >> (deu - 1)) );
+				WriteCOMPOOL_IS( SCP_CZ1E_D_MCDS_EVENT, 1 );
+
+				oapiWriteLogV( "(SSV_OV) [INFO] DK %d -> GPC %d: A", deu, ReadCOMPOOL_IS( SCP_TFCMID ) );
 
 				// TODO DEU poll flag = 1
 			}
 			else if (((WD_1 >> 11) & 1) == 1)// MSG RESET request
 			{
-				WriteCOMPOOL_IS( SCP_MSGRESET_KEY, 1 );
-				// reset illegal entry
-				unsigned int illegalentryfault = ReadCOMPOOL_IS( SCP_ILLEGAL_ENTRY_FAULT );
-				illegalentryfault &= ~(1 << (deu - 1));
-				WriteCOMPOOL_IS( SCP_ILLEGAL_ENTRY_FAULT, illegalentryfault );
+				SCP_DIT dit;
+				ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_DIT, deu, &dit, sizes_DIT, pos_DIT, cnt_DIT, 4 );
+
+				dit.CZ1V_D_DIT_KYBD_MSG[0] = 0x1D;// DEU_GPC_KEY_CODE_MSGRESET
+				dit.CZ1V_D_NUMOFKEYS = 1;
+
+				WriteCOMPOOL_ASTRUCT( SCP_CZ1V_D_DIT, deu, &dit, sizes_DIT, pos_DIT, cnt_DIT, 4 );
+
+				WriteCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY, ReadCOMPOOL_IS( SCP_CZ1B_D_DIT_MSG_READY ) | (0x1000 >> (deu - 1)) );
+				WriteCOMPOOL_IS( SCP_CZ1E_D_MCDS_EVENT, 1 );
+
+				oapiWriteLogV( "(SSV_OV) [INFO] DK %d -> GPC %d: MR", deu, ReadCOMPOOL_IS( SCP_TFCMID ) );
 
 				// TODO DEU poll flag = 1
 			}
@@ -333,8 +384,8 @@ namespace dps
 					//CZ1V_D_DIT_KYBD_MSG = 12;
 
 					unsigned short ICC_Message[2];
-					ICC_Message[0] = 2;// msg size
-					ICC_Message[0] |= 24 << 8;// msg index
+					ICC_Message[0] = 24;// msg index
+					ICC_Message[0] |= 2 << 8;// msg size
 					ICC_Message[1] = DMMV_MF_NEW[deu - 1];// MF
 					ICC_Message[1] |= deu << 2;// DEU
 					// TODO loop

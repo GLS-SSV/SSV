@@ -45,9 +45,9 @@ C	1/2 Hrs Of GPC GMT
 C	GE & DK Data Path Indications
 	1 CZ2B_DK_GSE_DP INTEGER SINGLE,
 C	Major Function Display Code
-	1 CZ2V_MF_DPS INTEGER DOUBLE,
+	1 CZ2V_MF_DPS ARRAY(2) INTEGER SINGLE,
 C	OPS Display Code
-	1 CZ2B_OPS_DPS INTEGER DOUBLE,
+	1 CZ2B_OPS_DPS ARRAY(2) INTEGER SINGLE,
 C	Data Path Status:
 C	1st HWD - Primary + SRB
 C	2nd HWD - Secondary + MCIU
@@ -81,7 +81,11 @@ C	6 - Message Line Ready For Output To The DEU
 C	9 - Display Processed
 C	10 - Fault Message Update In Progress
 C	11 - Perform Time Conversion For The Corresponding Fault Message
-	1 CDMB_MAT_CRT_STAT INTEGER SINGLE;
+	1 CDMB_MAT_CRT_STAT INTEGER SINGLE,
+C	Buffer For Fault Message Line Contents
+	1 CDMV_MAT_MSG_LINE_BUF ARRAY(35) INTEGER SINGLE,
+C	Time Field For Fault Message Line Time Parameter
+	1 CDMV_MAT_TIME INTEGER DOUBLE;
 C
 C
 C	STRUCTURE for Computer CRT Assignment Table
@@ -899,26 +903,6 @@ C	Commfault counters
 	DECLARE COMMFAULT_WORD_COUNTER_9 INTEGER DOUBLE;
 	DECLARE COMMFAULT_WORD_COUNTER_10 INTEGER DOUBLE;
 C
-C	Fault input buffer
-	DECLARE FAULT_IN_IDX INTEGER SINGLE;
-	DECLARE FAULT_IN_CWCLASS ARRAY(5) INTEGER SINGLE;
-	DECLARE FAULT_IN_MSG ARRAY(5) CHARACTER(19);
-C	Fault display buffer
-	DECLARE FAULT_DISPBUF ARRAY(15) CHARACTER(43);
-	DECLARE FAULT_DISPBUF_CNT INTEGER SINGLE;
-	DECLARE FAULT_DISPBUF_CLEAR INTEGER SINGLE;
-C	Fault message buffer indicator
-	DECLARE FAULT_MSG_BUF_IND INTEGER SINGLE;
-C	Fault message line buffer
-	DECLARE FAULT_MSG_LINE CHARACTER(43);
-C	Fault message line state (0 = empty, 1 = flashing, 2 = static)
-	DECLARE FAULT_MSG_LINE_STATE INTEGER SINGLE;
-C	Illegal Entry indication for each CRT
-	DECLARE ILLEGAL_ENTRY_FAULT INTEGER SINGLE;
-C
-	DECLARE ACK_KEY INTEGER SINGLE;
-	DECLARE MSGRESET_KEY INTEGER SINGLE;
-C
 C	DEU poll responses
 C	1-16 - DEU 1
 C	17-32 - DEU 2
@@ -940,6 +924,10 @@ C
 C	DEU Number
 	DECLARE DMC_DIT_INDEX INTEGER SINGLE;
 C
+C	Flag (=0, Disabled) To Clear Scratch Pad Line Upon Output Of A New Display
+C	HACK confliting indications of use, so made 0 = clear SPL, 1 = don't clear SPL
+	DECLARE DMC_CLEAR_SPL INTEGER SINGLE;
+C
 C	Keyboard_Message_Ready_Event
 	DECLARE CZ1E_D_MCDS_EVENT INTEGER SINGLE;
 C
@@ -951,6 +939,95 @@ C	MACT_Service_Request_Ready_Events
 C
 C	duration of SM tone [s]
 	DECLARE SM_TONE_DURATION INTEGER SINGLE;
+C
+C
+C
+C	Annunciation COMPOOL
+C	STRUCTURE Application Interface Table
+	STRUCTURE AIT:
+C	Indication That Tone Is Currently Being Driven
+	1 CDL_TONE_IND INTEGER SINGLE,
+C	Indication That An Error Has Been Annunciated, Monitored By The SM Application Before Reannunciating Any I/O Faults
+	1 CDL_RECEIVE INTEGER SINGLE,
+C	Indication Of Keyboard Entry Of Acknowledge Key
+	1 CDL_REQUEST INTEGER SINGLE,
+C	Indication Of Keyboard Entry Of Message Reset Key
+	1 CDL_MSG INTEGER SINGLE,
+C	Indication That Class 2 Command Sequence Is Active
+	1 CDL_CMD_SEQ INTEGER SINGLE,
+C	Alert Tone Duration (Number of SSIP Cycles Tone Should Be Driven)
+C	HACK saving time in seconds
+	1 CDL_LAP_LIMIT INTEGER SINGLE,
+C	Cycle Counter For Tone
+C	HACK changed to float, and saving time in seconds
+	1 CDL_LAP_COUNT SCALAR SINGLE,
+C	Decrement Value For Tone Cycle Counter
+C	HACK changed to float, and saving time in seconds
+	1 CDL_LAP_DEC SCALAR SINGLE,
+C	Cycle Counter for Scan Routine
+	1 CDL_SCAN_COUNT INTEGER SINGLE,
+C	Scan Routine Decrement Value
+	1 CDL_SCAN_DEC INTEGER SINGLE;
+C	FSP Interlock Time In SSIP Cycles
+C	1 CDL_INTERLOCK INTEGER SINGLE;
+C
+C	STRUCTURE Light And Alarm Matrix
+	STRUCTURE LAM:
+C	Number Of Alarms Being Commanded Via FP1
+C	1 CDL_LAM_NUM_ALARMS_FP1 INTEGER SINGLE,
+C	HACK extended to fit current signals
+C	Indication Of Lights And Tones To Be Turned Off/On
+C	Bit 1 of LAM_ALARMS. Indicates The Alert Tone Is To Be Processed
+C	Bit 2 of LAM_ALARMS. Indicates That Class 3 Alarms Are To Be Enabled
+C	Bits 3-17 of LAM_ALARMS. These Are The Class 2 Alarms (Except The Backup C&W) That Are To Be Driven. The Bits Are Mapped As Follows:
+C	Bit 3 - Class 2, Ind 1 (FCS SATURATION)
+C	Bit 4 - Class 2, Ind 2 (IMU)
+C	Bit 5 - Class 2, Ind 3 (RGA/ACCEL)
+C	Bit 6 - Class 2, Ind 4 (LEFT RHC)
+C	Bit 7 - Class 2, Ind 5 (RIGHT/AFT RHC)
+C	Bit 8 - Class 2, Ind 6 (FCS CHANNEL)
+C	Bit 9 - Class 2, Ind 7 (AIR DATA)
+C	Bit 10 - Class 2, Ind 8 (RCS JET)
+C	Bit 11 - Class 2, Ind 9 (FWD RCS)
+C	Bit 12 - Class 2, Ind 10 (LEFT RCS)
+C	Bit 13 - Class 2, Ind 11 (RIGHT RCS)
+C	Bit 14 - Class 2, Ind 12 (OMS TVC)
+C	Bit 15 - Class 2, Ind 13 (LEFT OMS)
+C	Bit 16 - Class 2, Ind 14 (RIGHT OMS)
+C	Bit 17 - Class 2, Ind 15 (PAYLOAD CAUTION)
+C	Bit 18 of LAM_ALARMS. Indicates That The SM Backup C&W Indicator Is To Be Enabled
+	1 CDL_LAM_ALARMS INTEGER DOUBLE,
+C	Mapping of Class 2 Alarms To Be Turned On In The Next Light And Alarm Cycle. LAM_ALARMS3 Is Mapped Like LAM_ALARMS (I.E., There Is A Bit By Bit Correspondence Between LAM_ALARMS And LAM_ALARMS3
+	1 CDL_LAM_ALARMS3 INTEGER DOUBLE;
+C	
+C	STRUCTURE Fault Summary Page
+C	HACK saving text instead of FCWs
+	STRUCTURE FAULT_SUMMARY_PAGE:
+	1 MAJORFIELD CHARACTER(14),
+	1 MINORFIELD CHARACTER(4),
+	1 CW CHARACTER(1),
+	1 GPCID CHARACTER(5);
+C
+C
+C	Indicator Used To Invoke Fault Message Scan For Processing Fault Messages
+	DECLARE CDL_MSG_BIT INTEGER SINGLE;
+C
+C	Provides Communication Between L/A Processing Cycles & Between L/A Proc And UI/Applications Modules
+	DECLARE CDL_AIT AIT-STRUCTURE;
+C	Lights and Alarms Indicators Used For Determining Which Alarm Is To Be Enabled With The Corresponding Fault Message
+	DECLARE CDL_LAM LAM-STRUCTURE;
+C
+C	Event Used To Invoke The Light & Alarm Processor
+	DECLARE CDL_LAP_EVT INTEGER SINGLE;
+C
+C	Fault Summary Page Buffer Area
+C	HACK changed from 20 to 15 copies
+	DECLARE CDL_FAULT_SUMMARY_PAGE FAULT_SUMMARY_PAGE-STRUCTURE(15);
+C	Mission Elapsed Time Associated With Each Fault Message Being Displayed On The Fault Summary Page Display
+C	HACK changed from 20 to 15 copies
+	DECLARE CDL_FAULT_SUMMARY_TIME ARRAY(15) INTEGER DOUBLE;
+C
+C
 C
 C	outputs to EIUs
 	DECLARE EIU_1_CMD INTEGER SINGLE;
@@ -2787,6 +2864,8 @@ C	speedbrake command [deg]
 	DECLARE DSBC SCALAR SINGLE;
 C	NWS command [deg]
 	DECLARE DNWC SCALAR SINGLE;
+C	(HACK should be internal to Aerojet DAP) Speed brake increment [deg]
+	DECLARE DEL_DSBPC SCALAR SINGLE;
 C
 C
 C	GRTLS Aerojet DAP outputs
@@ -4306,6 +4385,10 @@ C	low mass RW to HAC distance (with X_ZERO = 7500) (V96U8678C) [ft]
 	DECLARE X_HAC_LOW_MASS SCALAR SINGLE;
 C	high mass RW to HAC distance (with X_ZERO = 7500) (V96U8679C) [ft]
 	DECLARE X_HAC_HIGH_MASS SCALAR SINGLE;
+C	(V96U8739C) [fps]
+	DECLARE V_DEFAULT SCALAR SINGLE;
+C	(V96U8740C) [deg]
+	DECLARE DTHT SCALAR SINGLE;
 C	MECO throttle command for 2 SSME's (V96U9261C) [pct]
 	DECLARE K_CO_MAX INTEGER SINGLE;
 C	Slap–down speed switch (V96U9372C) [fps]
@@ -4893,6 +4976,8 @@ C	Nominal nozzle yaw bias (V97U2325C) [deg]
 	DECLARE YAW_BIAS_NOM SCALAR SINGLE;
 C	Speed brake closed position command (V97U2425C) [deg]
 	DECLARE DSB_CLOSED SCALAR SINGLE;
+C	Fade time for speed brake closing (V97U2431C) [1]
+	DECLARE NFADE_DSBCLOSE_NOM SCALAR SINGLE;
 C	Speed brake biased position for slew check (V97U2441C) [deg]
 	DECLARE DSB_BIAS_SLEW SCALAR SINGLE;
 C	COMP SCALE FACTOR-AFT RHC PITCH (V97U3430C) [deg/vdc]
@@ -5223,10 +5308,80 @@ C	[AU/ft]
 C	1 - (V97U6946C)
 C	2 - (V97U6947C)
 	DECLARE YSCALE ARRAY(2) SCALAR SINGLE;
+C	1,1 - [deg] (V97U6948C)
+C	1,2 - [deg/fps] (V97U6949C)
+C	1,3 - [deg] (V97U6950C)
+C	1,4 - [1] (V97U6951C)
+C	1,5 - [s/ft] (V97U6952C)
+C	2,1 - [deg] (V97U6953C)
+C	2,2 - [deg/fps] (V97U6954C)
+C	2,3 - [deg] (V97U6955C)
+C	2,4 - [1] (V97U6956C)
+C	2,5 - [s/ft] (V97U6957C)
+C	3,1 - [deg] (V97U6958C)
+C	3,2 - [deg/fps] (V97U6959C)
+C	3,3 - [deg] (V97U6960C)
+C	3,4 - [1] (V97U6961C)
+C	3,5 - [s/ft] (V97U6962C)
+C	4,1 - [deg] (V97U6963C)
+C	4,2 - [deg/fps] (V97U6964C)
+C	4,3 - [deg] (V97U6965C)
+C	4,4 - [1] (V97U6966C)
+C	4,5 - [s/ft] (V97U6967C)
+	DECLARE THETA_A ARRAY(4,5) SCALAR SINGLE;
+C	1,1 - [deg] (V97U6968C)
+C	1,2 - [deg/fps] (V97U6969C)
+C	1,3 - [deg] (V97U6970C)
+C	1,4 - [1] (V97U6971C)
+C	1,5 - [s/ft] (V97U6972C)
+C	2,1 - [deg] (V97U6973C)
+C	2,2 - [deg/fps] (V97U6974C)
+C	2,3 - [deg] (V97U6975C)
+C	2,4 - [1] (V97U6976C)
+C	2,5 - [s/ft] (V97U6977C)
+C	3,1 - [deg] (V97U6978C)
+C	3,2 - [deg/fps] (V97U6979C)
+C	3,3 - [deg] (V97U6980C)
+C	3,4 - [1] (V97U6981C)
+C	3,5 - [s/ft] (V97U6982C)
+C	4,1 - [deg] (V97U6983C)
+C	4,2 - [deg/fps] (V97U6984C)
+C	4,3 - [deg] (V97U6985C)
+C	4,4 - [1] (V97U6986C)
+C	4,5 - [s/ft] (V97U6987C)
+	DECLARE THETA_B ARRAY(4,5) SCALAR SINGLE;
+C	(V97U6989C) [deg]
+	DECLARE DPDV SCALAR SINGLE;
+C	VERT SIT DIP [ft/ft]
+C	1 - (V97U6992C)
+C	2 - (V96U9527C)
+	DECLARE EDRS2 ARRAY(2) SCALAR SINGLE;
+C	[ft]
+C	1 - (V97U7003C)
+C	2 - (V96U9528C)
+	DECLARE ES_C12 ARRAY(2) SCALAR SINGLE;
+C	(V97U7004C) [deg]
+	DECLARE PITCH_MAX SCALAR SINGLE;
+C	(V97U7005C) [deg]
+	DECLARE PITCH_MIN SCALAR SINGLE;
 C	(V97U7006C) [ft]
 	DECLARE RMEPMIN SCALAR SINGLE;
 C	(HACK changed name from RMINST due to collision) (V97U7007C) [ft]
 	DECLARE RMINST_DIP SCALAR SINGLE;
+C	(V97U7009C) [fps]
+	DECLARE VB SCALAR SINGLE;
+C	(V97U7010C) [fps]
+	DECLARE VD SCALAR SINGLE;
+C	(V97U7011C) [fps]
+	DECLARE V1 SCALAR SINGLE;
+C	(V97U7012C) [fps]
+	DECLARE V2 SCALAR SINGLE;
+C	(V97U7013C) [fps]
+	DECLARE V3 SCALAR SINGLE;
+C	(V97U7014C) [slugs]
+	DECLARE WT_DENOM SCALAR SINGLE;
+C	(V97U7015C) [slugs]
+	DECLARE WT_NOM SCALAR SINGLE;
 C	(V97U7016C) [AU]
 	DECLARE YMAX SCALAR SINGLE;
 C	(V97U7017C) [AU]
@@ -7176,17 +7331,6 @@ C	[s]
 C
 C
 C
-C
-C	VERT SIT DIP
-C	[ft/ft]
-C	1 - (V97U6992C)
-C	2 - (V96U9527C)
-	DECLARE EDRS2 ARRAY(2) SCALAR SINGLE;
-C
-C	[ft]
-C	1 - (V97U7003C)
-C	2 - (V96U9528C)
-	DECLARE ES_C12 ARRAY(2) SCALAR SINGLE;
 C
 C
 C

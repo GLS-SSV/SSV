@@ -61,11 +61,11 @@ namespace dps
 				WriteCOMPOOL_IS( SCP_CZ2V_REC_XERR, 100 );
 
 				SCP_MACT CZ1V_D_MACT;
-				ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, ReadCOMPOOL_IS( SCP_CZ2V_REC_DEU ), &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
+				ReadCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, 1/*ReadCOMPOOL_IS( SCP_CZ2V_REC_DEU )*/, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
 				CZ1V_D_MACT.CZ1B_D_FLAGS |= 0x0010;
-				WriteCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, ReadCOMPOOL_IS( SCP_CZ2V_REC_DEU ), &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
+				WriteCOMPOOL_ASTRUCT( SCP_CZ1V_D_MACT, 1/*ReadCOMPOOL_IS( SCP_CZ2V_REC_DEU )*/, &CZ1V_D_MACT, sizes_MACT, pos_MACT, cnt_MACT, 4 );
 
-				WriteCOMPOOL_AIS( SCP_CZ1E_D_MACT_EVTS, ReadCOMPOOL_IS( SCP_CZ2V_REC_DEU ), 1, 4 );
+				WriteCOMPOOL_AIS( SCP_CZ1E_D_MACT_EVTS, 1/*ReadCOMPOOL_IS( SCP_CZ2V_REC_DEU )*/, 1, 4 );
 
 				WriteCOMPOOL_IS( SCP_CDME_APP_SERVICE, 1 );
 			}
@@ -103,6 +103,10 @@ namespace dps
 				return false;
 		}
 
+		SCP_GST gst;
+		pGPC->ReadCOMPOOL_ASTRUCT( SCP_CZ2V_GST, pGPC->ReadCOMPOOL_IS( SCP_TFCMID ), &gst, sizes_GST, pos_GST, cnt_GST, 5 );
+		gst.CZ2V_MC = mc;
+		pGPC->WriteCOMPOOL_ASTRUCT( SCP_CZ2V_GST, pGPC->ReadCOMPOOL_IS( SCP_TFCMID ), &gst, sizes_GST, pos_GST, cnt_GST, 5 );
 		return true;
 	}
 }

@@ -212,7 +212,7 @@ namespace dps
 		{
 			unsigned int tmp = 0;
 			sscanf_s( value, "%u", &tmp );
-			if (tmp <= 1) PRIME_RUNWAY_INDEX = tmp;
+			if ((tmp == 1) || (tmp == 2)) PRIME_RUNWAY_INDEX = tmp;
 		}
 		/*else if  (!_strnicmp( keyword, "ALT_SITES_RESET_INH", 19 ))
 		{

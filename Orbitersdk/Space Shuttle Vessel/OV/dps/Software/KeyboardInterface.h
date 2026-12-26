@@ -60,10 +60,10 @@ namespace dps
 			explicit KeyboardInterface( SimpleGPCSystem* pGPC );
 			virtual ~KeyboardInterface( void );
 
-			void OnPreStep( double simt, double simdt, double mjd );
+			void OnPreStep( double simt, double simdt, double mjd ) override;
 
-			bool OnParseLine( const char* keyword, const char* value );
-			void OnSaveState( FILEHANDLE scn ) const;
+			bool OnParseLine( const char* keyword, const char* value ) override;
+			void OnSaveState( FILEHANDLE scn ) const override;
 	};
 }
 

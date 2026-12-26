@@ -134,16 +134,16 @@ namespace dps
 
 		vDFB.push_back( 2011 );
 		vDFB.push_back( 2021 );
-		vDFB.push_back( 18 );
-		vDFB.push_back( 19 );
-		vDFB.push_back( 20 );
-		vDFB.push_back( 21 );
-		vDFB.push_back( 22 );
-		vDFB.push_back( 23 );
-		vDFB.push_back( 25 );
-		vDFB.push_back( 33 );
-		vDFB.push_back( 34 );
-		vDFB.push_back( 55 );
+		vDFB.push_back( 180 );
+		vDFB.push_back( 190 );
+		vDFB.push_back( 200 );
+		vDFB.push_back( 210 );
+		vDFB.push_back( 220 );
+		vDFB.push_back( 230 );
+		vDFB.push_back( 250 );
+		vDFB.push_back( 330 );
+		vDFB.push_back( 340 );
+		vDFB.push_back( 550 );
 		return;
 	}
 
@@ -256,6 +256,7 @@ namespace dps
 	bool MC_2::OnParseLine( const char* keyword, const char* value )
 	{
 		unsigned short ustmp = 0;
+		float ftmp = 0.0f;
 
 		if (!_strnicmp( keyword, "MM_CODE_201", 11 ))
 		{
@@ -272,6 +273,46 @@ namespace dps
 			sscanf_s( value, "%hu", &ustmp );
 			if (ustmp <= 1) pGPC->WriteCOMPOOL_IS( SCP_OPS_2_INDICATOR, ustmp );
 		}
+		else if (!_strnicmp( keyword, "SOMSRPFDBK", 11 ))
+		{
+			sscanf_s( value, "%f", &ftmp );
+			pGPC->WriteCOMPOOL_SS( SCP_SOMSRPFDBK, ustmp );
+		}
+		else if (!_strnicmp( keyword, "SOMSRYFDBK", 11 ))
+		{
+			sscanf_s( value, "%f", &ftmp );
+			pGPC->WriteCOMPOOL_SS( SCP_SOMSRYFDBK, ustmp );
+		}
+		else if (!_strnicmp( keyword, "SOMSLPFDBK", 11 ))
+		{
+			sscanf_s( value, "%f", &ftmp );
+			pGPC->WriteCOMPOOL_SS( SCP_SOMSLPFDBK, ustmp );
+		}
+		else if (!_strnicmp( keyword, "SOMSLYFDBK", 11 ))
+		{
+			sscanf_s( value, "%f", &ftmp );
+			pGPC->WriteCOMPOOL_SS( SCP_SOMSLYFDBK, ustmp );
+		}
+		else if (!_strnicmp( keyword, "ROMSPDG", 8 ))
+		{
+			sscanf_s( value, "%hu", &ustmp );
+			if (ustmp <= 1) pGPC->WriteCOMPOOL_IS( SCP_ROMSPDG, ustmp );
+		}
+		else if (!_strnicmp( keyword, "ROMSYDG", 8 ))
+		{
+			sscanf_s( value, "%hu", &ustmp );
+			if (ustmp <= 1) pGPC->WriteCOMPOOL_IS( SCP_ROMSYDG, ustmp );
+		}
+		else if (!_strnicmp( keyword, "LOMSPDG", 8 ))
+		{
+			sscanf_s( value, "%hu", &ustmp );
+			if (ustmp <= 1) pGPC->WriteCOMPOOL_IS( SCP_LOMSPDG, ustmp );
+		}
+		else if (!_strnicmp( keyword, "LOMSYDG", 8 ))
+		{
+			sscanf_s( value, "%hu", &ustmp );
+			if (ustmp <= 1) pGPC->WriteCOMPOOL_IS( SCP_LOMSYDG, ustmp );
+		}
 		else return false;
 
 		return true;
@@ -282,6 +323,16 @@ namespace dps
 		oapiWriteScenario_int( scn, "MM_CODE_201", pGPC->ReadCOMPOOL_IS( SCP_MM_CODE_201 ) );
 		oapiWriteScenario_int( scn, "MM_202_FROM_MM_201_FLAG", pGPC->ReadCOMPOOL_IS( SCP_MM_202_FROM_MM_201_FLAG ) );
 		oapiWriteScenario_int( scn, "OPS_2_INDICATOR", pGPC->ReadCOMPOOL_IS( SCP_OPS_2_INDICATOR ) );
+
+		oapiWriteScenario_float( scn, "SOMSRPFDBK", pGPC->ReadCOMPOOL_SS( SCP_SOMSRPFDBK ) );
+		oapiWriteScenario_float( scn, "SOMSRYFDBK", pGPC->ReadCOMPOOL_SS( SCP_SOMSRYFDBK ) );
+		oapiWriteScenario_float( scn, "SOMSLPFDBK", pGPC->ReadCOMPOOL_SS( SCP_SOMSLPFDBK ) );
+		oapiWriteScenario_float( scn, "SOMSLYFDBK", pGPC->ReadCOMPOOL_SS( SCP_SOMSLYFDBK ) );
+
+		oapiWriteScenario_int( scn, "ROMSPDG", pGPC->ReadCOMPOOL_IS( SCP_ROMSPDG ) );
+		oapiWriteScenario_int( scn, "ROMSYDG", pGPC->ReadCOMPOOL_IS( SCP_ROMSYDG ) );
+		oapiWriteScenario_int( scn, "LOMSPDG", pGPC->ReadCOMPOOL_IS( SCP_LOMSPDG ) );
+		oapiWriteScenario_int( scn, "LOMSYDG", pGPC->ReadCOMPOOL_IS( SCP_LOMSYDG ) );
 		return;
 	}
 }

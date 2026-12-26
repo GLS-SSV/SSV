@@ -5,7 +5,7 @@
 #include "../SimpleGPCSystem.h"
 
 
-// INFO updated logic to 5 GPCs and 40 HWD buffer
+// INFO updated logic to 5 GPCs and 50 HWD buffer
 
 namespace dps
 {
@@ -38,7 +38,7 @@ namespace dps
 		DINB_BITVAL = DIN_ARRAY[0];
 		DIN_MSG_SIZE = (DINB_BITVAL & 0xFF00) >> 8;
 
-		if ((DIN_BUF_POINTER + DIN_MSG_SIZE) < 40)
+		if ((DIN_BUF_POINTER + DIN_MSG_SIZE) < 50)
 		{
 			DIN_MSG_INDEX = DINB_BITVAL & 0x007F;
 
@@ -88,7 +88,7 @@ namespace dps
 
 			DIN_MSG_SIZE = (DINB_BITVAL & 0xFF00) >> 8;
 
-			if ((DIN_BUF_POINTER + DIN_MSG_SIZE) < 40)
+			if ((DIN_BUF_POINTER + DIN_MSG_SIZE) < 50)
 			{
 				DIN_MSG_INDEX = DINB_BITVAL & 0x007F;
 

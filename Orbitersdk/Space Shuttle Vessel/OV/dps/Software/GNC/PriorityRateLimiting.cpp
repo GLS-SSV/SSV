@@ -13,6 +13,7 @@ Date         Developer
 2022/12/01   indy91
 2023/11/26   GLS
 2026/09/18   GLS
+2026/12/26   GLS
 ********************************************/
 #include "PriorityRateLimiting.h"
 #include <MathSSV.h>
@@ -66,14 +67,15 @@ namespace dps
 		WriteCOMPOOL_SS( SCP_DRPC, static_cast<float>(DRPC) );
 
 		double DSBPC = range( max(-9.9, DSBFB - (simdt * SPEEDBRAKE_CLOSE_RATE_0)), DSBC, min(98.6, DSBFB + (simdt * SPEEDBRAKE_OPEN_RATE_0)) );
-		//double SPEED_BRAKE_CMD0 = ReadCOMPOOL_SS( SCP_SPEED_BRAKE_CMD );
+		float DEL_DSBPC = static_cast<float>(ReadCOMPOOL_SS( SCP_DSBPC ) - DSBPC);
 		WriteCOMPOOL_SS( SCP_DSBPC, static_cast<float>(DSBPC) );
 
 		// calc speedbrake increment
-		/*if (!firstpass)// HACK don't calculate in first run as it will give a big value (previous command not being saved)
-			WriteCOMPOOL_SS( SCP_DSBPC, static_cast<float>(DSBC - SPEED_BRAKE_CMD0) );
-
-		firstpass = false;*/
+		if (!firstpass)// HACK don't calculate in first run as it will give a big value (previous command not being saved)
+		{
+			WriteCOMPOOL_SS( SCP_DEL_DSBPC, DEL_DSBPC );
+			firstpass = false;
+		}
 		return;
 	}
 }

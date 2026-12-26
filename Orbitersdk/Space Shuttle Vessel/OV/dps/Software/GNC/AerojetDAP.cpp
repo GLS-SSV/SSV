@@ -42,6 +42,7 @@ Date         Developer
 2024/12/21   GLS
 2025/07/20   GLS
 2026/09/18   GLS
+2026/12/26   GLS
 ********************************************/
 #include "AerojetDAP.h"
 #include "../../../Atlantis.h"
@@ -513,7 +514,7 @@ void AerojetDAP::ReadILOADs( const std::map<std::string,std::string>& ILOADs )
 	return;
 }
 
-void AerojetDAP::OnPreStep(double simt, double simdt, double mjd)
+void AerojetDAP::OnPostStep(double simt, double simdt, double mjd)
 {
 	MACH = ReadCOMPOOL_SS( SCP_M );
 	VE = ReadCOMPOOL_SS( SCP_REL_VEL_MAG );
@@ -538,7 +539,7 @@ void AerojetDAP::OnPreStep(double simt, double simdt, double mjd)
 	DEFB = ReadCOMPOOL_SS( SCP_DEFB );
 	DBFOFB = ReadCOMPOOL_SS( SCP_DBFOFB );
 	DSBFB = ReadCOMPOOL_SS( SCP_DSBOFB );
-	DSBPC = ReadCOMPOOL_SS( SCP_DSBPC );
+	DSBPC = ReadCOMPOOL_SS( SCP_DEL_DSBPC );
 	DEMAN = ReadCOMPOOL_SS( SCP_DEMAN );
 	DAMAN = ReadCOMPOOL_SS( SCP_DAMAN );
 	DRMAN = ReadCOMPOOL_SS( SCP_DRMAN );
@@ -1693,8 +1694,10 @@ void AerojetDAP::RECON( double simdt )
 		tROLLOUT_IND = 0.0;
 	}
 
+	bool LOAD_RELIEF_ena = false;
 	if ((tROLLOUT_IND >= ReadCOMPOOL_SS( SCP_LOAD_RELIEF_DELAY )) && (ReadCOMPOOL_IS( SCP_ROLLOUT_IND ) == 1))
 	{
+		if (ReadCOMPOOL_IS( SCP_LOAD_RELIEF ) == 0) LOAD_RELIEF_ena = true;
 		WriteCOMPOOL_IS( SCP_LOAD_RELIEF, 1 );
 	}
 	else
@@ -1722,33 +1725,43 @@ void AerojetDAP::RECON( double simdt )
 	unsigned short CSSP_LAMP;
 	unsigned short AUTOP_LAMP;
 
-	if ((CSSRHCP) || (CSSP))
+	// HACK set pitch back to AUTO
+	if (LOAD_RELIEF_ena)
 	{
-		MODE_PITCH = true/*CSS_PITCH*/;
-		CSSP_LAMP = 1;
-		AUTOP_LAMP = 0;
+		MODE_PITCH = false/*AUTO_PITCH*/;
+		CSSP_LAMP = 0;
+		AUTOP_LAMP = 1;
 	}
 	else
 	{
-		if (AUTOP)
+		if ((CSSRHCP) || (CSSP))
 		{
-			MODE_PITCH = false/*AUTO_PITCH*/;
-			CSSP_LAMP = 0;
-			AUTOP_LAMP = 1;
+			MODE_PITCH = true/*CSS_PITCH*/;
+			CSSP_LAMP = 1;
+			AUTOP_LAMP = 0;
 		}
 		else
 		{
-			if (OLD_MODE_PITCH == true/*CSS_PITCH*/)
-			{
-				MODE_PITCH = true/*CSS_PITCH*/;
-				CSSP_LAMP = 1;
-				AUTOP_LAMP = 0;
-			}
-			else
+			if (AUTOP)
 			{
 				MODE_PITCH = false/*AUTO_PITCH*/;
 				CSSP_LAMP = 0;
 				AUTOP_LAMP = 1;
+			}
+			else
+			{
+				if (OLD_MODE_PITCH == true/*CSS_PITCH*/)
+				{
+					MODE_PITCH = true/*CSS_PITCH*/;
+					CSSP_LAMP = 1;
+					AUTOP_LAMP = 0;
+				}
+				else
+				{
+					MODE_PITCH = false/*AUTO_PITCH*/;
+					CSSP_LAMP = 0;
+					AUTOP_LAMP = 1;
+				}
 			}
 		}
 	}

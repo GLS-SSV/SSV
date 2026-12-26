@@ -34,6 +34,7 @@ Date         Developer
 2022/09/29   GLS
 2022/12/23   GLS
 2023/11/26   GLS
+2026/12/26   GLS
 ********************************************/
 /****************************************************************************
   This file is part of Space Shuttle Ultra
@@ -69,22 +70,13 @@ Date         Developer
 
 namespace dps
 {
-	class Entry_UPP;
-
 	class AL_UPP:public SimpleGPCSoftware
 	{
-		private:
-			Entry_UPP* pEntry_UPP;
-
 		public:
 			explicit AL_UPP( SimpleGPCSystem* _gpc );
 			virtual ~AL_UPP( void );
 
-			void Realize( void ) override;
-
-			void OnPreStep( double simt, double simdt, double mjd ) override;
-
-			bool OnMajorModeChange( unsigned int newMajorMode ) override;
+			void OnPostStep( double simt, double simdt, double mjd ) override;
 	};
 
 }

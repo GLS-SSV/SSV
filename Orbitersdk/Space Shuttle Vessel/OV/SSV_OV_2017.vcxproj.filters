@@ -631,9 +631,6 @@
     <ClCompile Include="dps\Software\GNC\GAX.cpp">
       <Filter>Software\GNC</Filter>
     </ClCompile>
-    <ClCompile Include="dps\Software\GNC\AnnunciationSupport.cpp">
-      <Filter>Software\GNC</Filter>
-    </ClCompile>
     <ClCompile Include="dps\ADC.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -653,9 +650,6 @@
       <Filter>Software\SM</Filter>
     </ClCompile>
     <ClCompile Include="dps\Software\SM\SSO_SP_DATA_OUT.cpp">
-      <Filter>Software\SM</Filter>
-    </ClCompile>
-    <ClCompile Include="dps\Software\SM\SystemsServicesAnnunciation.cpp">
       <Filter>Software\SM</Filter>
     </ClCompile>
     <ClCompile Include="dps\Software\FCOS.cpp">
@@ -1872,9 +1866,6 @@
     <ClInclude Include="dps\Software\GNC\GAX.h">
       <Filter>Software\GNC</Filter>
     </ClInclude>
-    <ClInclude Include="dps\Software\GNC\AnnunciationSupport.h">
-      <Filter>Software\GNC</Filter>
-    </ClInclude>
     <ClInclude Include="dps\ADC.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -1885,9 +1876,6 @@
       <Filter>Software\SM</Filter>
     </ClInclude>
     <ClInclude Include="dps\Software\SM\SSO_SP_DATA_OUT.h">
-      <Filter>Software\SM</Filter>
-    </ClInclude>
-    <ClInclude Include="dps\Software\SM\SystemsServicesAnnunciation.h">
       <Filter>Software\SM</Filter>
     </ClInclude>
     <ClInclude Include="dps\Software\FCOS.h">
