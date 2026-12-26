@@ -297,7 +297,7 @@ Atlantis:SSV_OV
   @BEGINSOFTWARE IO_Control
   @ENDSOFTWARE
   @BEGINSOFTWARE MPS_ATVC_CMD_SOP
-  CenterPitch -10.000000
+  CenterPitch 10.000000
   CenterYaw 0.000000
   LeftPitch 0.000000
   LeftYaw -3.500000
@@ -462,7 +462,7 @@ Atlantis:SSV_OV
 @SUBSYSTEM ATVC
 @ENDSUBSYSTEM
 @SUBSYSTEM MPS_TVC
-  CenterPitch -10.000000
+  CenterPitch 10.000000
   CenterYaw 0.000000
   LeftPitch 0.000000
   LeftYaw -3.500000

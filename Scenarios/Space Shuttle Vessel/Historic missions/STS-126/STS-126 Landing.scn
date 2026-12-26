@@ -360,7 +360,7 @@ Endeavour:SSV_OV
   @BEGINSOFTWARE IO_Control
   @ENDSOFTWARE
   @BEGINSOFTWARE MPS_ATVC_CMD_SOP
-  CenterPitch -10.0
+  CenterPitch 10.0
   CenterYaw 0.0
   LeftPitch 0.0
   LeftYaw -3.5
@@ -594,7 +594,7 @@ Endeavour:SSV_OV
 @SUBSYSTEM ATVC
 @ENDSUBSYSTEM
 @SUBSYSTEM MPS_TVC
-  CenterPitch -10.0
+  CenterPitch 10.0
   CenterYaw 0.0
   LeftPitch 0.0
   LeftYaw -3.5

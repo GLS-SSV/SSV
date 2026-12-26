@@ -387,9 +387,9 @@ Columbia:SSV_OV
   @BEGINSOFTWARE MPS_ATVC_CMD_SOP
   CenterPitch 0.0
   CenterYaw 0.0
-  LeftPitch 10.0
+  LeftPitch -10.0
   LeftYaw -3.5
-  RightPitch 10.0
+  RightPitch -10.0
   RightYaw 3.5
   @ENDSOFTWARE
   @BEGINSOFTWARE GNCDisplays
@@ -621,9 +621,9 @@ Columbia:SSV_OV
 @SUBSYSTEM MPS_TVC
   CenterPitch 0.0
   CenterYaw 0.0
-  LeftPitch 10.0
+  LeftPitch -10.0
   LeftYaw -3.5
-  RightPitch 10.0
+  RightPitch -10.0
   RightYaw 3.5
 @ENDSUBSYSTEM
 @SUBSYSTEM MEC1

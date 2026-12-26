@@ -279,10 +279,10 @@ Challenger:SSV_OV
   @ENDSOFTWARE
   @BEGINSOFTWARE MPS_ATVC_CMD_SOP
   CenterPitch 0.000000
-  CenterYaw 0.000000
+  CenterYaw -0.000000
   LeftPitch 10.000000
   LeftYaw -3.500000
-  RightPitch 10.000000
+  RightPitch -10.000000
   RightYaw 3.500000
   @ENDSOFTWARE
   @BEGINSOFTWARE GNCDisplays
@@ -452,9 +452,9 @@ Challenger:SSV_OV
 @SUBSYSTEM MPS_TVC
   CenterPitch 0.000000
   CenterYaw 0.000000
-  LeftPitch 10.000000
+  LeftPitch -10.000000
   LeftYaw -3.500000
-  RightPitch 10.000000
+  RightPitch -10.000000
   RightYaw 3.500000
 @ENDSUBSYSTEM
 @SUBSYSTEM MEC1
