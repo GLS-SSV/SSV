@@ -982,6 +982,9 @@
     <ClCompile Include="dps\Software\MC_9.cpp">
       <Filter>Software</Filter>
     </ClCompile>
+    <ClCompile Include="dps\Software\GNC\RCS_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
     <ClCompile Include="dps\Software\SM\RMC_SPEC.cpp">
       <Filter>Software\SM</Filter>
     </ClCompile>
@@ -1009,8 +1012,74 @@
     <ClCompile Include="dps\Software\GNC\ASC_SITE_LOOKUP.cpp">
       <Filter>Software\GNC</Filter>
     </ClCompile>
+    <ClCompile Include="dps\Software\GNC\OVERRIDE_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\OVERRIDE_SPEC_FUNC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\GPS_STATUS_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\NWS_CHECK_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\SWITCHES_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\CONTROLLERS_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\SWITCH_SURF_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\SENSOR_TEST_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\RGA_ADTA_RCS_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\CONTROLS_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\S_TRK_COAS_CNTL_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\IMU_ALIGN_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\RM_ORBIT_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\DAP_CONFIG_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\REL_NAV_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\ORBIT_TGT_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
     <ClCompile Include="dps\Software\AIE_SIP.cpp">
       <Filter>Software</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\SENSOR_SELF_TEST_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\RCS_RGA_ADTA_TEST_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\GND_IMU_CNTL_MON_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\TCS_CONTROL_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\GPC_BTU_IF_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
+    </ClCompile>
+    <ClCompile Include="dps\Software\GNC\ACTUATOR_CONTROL_SPEC.cpp">
+      <Filter>Software\GNC</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -2211,6 +2280,9 @@
     <ClInclude Include="dps\Software\MC_9.h">
       <Filter>Software</Filter>
     </ClInclude>
+    <ClInclude Include="dps\Software\GNC\RCS_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
     <ClInclude Include="dps\Software\SM\RMC_SPEC.h">
       <Filter>Software\SM</Filter>
     </ClInclude>
@@ -2238,8 +2310,74 @@
     <ClInclude Include="dps\Software\GNC\ASC_SITE_LOOKUP.h">
       <Filter>Software\GNC</Filter>
     </ClInclude>
+    <ClInclude Include="dps\Software\GNC\OVERRIDE_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\OVERRIDE_SPEC_FUNC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\GPS_STATUS_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\NWS_CHECK_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\SWITCHES_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\CONTROLLERS_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\SWITCH_SURF_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\SENSOR_TEST_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\RGA_ADTA_RCS_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\CONTROLS_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\S_TRK_COAS_CNTL_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\IMU_ALIGN_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\RM_ORBIT_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\DAP_CONFIG_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\REL_NAV_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\ORBIT_TGT_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
     <ClInclude Include="dps\Software\AIE_SIP.h">
       <Filter>Software</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\SENSOR_SELF_TEST_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\RCS_RGA_ADTA_TEST_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\GND_IMU_CNTL_MON_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\TCS_CONTROL_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\GPC_BTU_IF_SPEC.h">
+      <Filter>Software\GNC</Filter>
+    </ClInclude>
+    <ClInclude Include="dps\Software\GNC\ACTUATOR_CONTROL_SPEC.h">
+      <Filter>Software\GNC</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
