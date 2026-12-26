@@ -1,3 +1,12 @@
+*** Changes from SSV v1.17 ***
+deleted old log output
+Fix aerodynamic lookup table transcription errors
+Fix sideslip angle unit conversion in lateral aerodynamics
+corrected aerodynamic lateral force conversion
+corrected event timer value calculation for launch scenarios
+
+
+
 *** Changes from SSV v1.16 ***
 corrected ISS state vector in the STS-101 mission
 added panels A11, A12, A13, A14 and A15
