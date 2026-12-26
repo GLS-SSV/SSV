@@ -1,3 +1,8 @@
+*** Release notes for SSV v1.18 ***
+- Even though the aerodynamic calculation error that caused the aileron-rudder force fight has been fixed, using atmospheric wind is still a gamble, as there is no way to know what the wind will do.
+
+
+
 *** Release notes for SSV v1.16 ***
 - Alert tone timers in SPEC 2 are only available for MET, and their state is not saved on scenario exit.
 - I-Load GMO_I can now have the correct value of 4.
