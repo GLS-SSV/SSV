@@ -56,6 +56,8 @@ The file "circuit_breaker.wav" comes from Project Apollo - NASSP (https://github
 
 A special thanks to Niklas Beug (indy91) for his large contributions to the project.
 
+The complete list of contributors is visible in the project home page.
+
 This project was helped by AI.
 
 # License

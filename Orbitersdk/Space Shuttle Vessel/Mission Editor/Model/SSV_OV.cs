@@ -114,6 +114,7 @@ Date         Developer
 2026/09/18   GLS
 2026/10/25   GLS
 2026/11/29   GLS
+2026/12/23   GLS
 ********************************************/
 /****************************************************************************
   This file is part of Space Shuttle Ultra Workbench
@@ -5077,8 +5078,6 @@ namespace SSVMissionEditor.Model
 			double atme = Math.Abs( time );
 			int itme = (int)atme;
 			double dtme = atme - itme;
-
-			if (time < 0) dtme = 1 - dtme;
 
 			string ret = itme + " " + string.Format( "{0:f6}", dtme ).Replace( ',', '.' ) + " " + (start ? "1" : "0") + " " + (up ? "1" : "0");
 			return ret;
